@@ -4,12 +4,22 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.EntityTag;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Request;
 import jakarta.ws.rs.core.Response;
+import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
 /** Catch all endpoint used to support Angular SPA routing. */
@@ -58,6 +68,22 @@ public class FallbackResource {
   static final String PAGE_CACHE_CONTROL = "no-cache";
 
   /**
+   * The pages of this build with their entity tags, by resource name. The pages are part of the
+   * build and do not change while the app runs. Only pages that exist are kept, so that requests
+   * for made-up addresses cannot fill the map.
+   */
+  private final Map<String, Page> pages = new ConcurrentHashMap<>();
+
+  /**
+   * A page and its entity tag. With the tag, the browser and search engine crawlers check a cached
+   * page with a small "304 Not Modified" answer instead of loading it again.
+   *
+   * @param body the HTML
+   * @param tag the entity tag, a hash of the HTML
+   */
+  private record Page(byte[] body, EntityTag tag) {}
+
+  /**
    * Handles all GET requests that were not matched by a more specific route. A route that the
    * Angular build prerendered gets its own HTML, so that search engines read the full page. The
    * build prerenders every public page in every language ("/", "/de/...", "/nl/..."). Any other
@@ -68,29 +94,33 @@ public class FallbackResource {
    * <p>A frontend build without prerendered pages has no {@code index.csr.html}. Then every address
    * without a file extension is an app route, as before prerendering.
    *
+   * <p>Every page is sent with {@link #PAGE_CACHE_CONTROL} and, with status 200, an entity tag, so
+   * that a cached page is checked on every visit and a page that did not change costs only a "304
+   * Not Modified" answer.
+   *
    * @param path the requested path without the leading slash
-   * @return the page HTML with status 200 for an app route, or status 404
+   * @param request the request, for its "If-None-Match" header
+   * @return the page HTML with status 200 for an app route, status 304 when the cached page is
+   *     current, or status 404
    */
   @GET
   @Path("{path: .*}")
   @Produces(MediaType.TEXT_HTML)
-  public Response index(@PathParam("path") String path) {
+  public Response index(@PathParam("path") String path, @Context Request request) {
     if (path.equals("api") || path.startsWith(API_PREFIX)) {
       return Response.status(Response.Status.NOT_FOUND).build();
     }
 
-    Optional<InputStream> prerendered = prerenderedPageResource(path).flatMap(this::open);
+    Optional<Page> prerendered = prerenderedPageResource(path).flatMap(this::page);
 
     if (prerendered.isPresent()) {
-      return Response.ok(prerendered.get())
-          .header(HttpHeaders.CACHE_CONTROL, PAGE_CACHE_CONTROL)
-          .build();
+      return found(prerendered.get(), request);
     }
 
-    Optional<InputStream> shell = Optional.empty();
+    Optional<Page> shell = Optional.empty();
 
     for (String name : APP_SHELLS) {
-      shell = open(RESOURCE_ROOT + name);
+      shell = page(RESOURCE_ROOT + name);
 
       if (shell.isPresent()) {
         break;
@@ -101,15 +131,30 @@ public class FallbackResource {
       return Response.status(Response.Status.NOT_FOUND).build();
     }
 
-    Response.Status status =
-        isClientRoute(path, exists(RESOURCE_ROOT + PRERENDER_SHELL))
-            ? Response.Status.OK
-            : Response.Status.NOT_FOUND;
+    if (isClientRoute(path, exists(RESOURCE_ROOT + PRERENDER_SHELL))) {
+      return found(shell.get(), request);
+    }
 
-    return Response.status(status)
-        .entity(shell.get())
+    return Response.status(Response.Status.NOT_FOUND)
+        .entity(shell.get().body())
         .header(HttpHeaders.CACHE_CONTROL, PAGE_CACHE_CONTROL)
         .build();
+  }
+
+  /**
+   * Answers with a page, or with "304 Not Modified" when the request names the page's current
+   * entity tag.
+   *
+   * @param page the page
+   * @param request the request
+   * @return the response with status 200 or 304
+   */
+  private static Response found(Page page, Request request) {
+    Response.ResponseBuilder notModified = request.evaluatePreconditions(page.tag());
+    Response.ResponseBuilder response =
+        notModified != null ? notModified : Response.ok(page.body());
+
+    return response.tag(page.tag()).header(HttpHeaders.CACHE_CONTROL, PAGE_CACHE_CONTROL).build();
   }
 
   /**
@@ -158,8 +203,47 @@ public class FallbackResource {
     return Thread.currentThread().getContextClassLoader().getResource(resourceName) != null;
   }
 
-  private Optional<InputStream> open(String resourceName) {
-    return Optional.ofNullable(
-        Thread.currentThread().getContextClassLoader().getResourceAsStream(resourceName));
+  private Optional<Page> page(String resourceName) {
+    Page cached = pages.get(resourceName);
+
+    if (cached != null) {
+      return Optional.of(cached);
+    }
+
+    Optional<Page> loaded = load(resourceName);
+    loaded.ifPresent(page -> pages.put(resourceName, page));
+
+    return loaded;
+  }
+
+  private static Optional<Page> load(String resourceName) {
+    try (InputStream in =
+        Thread.currentThread().getContextClassLoader().getResourceAsStream(resourceName)) {
+      if (in == null) {
+        return Optional.empty();
+      }
+
+      byte[] body = in.readAllBytes();
+
+      return Optional.of(new Page(body, entityTag(body)));
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+
+  /**
+   * Gives the entity tag of a page: the first 16 bytes of its SHA-256 hash, as hex.
+   *
+   * @param body the HTML
+   * @return the entity tag
+   */
+  static EntityTag entityTag(byte[] body) {
+    try {
+      byte[] hash = MessageDigest.getInstance("SHA-256").digest(body);
+
+      return new EntityTag(HexFormat.of().formatHex(hash, 0, 16));
+    } catch (NoSuchAlgorithmException e) {
+      throw new IllegalStateException("SHA-256 is part of every Java runtime", e);
+    }
   }
 }
