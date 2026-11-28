@@ -26,15 +26,25 @@ export class Reveal implements AfterViewInit {
 
   readonly revealDelay = input('0ms');
 
+  private readonly onServer = isPlatformServer(inject(PLATFORM_ID));
+
   constructor() {
-    if (isPlatformServer(inject(PLATFORM_ID))) {
+    if (this.onServer) {
       const element = this.elementRef.nativeElement as HTMLElement;
       element.setAttribute(PRERENDERED_ATTRIBUTE, '');
     }
   }
 
   ngAfterViewInit(): void {
+    // The prerendered HTML keeps the mark. Only the browser reads it.
+    if (this.onServer) {
+      return;
+    }
+
     const view = this.document.defaultView;
+    const element = this.elementRef.nativeElement as HTMLElement;
+    const prerendered = element.hasAttribute(PRERENDERED_ATTRIBUTE);
+    element.removeAttribute(PRERENDERED_ATTRIBUTE);
 
     if (!view) {
       return;
@@ -46,10 +56,6 @@ export class Reveal implements AfterViewInit {
     if (reducedMotion || typeof view.IntersectionObserver !== 'function') {
       return;
     }
-
-    const element = this.elementRef.nativeElement as HTMLElement;
-    const prerendered = element.hasAttribute(PRERENDERED_ATTRIBUTE);
-    element.removeAttribute(PRERENDERED_ATTRIBUTE);
 
     // The visitor already sees a prerendered element on the screen. To hide
     // it and fade it in again makes it blink and delays the largest paint.

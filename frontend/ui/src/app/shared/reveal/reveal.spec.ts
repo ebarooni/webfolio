@@ -72,6 +72,22 @@ describe('Reveal', () => {
     );
   });
 
+  it('removes the prerender mark also when motion is reduced', () => {
+    installMatchMedia((query: string) => {
+      return query.includes('prefers-reduced-motion');
+    });
+
+    const prerenderedFixture = TestBed.createComponent(PrerenderedRevealHost);
+    prerenderedFixture.detectChanges();
+
+    const element = prerenderedFixture.debugElement.query(By.css('p'))
+      .nativeElement as HTMLParagraphElement;
+
+    expect(element.hasAttribute(PRERENDERED_ATTRIBUTE)).toBe(false);
+
+    prerenderedFixture.destroy();
+  });
+
   it('reveals once and then stops observing', () => {
     installMatchMedia(() => false);
 
