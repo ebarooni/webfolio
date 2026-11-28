@@ -21,6 +21,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
+import org.eclipse.microprofile.openapi.annotations.Operation;
 
 /** Catch all endpoint used to support Angular SPA routing. */
 @Path("/")
@@ -98,12 +99,16 @@ public class FallbackResource {
    * that a cached page is checked on every visit and a page that did not change costs only a "304
    * Not Modified" answer.
    *
+   * <p>The method is left out of the OpenAPI spec, because it serves the website and is not part of
+   * the REST API. The spec is what the MCP server describes to AI clients.
+   *
    * @param path the requested path without the leading slash
    * @param request the request, for its "If-None-Match" header
    * @return the page HTML with status 200 for an app route, status 304 when the cached page is
    *     current, or status 404
    */
   @GET
+  @Operation(hidden = true)
   @Path("{path: .*}")
   @Produces(MediaType.TEXT_HTML)
   public Response index(@PathParam("path") String path, @Context Request request) {
