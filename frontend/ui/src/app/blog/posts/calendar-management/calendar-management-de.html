@@ -1,0 +1,277 @@
+<p>
+  In der
+  <a href="/de/blog/add-events-to-native-calendar-capacitor"
+    >ersten Anleitung zu Capacitor Calendar</a
+  >
+  haben wir Termine in den Kalender eingetragen, den der Nutzer schon hat. Für
+  eine einzelne Buchung reicht das. Manche Apps verwalten aber eine ganze Reihe
+  von Terminen: Schichtpläne, Spieltage eines Sportvereins, Vorlesungen,
+  Lieferfenster. Landet das alles im persönlichen Kalender, wird es schnell
+  unübersichtlich.
+</p>
+
+<p>
+  Besser ist ein eigener Kalender. Der Nutzer sieht ihn als einen Eintrag in der
+  Kalender-App, mit eigenem Namen und eigener Farbe, und kann ihn mit einem Tipp
+  ausblenden. Deine App kann ihn umbenennen, seine Farbe ändern oder ihn mit
+  allen Terminen löschen. Dieser Artikel zeigt, wie das alles mit
+  <a href="/de/plugins/capacitor-calendar">Capacitor Calendar</a> geht.
+</p>
+
+<h2>Bevor du anfängst</h2>
+
+<p>
+  Du brauchst das Plugin und die Berechtigungen aus der
+  <a href="/de/blog/add-events-to-native-calendar-capacitor">ersten Anleitung</a
+  >. Um Kalender anzulegen und zu ändern, braucht deine App vollen Zugriff auf
+  den Kalender, nicht nur Schreibzugriff. Auf iOS ist das der Schlüssel
+  <code>NSCalendarsFullAccessUsageDescription</code> in der
+  <code>Info.plist</code>. Auf Android sind es <code>READ_CALENDAR</code> und
+  <code>WRITE_CALENDAR</code>.
+</p>
+
+<p>
+  Kalender gibt es nur auf dem Gerät. Diese Aufrufe funktionieren also auf iOS
+  und Android. Im Web gibt es keinen Kalenderspeicher, in den man schreiben
+  könnte. Prüfe deshalb vorher die Plattform:
+</p>
+
+<pre><code>import &#123; Capacitor &#125; from '&#64;capacitor/core';
+import &#123; CapacitorCalendar &#125; from '&#64;ebarooni/capacitor-calendar';
+
+if (!Capacitor.isNativePlatform()) &#123;
+  return;
+&#125;
+
+const &#123; result &#125; = await CapacitorCalendar.requestFullCalendarAccess();
+
+if (result !== 'granted') &#123;
+  throw new Error('Calendar permission denied');
+&#125;</code></pre>
+
+<h2>Vorhandene Kalender ansehen</h2>
+
+<p>
+  Schau dir zuerst an, was schon da ist. <code>listCalendars()</code> liefert
+  alle Kalender auf dem Gerät, und <code>getDefaultCalendar()</code> liefert den
+  Kalender, in dem neue Termine landen:
+</p>
+
+<pre><code>const &#123; result: calendars &#125; = await CapacitorCalendar.listCalendars();
+const &#123; result: defaultCalendar &#125; =
+  await CapacitorCalendar.getDefaultCalendar();
+
+for (const calendar of calendars) &#123;
+  console.log(calendar.id, calendar.title, calendar.color);
+&#125;</code></pre>
+
+<p>
+  Jeder Kalender hat eine <code>id</code>, einen <code>title</code> und eine
+  <code>color</code>. Das Feld <code>allowsContentModifications</code> sagt dir,
+  ob du Termine darin anlegen kannst. Abonnierte Kalender oder der
+  Geburtstagskalender auf iOS sind zum Beispiel nur lesbar.
+</p>
+
+<h2>Einen Kalender anlegen</h2>
+
+<p>
+  Ein Kalender ist mit einem Aufruf angelegt. Der <code>title</code> ist
+  Pflicht, die <code>color</code> ist optional:
+</p>
+
+<pre><code>const &#123; id &#125; = await CapacitorCalendar.createCalendar(&#123;
+  title: 'Schichtplan',
+  color: '#2E7D32',
+  // Android braucht ein Konto für den Kalender. iOS ignoriert diese Felder.
+  accountName: 'schichten&#64;example.com',
+  ownerAccount: 'schichten&#64;example.com',
+&#125;);</code></pre>
+
+<p>
+  Der Aufruf gibt die <code>id</code> des neuen Kalenders zurück. Speichere sie,
+  zum Beispiel mit dem Capacitor-Plugin Preferences. Du brauchst sie für alle
+  weiteren Schritte.
+</p>
+
+<p>
+  Die beiden Plattformen legen den neuen Kalender an verschiedenen Orten ab:
+</p>
+
+<ul>
+  <li>
+    <strong>Android</strong> verlangt <code>accountName</code> und
+    <code>ownerAccount</code>. Das Plugin legt unter diesem Kontonamen einen
+    lokalen Kalender an. Er bleibt auf dem Gerät und wird nicht mit einem
+    Google-Konto synchronisiert. Jeder kurze Name, der deine App erkennbar
+    macht, funktioniert also.
+  </li>
+  <li>
+    <strong>iOS</strong> legt den Kalender in iCloud an, wenn iCloud verfügbar
+    ist, sonst im lokalen Speicher. Er kann also auch auf den anderen
+    Apple-Geräten des Nutzers erscheinen.
+  </li>
+</ul>
+
+<h3>Das Konto auf iOS wählen</h3>
+
+<p>
+  Auf iOS kannst du das Konto selbst wählen. Ein Konto heißt dort Quelle
+  (Source). <code>fetchAllCalendarSources()</code> listet sie auf, und du
+  übergibst die <code>sourceId</code> der gewünschten Quelle:
+</p>
+
+<pre><code>import &#123;
+  CalendarSourceType,
+  CapacitorCalendar,
+&#125; from '&#64;ebarooni/capacitor-calendar';
+
+const &#123; result: sources &#125; =
+  await CapacitorCalendar.fetchAllCalendarSources();
+const local = sources.find(
+  (source) =&gt; source.type === CalendarSourceType.LOCAL,
+);
+
+const &#123; id &#125; = await CapacitorCalendar.createCalendar(&#123;
+  title: 'Schichtplan',
+  sourceId: local?.id,
+&#125;);</code></pre>
+
+<p>
+  Lass <code>sourceId</code> weg, wenn du keinen Grund für eine Wahl hast. Die
+  Voreinstellung passt für die meisten Apps.
+</p>
+
+<h2>Termine im eigenen Kalender anlegen</h2>
+
+<p>
+  Um einen Termin in deinem eigenen Kalender anzulegen, übergib dessen id als
+  <code>calendarId</code>. Ohne sie landet der Termin im Standardkalender.
+</p>
+
+<pre><code>const startDate = new Date('2027-01-11T08:00').getTime();
+const endDate = new Date('2027-01-11T16:00').getTime();
+
+await CapacitorCalendar.createEvent(&#123;
+  calendarId: id,
+  title: 'Frühschicht',
+  location: 'Hauptlager',
+  startDate,
+  endDate,
+&#125;);</code></pre>
+
+<h2>Kalender umbenennen oder die Farbe ändern</h2>
+
+<p>
+  Pläne ändern sich, Namen auch. <code>modifyCalendar()</code> ändert den Titel,
+  die Farbe oder beides. Felder, die du weglässt, bleiben unverändert:
+</p>
+
+<pre><code>await CapacitorCalendar.modifyCalendar(&#123;
+  id,
+  title: 'Schichtplan Lager',
+  color: '#1565C0',
+&#125;);</code></pre>
+
+<p>
+  Nimm für Farben Hex-Werte wie <code>#1565C0</code>. iOS versteht auch
+  Systemfarben wie <code>'indigo'</code>, Android lehnt sie aber ab. Für Code,
+  der auf beiden Plattformen läuft, sind Hex-Werte also die sichere Wahl.
+</p>
+
+<p>
+  Ändere nur Kalender, die deine App angelegt hat. Kalender aus anderen Konten,
+  Abos oder vom System können gesperrt sein. iOS lehnt den Aufruf dann mit der
+  Meldung <code>Calendar is not modifiable.</code> ab.
+</p>
+
+<h2>Den eigenen Kalender wiederfinden</h2>
+
+<p>
+  Der Nutzer kann deinen Kalender jederzeit in der Kalender-App löschen. Dann
+  passt die gespeicherte id nicht mehr, und das Plugin lehnt den Aufruf mit dem
+  Fehlercode <code>NotFound</code> ab. Fang diesen Fall ab und lege den Kalender
+  neu an:
+</p>
+
+<pre><code>import &#123;
+  CapacitorCalendar,
+  CapacitorCalendarErrorCode,
+&#125; from '&#64;ebarooni/capacitor-calendar';
+
+try &#123;
+  await CapacitorCalendar.modifyCalendar(&#123; id, color: '#1565C0' &#125;);
+&#125; catch (error) &#123;
+  const code = (error as &#123; code?: string &#125;).code;
+
+  if (code === CapacitorCalendarErrorCode.NotFound) &#123;
+    // Der Kalender ist weg. Neu anlegen und die neue id speichern.
+  &#125;
+&#125;</code></pre>
+
+<p>
+  Hast du die id verloren, zum Beispiel nach einer Neuinstallation, suche den
+  Kalender über seinen Titel in <code>listCalendars()</code>:
+</p>
+
+<pre><code>const &#123; result: calendars &#125; = await CapacitorCalendar.listCalendars();
+const shifts = calendars.find(
+  (calendar) =&gt; calendar.title === 'Schichtplan Lager',
+);</code></pre>
+
+<h2>Einen Kalender löschen</h2>
+
+<p>
+  Meldet sich der Nutzer ab oder schaltet er die Funktion aus, räum hinter
+  deiner App auf. <code>deleteCalendar()</code> löscht den Kalender mit allen
+  seinen Terminen:
+</p>
+
+<pre><code>await CapacitorCalendar.deleteCalendar(&#123; id &#125;);</code></pre>
+
+<p>
+  Das lässt sich nicht rückgängig machen, und die Termine verschwinden auf jedem
+  Gerät, das den Kalender synchronisiert. Ruf es nie mit der id eines Kalenders
+  auf, den der Nutzer angelegt hat. Frag vorher nach, wenn im Kalender Termine
+  stehen können, die der Nutzer selbst eingetragen hat.
+</p>
+
+<h2>Wie es weitergeht</h2>
+
+<p>
+  Deine App hat jetzt einen eigenen Kalender und hält ihn aktuell. Diese Seiten
+  passen immer zur aktuellen Version des Plugins:
+</p>
+
+<ul>
+  <li>
+    <a href="https://ebarooni.github.io/capacitor-calendar/">Dokumentation</a>
+    mit Anleitungen und der vollständigen API-Referenz
+  </li>
+  <li>
+    <a
+      href="https://github.com/ebarooni/capacitor-calendar#working-with-calendars"
+      >Working with Calendars</a
+    >
+    in der README
+  </li>
+  <li>
+    <a href="https://github.com/ebarooni/capacitor-calendar#error-codes"
+      >Fehlercodes</a
+    >
+    und wann das Plugin sie verwendet
+  </li>
+  <li>
+    <a href="https://github.com/ebarooni/capacitor-calendar"
+      >Der Quellcode auf GitHub</a
+    >, wo du auch Fragen stellen und Fehler melden kannst
+  </li>
+  <li>
+    <a href="/de/blog/add-events-to-native-calendar-capacitor"
+      >Termine im nativen Kalender anlegen mit Capacitor</a
+    >, die erste Anleitung in diesem Blog
+  </li>
+  <li>
+    <a href="/de/plugins/capacitor-calendar">Die Capacitor-Calendar-Seite</a>
+    auf dieser Website
+  </li>
+</ul>

@@ -1,0 +1,271 @@
+<p>
+  In the
+  <a href="/blog/add-events-to-native-calendar-capacitor"
+    >first guide on Capacitor Calendar</a
+  >, we put events into the calendar that the user already has. That is enough
+  for a single booking. But some apps own a whole stream of dates: shift plans,
+  match days of a sports club, lectures, delivery slots. Mixing all of them into
+  the personal calendar of the user quickly gets messy.
+</p>
+
+<p>
+  A better way is a calendar of your own. The user sees it as one entry in the
+  calendar app, with its own name and color, and can hide it with one tap. Your
+  app can rename it, change its color or remove it with all of its events. This
+  post shows how to do all of that with
+  <a href="/plugins/capacitor-calendar">Capacitor Calendar</a>.
+</p>
+
+<h2>Before You Start</h2>
+
+<p>
+  You need the plugin and the platform permissions from the
+  <a href="/blog/add-events-to-native-calendar-capacitor">first guide</a>. To
+  create and change calendars, your app needs full calendar access, not only
+  write access. On iOS, that means the
+  <code>NSCalendarsFullAccessUsageDescription</code> key in
+  <code>Info.plist</code>. On Android, it means both
+  <code>READ_CALENDAR</code> and <code>WRITE_CALENDAR</code>.
+</p>
+
+<p>
+  Calendars only exist on the device, so these calls work on iOS and Android.
+  The web has no calendar store to write to. Check the platform before you call
+  them:
+</p>
+
+<pre><code>import &#123; Capacitor &#125; from '&#64;capacitor/core';
+import &#123; CapacitorCalendar &#125; from '&#64;ebarooni/capacitor-calendar';
+
+if (!Capacitor.isNativePlatform()) &#123;
+  return;
+&#125;
+
+const &#123; result &#125; = await CapacitorCalendar.requestFullCalendarAccess();
+
+if (result !== 'granted') &#123;
+  throw new Error('Calendar permission denied');
+&#125;</code></pre>
+
+<h2>See Which Calendars Exist</h2>
+
+<p>
+  Start by looking at what is already there.
+  <code>listCalendars()</code> returns every calendar on the device, and
+  <code>getDefaultCalendar()</code>
+  returns the one that new events go to:
+</p>
+
+<pre><code>const &#123; result: calendars &#125; = await CapacitorCalendar.listCalendars();
+const &#123; result: defaultCalendar &#125; =
+  await CapacitorCalendar.getDefaultCalendar();
+
+for (const calendar of calendars) &#123;
+  console.log(calendar.id, calendar.title, calendar.color);
+&#125;</code></pre>
+
+<p>
+  Each calendar has an <code>id</code>, a <code>title</code> and a
+  <code>color</code>. The <code>allowsContentModifications</code> flag tells you
+  whether you can add events to it. Subscribed calendars or the birthday
+  calendar on iOS, for example, are read-only.
+</p>
+
+<h2>Create a Calendar</h2>
+
+<p>
+  Creating a calendar takes one call. The <code>title</code> is required, the
+  <code>color</code> is optional:
+</p>
+
+<pre><code>const &#123; id &#125; = await CapacitorCalendar.createCalendar(&#123;
+  title: 'Team Shifts',
+  color: '#2E7D32',
+  // Android needs an account for the calendar. iOS ignores these.
+  accountName: 'shifts&#64;example.com',
+  ownerAccount: 'shifts&#64;example.com',
+&#125;);</code></pre>
+
+<p>
+  The call returns the <code>id</code> of the new calendar. Keep it, for example
+  with the Capacitor Preferences plugin. You need it for every later step.
+</p>
+
+<p>The two platforms store the new calendar in different places:</p>
+
+<ul>
+  <li>
+    <strong>Android</strong> requires <code>accountName</code> and
+    <code>ownerAccount</code>. The plugin creates a local calendar under that
+    account name. It lives on the device and does not sync to a Google account,
+    so any short name that identifies your app works.
+  </li>
+  <li>
+    <strong>iOS</strong> puts the calendar into iCloud when it is available,
+    otherwise into the local store. So it can show up on the other Apple devices
+    of the user too.
+  </li>
+</ul>
+
+<h3>Choose the Account on iOS</h3>
+
+<p>
+  On iOS, you can pick the account yourself. An account is called a source.
+  <code>fetchAllCalendarSources()</code> lists them, and you pass the
+  <code>sourceId</code> of the one you want:
+</p>
+
+<pre><code>import &#123;
+  CalendarSourceType,
+  CapacitorCalendar,
+&#125; from '&#64;ebarooni/capacitor-calendar';
+
+const &#123; result: sources &#125; =
+  await CapacitorCalendar.fetchAllCalendarSources();
+const local = sources.find(
+  (source) =&gt; source.type === CalendarSourceType.LOCAL,
+);
+
+const &#123; id &#125; = await CapacitorCalendar.createCalendar(&#123;
+  title: 'Team Shifts',
+  sourceId: local?.id,
+&#125;);</code></pre>
+
+<p>
+  Leave <code>sourceId</code> out if you have no reason to choose. The default
+  works well for most apps.
+</p>
+
+<h2>Add Events to Your Calendar</h2>
+
+<p>
+  To put an event into your own calendar, pass its id as
+  <code>calendarId</code>. Without it, the event goes to the default calendar.
+</p>
+
+<pre><code>const startDate = new Date('2027-01-11T08:00').getTime();
+const endDate = new Date('2027-01-11T16:00').getTime();
+
+await CapacitorCalendar.createEvent(&#123;
+  calendarId: id,
+  title: 'Early shift',
+  location: 'Main warehouse',
+  startDate,
+  endDate,
+&#125;);</code></pre>
+
+<h2>Rename a Calendar or Change Its Color</h2>
+
+<p>
+  Plans change, and so do names. <code>modifyCalendar()</code> updates the
+  title, the color or both. Fields that you leave out stay as they are:
+</p>
+
+<pre><code>await CapacitorCalendar.modifyCalendar(&#123;
+  id,
+  title: 'Warehouse Shifts',
+  color: '#1565C0',
+&#125;);</code></pre>
+
+<p>
+  For colors, use hex values like <code>#1565C0</code>. iOS also accepts system
+  color names like <code>'indigo'</code>, but Android rejects them, so hex is
+  the safe choice for code that runs on both.
+</p>
+
+<p>
+  Only change calendars that your app created. Calendars from other accounts,
+  subscriptions or the system can be locked. iOS rejects the call for those with
+  the message <code>Calendar is not modifiable.</code>
+</p>
+
+<h2>Find Your Calendar Again</h2>
+
+<p>
+  The user can delete your calendar in the calendar app at any time. Then the
+  stored id no longer works, and the plugin rejects the call with the
+  <code>NotFound</code> error code. Handle that case and create the calendar
+  again:
+</p>
+
+<pre><code>import &#123;
+  CapacitorCalendar,
+  CapacitorCalendarErrorCode,
+&#125; from '&#64;ebarooni/capacitor-calendar';
+
+try &#123;
+  await CapacitorCalendar.modifyCalendar(&#123; id, color: '#1565C0' &#125;);
+&#125; catch (error) &#123;
+  const code = (error as &#123; code?: string &#125;).code;
+
+  if (code === CapacitorCalendarErrorCode.NotFound) &#123;
+    // The calendar is gone. Create it again and store the new id.
+  &#125;
+&#125;</code></pre>
+
+<p>
+  If you lost the id, for example after a reinstall, look the calendar up by its
+  title in <code>listCalendars()</code>:
+</p>
+
+<pre><code>const &#123; result: calendars &#125; = await CapacitorCalendar.listCalendars();
+const shifts = calendars.find(
+  (calendar) =&gt; calendar.title === 'Warehouse Shifts',
+);</code></pre>
+
+<h2>Delete a Calendar</h2>
+
+<p>
+  When the user signs out or turns the feature off, clean up after your app.
+  <code>deleteCalendar()</code> removes the calendar together with all of its
+  events:
+</p>
+
+<pre><code>await CapacitorCalendar.deleteCalendar(&#123; id &#125;);</code></pre>
+
+<p>
+  This cannot be undone, and the events are gone on every device that syncs the
+  calendar. Never call it with the id of a calendar that the user created. Ask
+  first if the calendar may hold events that the user added by hand.
+</p>
+
+<h2>Where to Go Next</h2>
+
+<p>
+  Your app now has a calendar of its own and can keep it up to date. These pages
+  always match the current release of the plugin:
+</p>
+
+<ul>
+  <li>
+    <a href="https://ebarooni.github.io/capacitor-calendar/">Documentation</a>
+    with guides and the full API reference
+  </li>
+  <li>
+    <a
+      href="https://github.com/ebarooni/capacitor-calendar#working-with-calendars"
+      >Working with calendars</a
+    >
+    in the README
+  </li>
+  <li>
+    <a href="https://github.com/ebarooni/capacitor-calendar#error-codes"
+      >Error codes</a
+    >
+    and when the plugin uses them
+  </li>
+  <li>
+    <a href="https://github.com/ebarooni/capacitor-calendar"
+      >The source code on GitHub</a
+    >, where you can also ask questions and report bugs
+  </li>
+  <li>
+    <a href="/blog/add-events-to-native-calendar-capacitor"
+      >How to add events to the native calendar in Capacitor</a
+    >, the first guide on this blog
+  </li>
+  <li>
+    <a href="/plugins/capacitor-calendar">The Capacitor Calendar page</a> on
+    this site
+  </li>
+</ul>

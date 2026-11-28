@@ -5,6 +5,9 @@ import { Posts } from '../post-catalog';
 import { AstroToAngular } from './astro-to-angular/astro-to-angular';
 import { AstroToAngularDe } from './astro-to-angular/astro-to-angular-de';
 import { AstroToAngularNl } from './astro-to-angular/astro-to-angular-nl';
+import { CalendarManagementPost } from './calendar-management/calendar-management';
+import { CalendarManagementPostDe } from './calendar-management/calendar-management-de';
+import { CalendarManagementPostNl } from './calendar-management/calendar-management-nl';
 import { CapacitorCalendarPost } from './capacitor-calendar/capacitor-calendar';
 import { CapacitorCalendarPostDe } from './capacitor-calendar/capacitor-calendar-de';
 import { CapacitorCalendarPostNl } from './capacitor-calendar/capacitor-calendar-nl';
@@ -26,6 +29,11 @@ export const POST_CONTENT: Readonly<Record<Posts, PostTranslations>> = {
     de: AstroToAngularDe,
     en: AstroToAngular,
     nl: AstroToAngularNl,
+  },
+  [Posts.CALENDAR_MANAGEMENT]: {
+    de: CalendarManagementPostDe,
+    en: CalendarManagementPost,
+    nl: CalendarManagementPostNl,
   },
   [Posts.CAPACITOR_CALENDAR]: {
     de: CapacitorCalendarPostDe,

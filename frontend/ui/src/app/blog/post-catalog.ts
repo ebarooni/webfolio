@@ -4,6 +4,7 @@ export enum Posts {
   ASTRO_TO_ANGULAR,
   VPS_HOSTING,
   CAPACITOR_CALENDAR,
+  CALENDAR_MANAGEMENT,
 }
 
 // The title and the summary of each post are in the localization files,
@@ -47,6 +48,13 @@ const UNSORTED_POSTS: readonly BlogPostPreview[] = [
     languages: ['en', 'de', 'nl'],
     readTime: 5,
     slug: 'add-events-to-native-calendar-capacitor',
+  },
+  {
+    date: new Date('2026-11-28'),
+    id: Posts.CALENDAR_MANAGEMENT,
+    languages: ['en', 'de', 'nl'],
+    readTime: 6,
+    slug: 'create-and-edit-calendars-capacitor',
   },
 ];
 

@@ -173,6 +173,10 @@
       "add-events-to-native-calendar-capacitor": {
         "title": "How to Add Events to the Native Calendar in Capacitor",
         "summary": "Step by step: install the Capacitor Calendar plugin, set up the iOS and Android permissions, and add events to the device calendar from your app."
+      },
+      "create-and-edit-calendars-capacitor": {
+        "title": "How to Create and Edit Calendars in Capacitor",
+        "summary": "Give your Capacitor app a calendar of its own: list, create, rename, recolor and delete native calendars on iOS and Android with the Capacitor Calendar plugin."
       }
     },
     "translationMissing": "This post is not translated yet. You are reading the English original."

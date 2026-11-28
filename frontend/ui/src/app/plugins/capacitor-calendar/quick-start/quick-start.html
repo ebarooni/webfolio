@@ -59,6 +59,13 @@
             <app-arrow-icon />
           </span>
         </a>
+        <a class="next-card" [routerLink]="calendarsGuideLink | localizePath">
+          <span class="next-source">{{ copy().api.guideSource }}</span>
+          <span class="next-title">
+            {{ copy().api.calendarsGuideCard }}
+            <app-arrow-icon />
+          </span>
+        </a>
         <a class="next-card" [href]="examplesLink" rel="noopener">
           <span class="next-source">{{ copy().api.examplesSource }}</span>
           <span class="next-title">
