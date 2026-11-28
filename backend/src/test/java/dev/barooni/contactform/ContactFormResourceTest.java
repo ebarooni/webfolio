@@ -170,7 +170,7 @@ class ContactFormResourceTest {
     JsonObject body =
         Json.createObjectBuilder(validBody()).add(keyWebsite, "https://spam.example").build();
 
-    // The honeypot answer is not counted, so the same client can still send three messages.
+    // The honeypot answer is not counted, so they do not use up the limit of the client.
     for (int attempt = 0; attempt < 5; attempt++) {
       given()
           .contentType(MediaType.APPLICATION_JSON)
@@ -185,7 +185,7 @@ class ContactFormResourceTest {
 
   @Test
   void test09_clientThatSendsTooManyMessagesIsLimited() {
-    for (int attempt = 0; attempt < 3; attempt++) {
+    for (int attempt = 0; attempt < 5; attempt++) {
       postValidFrom("203.0.113.30").then().statusCode(Response.Status.ACCEPTED.getStatusCode());
     }
 

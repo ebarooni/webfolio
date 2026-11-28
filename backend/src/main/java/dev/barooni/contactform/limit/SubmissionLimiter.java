@@ -38,8 +38,8 @@ public class SubmissionLimiter {
    */
   @Inject
   public SubmissionLimiter(
-      @ConfigProperty(name = "contact-form.limit.per-client", defaultValue = "3") int perClient,
-      @ConfigProperty(name = "contact-form.limit.total", defaultValue = "20") int total,
+      @ConfigProperty(name = "contact-form.limit.per-client", defaultValue = "5") int perClient,
+      @ConfigProperty(name = "contact-form.limit.total", defaultValue = "50") int total,
       @ConfigProperty(name = "contact-form.limit.window", defaultValue = "PT1H") Duration window) {
     this.perClient = perClient;
     this.total = total;
