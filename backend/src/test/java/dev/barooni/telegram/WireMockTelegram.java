@@ -3,6 +3,7 @@ package dev.barooni.telegram;
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
 import static dev.barooni.Constants.SEND_MESSAGE;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
@@ -18,7 +19,9 @@ public class WireMockTelegram implements QuarkusTestResourceLifecycleManager {
 
   @Override
   public Map<String, String> start() {
-    wireMockServer = new WireMockServer();
+    // A free port, not the WireMock default 8080: the app, startup.sh or a container often runs
+    // there during development, and then no Quarkus test can start.
+    wireMockServer = new WireMockServer(options().dynamicPort());
     wireMockServer.start();
 
     wireMockServer.stubFor(
