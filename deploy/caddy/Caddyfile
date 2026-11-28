@@ -2,6 +2,13 @@
 # /opt/docker/caddy/Caddyfile, so a block added only on the server is lost.
 
 barooni.dev {
+    # Caddy holds the TLS connection, so it sends HSTS. The app sends the
+    # other security headers (backend application.properties).
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        -Server
+    }
+
     # Visit statistics (Umami, deploy/umami). Only the tracker script and
     # the event endpoint are public, on the site's own address. The
     # dashboard stays behind an SSH tunnel. See docs/setup-analytics.md.

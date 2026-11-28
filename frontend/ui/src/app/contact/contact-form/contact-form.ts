@@ -25,6 +25,8 @@ export interface ContactFormData {
   email: string;
   message: string;
   name: string;
+  /** The honeypot field. People do not see it, so only a bot fills it in. */
+  website: string;
 }
 
 @Component({
@@ -74,6 +76,9 @@ export class ContactForm {
     }),
   });
 
+  // Not part of the form group: it has no rules, and a reset or a filled form must not show it.
+  readonly honeypotControl = this.fb.control('');
+
   readonly nameControl = this.contactForm.controls.name;
   readonly emailControl = this.contactForm.controls.email;
   readonly messageControl = this.contactForm.controls.message;
@@ -87,6 +92,7 @@ export class ContactForm {
     effect(() => {
       if (this.status() === 'sent') {
         this.contactForm.reset({ email: '', message: '', name: '' });
+        this.honeypotControl.reset('');
       }
     });
   }
@@ -114,6 +120,11 @@ export class ContactForm {
       .replace(/[^\S\r\n]+/g, ' ')
       .replace(/^[ \t]+|[ \t]+$/gm, '');
 
-    this.formSubmitted.emit({ email, name, message: sanitizedMessage });
+    this.formSubmitted.emit({
+      email,
+      name,
+      message: sanitizedMessage,
+      website: this.honeypotControl.value,
+    });
   }
 }

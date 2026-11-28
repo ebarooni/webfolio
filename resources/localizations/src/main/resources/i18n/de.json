@@ -186,6 +186,7 @@
       "label": "Kontaktformular",
       "name": "Name",
       "namePlaceholder": "Max Mustermann",
+      "honeypot": "Dieses Feld leer lassen",
       "nameError": "Gib deinen Namen mit 2 bis 100 Buchstaben ein.",
       "email": "E-Mail",
       "emailPlaceholder": "max@mustermann.de",

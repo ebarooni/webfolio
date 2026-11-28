@@ -46,4 +46,12 @@ public class ContactFormRequest {
       type = SchemaType.STRING)
   @Size(max = 1000, min = 1)
   public String message;
+
+  /**
+   * The honeypot field. The form hides it from people, so a value means that a bot sent the form.
+   * It is not part of the documented API.
+   */
+  @Schema(hidden = true)
+  @Size(max = 200)
+  public String website;
 }

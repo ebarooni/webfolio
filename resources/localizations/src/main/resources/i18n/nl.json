@@ -186,6 +186,7 @@
       "label": "Contactformulier",
       "name": "Naam",
       "namePlaceholder": "Jan Jansen",
+      "honeypot": "Laat dit veld leeg",
       "nameError": "Vul je naam in met 2 tot 100 letters.",
       "email": "E-mail",
       "emailPlaceholder": "jan@jansen.nl",

@@ -43,6 +43,7 @@ describe('ContactForm', () => {
       email: 'max@example.com',
       message: 'Hi <b>there</b> 😀\nnext line',
       name: 'Max Mustermann',
+      website: '',
     };
 
     component.contactForm.setValue(validValue);
@@ -50,6 +51,26 @@ describe('ContactForm', () => {
 
     expect(emitSpy).toHaveBeenCalledWith(expectedPayload);
     expect(component.contactForm.getRawValue()).toEqual(validValue);
+  });
+
+  it('should send a filled honeypot field, so that the server drops the message', () => {
+    const emitSpy = vi.spyOn(component.formSubmitted, 'emit');
+
+    component.contactForm.setValue(validValue);
+    component.honeypotControl.setValue('https://spam.example');
+    component.submit();
+
+    expect(emitSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ website: 'https://spam.example' }),
+    );
+  });
+
+  it('should hide the honeypot field from people', () => {
+    const field = fixture.debugElement.query(By.css('#contact-extra'))
+      .nativeElement as HTMLInputElement;
+
+    expect(field.tabIndex).toBe(-1);
+    expect(field.closest('[aria-hidden="true"]')).not.toBeNull();
   });
 
   it.each([

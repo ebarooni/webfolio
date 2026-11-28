@@ -1,6 +1,6 @@
 <form
   *transloco="let t; prefix: 'contact'"
-  class="flex flex-col gap-6 rounded-3xl bg-base-200 p-6 md:p-10"
+  class="relative flex flex-col gap-6 rounded-3xl bg-base-200 p-6 md:p-10"
   novalidate
   [attr.aria-label]="t('form.label')"
   [formGroup]="contactForm"
@@ -47,6 +47,21 @@
         "
       />
     </app-form-field>
+  </div>
+
+  <!-- Honeypot: off screen, out of the tab order and hidden from screen readers. -->
+  <div
+    class="absolute -left-[10000px] size-px overflow-hidden"
+    aria-hidden="true"
+  >
+    <label for="contact-extra">{{ t('form.honeypot') }}</label>
+    <input
+      id="contact-extra"
+      type="text"
+      tabindex="-1"
+      autocomplete="off"
+      [formControl]="honeypotControl"
+    />
   </div>
 
   <app-form-field

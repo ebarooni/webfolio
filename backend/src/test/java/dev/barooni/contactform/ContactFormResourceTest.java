@@ -4,6 +4,7 @@ import static dev.barooni.Constants.API;
 import static dev.barooni.Constants.CONTACT_FORM;
 import static dev.barooni.Constants.V1;
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.emptyString;
 
 import dev.barooni.telegram.WireMockTelegram;
 import io.quarkus.test.common.QuarkusTestResource;
@@ -25,6 +26,10 @@ class ContactFormResourceTest {
   private static final String keyEmail = "email";
   private static final String keyMessage = "message";
   private static final String keyName = "name";
+  private static final String keyWebsite = "website";
+
+  /** Caddy sends the visitor's address in this header. */
+  private static final String FORWARDED_FOR = "X-Forwarded-For";
 
   private static final String invalidEmail01 = "a";
 
@@ -145,5 +150,67 @@ class ContactFormResourceTest {
         .post(endpointContactForm)
         .then()
         .statusCode(Response.Status.BAD_REQUEST.getStatusCode());
+  }
+
+  @Test
+  void test07_acceptedSubmissionDoesNotEchoTheTelegramAnswer() {
+    given()
+        .contentType(MediaType.APPLICATION_JSON)
+        .header(FORWARDED_FOR, "203.0.113.10")
+        .body(validBody().toString())
+        .when()
+        .post(endpointContactForm)
+        .then()
+        .statusCode(Response.Status.ACCEPTED.getStatusCode())
+        .body(emptyString());
+  }
+
+  @Test
+  void test08_filledHoneypotIsAcceptedButDropped() {
+    JsonObject body =
+        Json.createObjectBuilder(validBody()).add(keyWebsite, "https://spam.example").build();
+
+    // The honeypot answer is not counted, so the same client can still send three messages.
+    for (int attempt = 0; attempt < 5; attempt++) {
+      given()
+          .contentType(MediaType.APPLICATION_JSON)
+          .header(FORWARDED_FOR, "203.0.113.20")
+          .body(body.toString())
+          .when()
+          .post(endpointContactForm)
+          .then()
+          .statusCode(Response.Status.ACCEPTED.getStatusCode());
+    }
+  }
+
+  @Test
+  void test09_clientThatSendsTooManyMessagesIsLimited() {
+    for (int attempt = 0; attempt < 3; attempt++) {
+      postValidFrom("203.0.113.30").then().statusCode(Response.Status.ACCEPTED.getStatusCode());
+    }
+
+    postValidFrom("203.0.113.30")
+        .then()
+        .statusCode(Response.Status.TOO_MANY_REQUESTS.getStatusCode());
+
+    // Another visitor can still send.
+    postValidFrom("203.0.113.31").then().statusCode(Response.Status.ACCEPTED.getStatusCode());
+  }
+
+  private static io.restassured.response.Response postValidFrom(String address) {
+    return given()
+        .contentType(MediaType.APPLICATION_JSON)
+        .header(FORWARDED_FOR, address)
+        .body(validBody().toString())
+        .when()
+        .post(endpointContactForm);
+  }
+
+  private static JsonObject validBody() {
+    return Json.createObjectBuilder()
+        .add(keyEmail, validEmail02)
+        .add(keyName, validName01)
+        .add(keyMessage, validMessage01)
+        .build();
   }
 }

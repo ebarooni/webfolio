@@ -17,6 +17,7 @@ describe('Contact', () => {
     email: 'max@example.com',
     message: 'Hello',
     name: 'Max Mustermann',
+    website: '',
   };
 
   let fixture: ComponentFixture<Contact>;
