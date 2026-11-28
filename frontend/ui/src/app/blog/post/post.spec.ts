@@ -76,6 +76,21 @@ describe('BlogPost', () => {
     expect(back.textContent.trim()).toBe('All posts');
   });
 
+  it('should link each topic to the filtered list of posts', () => {
+    const tags = fixture.debugElement
+      .queryAll(By.css('header .tag-pill'))
+      .map((tag) => tag.nativeElement as HTMLAnchorElement);
+
+    expect(tags.map((tag) => tag.textContent.trim())).toEqual([
+      'Guide',
+      'Hosting',
+    ]);
+    expect(tags.map((tag) => tag.getAttribute('href'))).toEqual([
+      '/blog?tag=guide',
+      '/blog?tag=hosting',
+    ]);
+  });
+
   it('should render the content of the post', () => {
     expect(
       fixture.debugElement.query(By.css('app-vps-hosting')),

@@ -24,6 +24,8 @@ const en = {
     textAfter: ', request access and create your first event.',
     guideSource: 'Blog · Step-by-step guide',
     guideCard: 'How to add events to the native calendar in Capacitor',
+    calendarsGuideCard:
+      'How to create and edit calendars in Ionic and Capacitor apps',
     examplesSource: 'README · Usage examples',
     examplesCard: 'Copy-ready code for events, calendars and more',
     docsSource: 'Documentation',
@@ -58,6 +60,8 @@ export const QUICK_START_COPY: LocalizedCopy<QuickStartCopy> = {
       textAfter: ', frage den Zugriff an und lege deinen ersten Termin an.',
       guideSource: 'Blog · Schritt-für-Schritt-Anleitung',
       guideCard: 'Termine im nativen Kalender anlegen mit Capacitor',
+      calendarsGuideCard:
+        'Kalender anlegen und bearbeiten in Ionic- und Capacitor-Apps',
       examplesSource: 'README · Usage examples',
       examplesCard: 'Fertiger Code für Termine, Kalender und mehr',
       docsSource: 'Dokumentation',
@@ -87,6 +91,8 @@ export const QUICK_START_COPY: LocalizedCopy<QuickStartCopy> = {
       textAfter: ', vraag toegang en maak je eerste afspraak.',
       guideSource: 'Blog · Stapsgewijze handleiding',
       guideCard: 'Afspraken toevoegen aan de native agenda met Capacitor',
+      calendarsGuideCard:
+        'Agenda’s maken en bewerken in Ionic- en Capacitor-apps',
       examplesSource: 'README · Usage examples',
       examplesCard: 'Kant-en-klare code voor afspraken, agenda’s en meer',
       docsSource: 'Documentatie',

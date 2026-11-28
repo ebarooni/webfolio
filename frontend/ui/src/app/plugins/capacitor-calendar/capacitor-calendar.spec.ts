@@ -99,6 +99,21 @@ describe('CapacitorCalendarPage', () => {
     expect(questions.length).toBe(FAQ_COPY.en.entries.length);
   });
 
+  it('links both blog guides from the quick start', () => {
+    const guideLinks = fixture.debugElement
+      .queryAll(By.css('app-capacitor-calendar-quick-start a'))
+      .map((link) =>
+        (link.nativeElement as HTMLAnchorElement).getAttribute('href'),
+      );
+
+    expect(guideLinks).toEqual(
+      expect.arrayContaining([
+        '/blog/add-events-to-native-calendar-capacitor',
+        '/blog/create-and-edit-calendars-ionic-capacitor',
+      ]),
+    );
+  });
+
   it('shows the page in the language of the address', async () => {
     await TestBed.inject(SiteLanguage).activate('de');
     fixture.detectChanges();

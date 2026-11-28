@@ -4,6 +4,32 @@ export enum Posts {
   ASTRO_TO_ANGULAR,
   VPS_HOSTING,
   CAPACITOR_CALENDAR,
+  CALENDAR_MANAGEMENT,
+}
+
+/**
+ * The topics a post can have. The order here is the order of the filter
+ * on the blog page and of the tags on a post. The names are in the
+ * localization files, under blog.tags.<tag>.
+ */
+export const POST_TAGS = [
+  'guide',
+  'capacitor',
+  'ionic',
+  'angular',
+  'hosting',
+] as const;
+
+export const MAX_TAGS_PER_POST = 4;
+
+export type PostTag = (typeof POST_TAGS)[number];
+
+/**
+ * The known topics among the values, once each, in the order of
+ * POST_TAGS. Anything else is left out.
+ */
+export function inTagOrder(values: readonly string[]): readonly PostTag[] {
+  return POST_TAGS.filter((tag) => values.includes(tag));
 }
 
 // The title and the summary of each post are in the localization files,
@@ -20,6 +46,11 @@ export type BlogPostPreview = Readonly<{
   readTime: number;
   slug: string;
   /**
+   * The topics of the post, one to MAX_TAGS_PER_POST, in the order of
+   * POST_TAGS. A short list keeps the post rows calm.
+   */
+  tags: readonly PostTag[];
+  /**
    * The day of the last real change to the text. Search engines read it
    * from the structured data and the sitemap. Leave it out until then.
    */
@@ -33,6 +64,7 @@ const UNSORTED_POSTS: readonly BlogPostPreview[] = [
     languages: ['en', 'de', 'nl'],
     readTime: 3,
     slug: 'from-astro-to-angular',
+    tags: ['angular'],
   },
   {
     date: new Date('2026-04-04'),
@@ -40,6 +72,7 @@ const UNSORTED_POSTS: readonly BlogPostPreview[] = [
     languages: ['en', 'de', 'nl'],
     readTime: 10,
     slug: 'moving-away-from-firebase-hosting',
+    tags: ['guide', 'hosting'],
   },
   {
     date: new Date('2026-11-20'),
@@ -47,6 +80,15 @@ const UNSORTED_POSTS: readonly BlogPostPreview[] = [
     languages: ['en', 'de', 'nl'],
     readTime: 5,
     slug: 'add-events-to-native-calendar-capacitor',
+    tags: ['guide', 'capacitor', 'ionic'],
+  },
+  {
+    date: new Date('2026-11-28'),
+    id: Posts.CALENDAR_MANAGEMENT,
+    languages: ['en', 'de', 'nl'],
+    readTime: 6,
+    slug: 'create-and-edit-calendars-ionic-capacitor',
+    tags: ['guide', 'capacitor', 'ionic'],
   },
 ];
 
