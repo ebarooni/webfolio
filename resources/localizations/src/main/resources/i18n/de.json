@@ -171,6 +171,8 @@
     "tagsLabel": "Themen",
     "filterLabel": "Artikel nach Thema filtern",
     "filterAll": "Alle",
+    "filterMore": "+{{count}} weitere",
+    "filterLess": "Weniger zeigen",
     "filterResult": "{{count}} von {{total}} Artikeln",
     "posts": {
       "from-astro-to-angular": {

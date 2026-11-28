@@ -123,6 +123,12 @@
   color: var(--color-muted);
 }
 
+/* The button that shows or hides the rest of the topics. */
+@utility filter-pill-more {
+  border-style: dashed;
+  color: var(--color-muted);
+}
+
 /* A topic button that filters a list. Pressed means active. */
 @utility filter-pill {
   display: inline-flex;

@@ -171,6 +171,8 @@
     "tagsLabel": "Onderwerpen",
     "filterLabel": "Artikelen filteren op onderwerp",
     "filterAll": "Alle",
+    "filterMore": "+{{count}} meer",
+    "filterLess": "Minder tonen",
     "filterResult": "{{count}} van {{total}} artikelen",
     "posts": {
       "from-astro-to-angular": {

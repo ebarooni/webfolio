@@ -171,6 +171,8 @@
     "tagsLabel": "Topics",
     "filterLabel": "Filter posts by topic",
     "filterAll": "All",
+    "filterMore": "+{{count}} more",
+    "filterLess": "Show fewer",
     "filterResult": "Showing {{count}} of {{total}} posts",
     "posts": {
       "from-astro-to-angular": {

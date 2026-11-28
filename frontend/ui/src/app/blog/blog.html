@@ -19,7 +19,7 @@
       >
         {{ t('filterAll') }}
       </button>
-      @for (tag of tags; track tag) {
+      @for (tag of visibleTags(); track tag) {
         <button
           type="button"
           class="filter-pill"
@@ -27,6 +27,20 @@
           (click)="select(tag)"
         >
           {{ t('tags.' + tag) }}
+        </button>
+      }
+      @if (hiddenTagCount > 0) {
+        <button
+          type="button"
+          class="filter-pill filter-pill-more"
+          [attr.aria-expanded]="expanded()"
+          (click)="toggleExpanded()"
+        >
+          {{
+            expanded()
+              ? t('filterLess')
+              : t('filterMore', { count: hiddenTagCount })
+          }}
         </button>
       }
     </div>

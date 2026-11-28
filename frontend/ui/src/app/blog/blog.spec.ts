@@ -8,8 +8,8 @@ import {
   localizationTestingModule,
   postText,
 } from '../../testing/localization-testing';
-import { BlogComponent } from './blog';
-import { BLOG_POSTS } from './post-catalog';
+import { BlogComponent, COLLAPSED_TAG_COUNT, visibleFilterTags } from './blog';
+import { BLOG_POSTS, POST_TAGS, type PostTag } from './post-catalog';
 
 describe('BlogComponent', () => {
   let fixture: ComponentFixture<BlogComponent>;
@@ -136,5 +136,50 @@ describe('BlogComponent', () => {
 
     expect(rows()).toHaveLength(BLOG_POSTS.length);
     expect(TestBed.inject(Router).url).toBe('/');
+  });
+
+  it('should order the filter by the number of posts per topic', () => {
+    const names = filterButtons().map((button) => button.textContent.trim());
+
+    expect(names[0]).toBe('All');
+    expect(names[1]).toBe('Guide');
+    expect(filterButtons()).toHaveLength(
+      POST_TAGS.filter((tag) =>
+        BLOG_POSTS.some((post) => post.tags.includes(tag)),
+      ).length + 1,
+    );
+  });
+});
+
+describe('visibleFilterTags', () => {
+  // More topics than the filter shows before "more".
+  const many = Array.from(
+    { length: COLLAPSED_TAG_COUNT + 4 },
+    (_, index) => `tag-${index}` as PostTag,
+  );
+
+  it('should show every topic while they fit', () => {
+    const few = many.slice(0, COLLAPSED_TAG_COUNT);
+
+    expect(visibleFilterTags(few, null, false)).toEqual(few);
+  });
+
+  it('should show only the first topics when collapsed', () => {
+    expect(visibleFilterTags(many, null, false)).toEqual(
+      many.slice(0, COLLAPSED_TAG_COUNT),
+    );
+  });
+
+  it('should keep a chosen hidden topic visible', () => {
+    const hidden = many[many.length - 1];
+
+    expect(visibleFilterTags(many, hidden, false)).toEqual([
+      ...many.slice(0, COLLAPSED_TAG_COUNT),
+      hidden,
+    ]);
+  });
+
+  it('should show every topic when expanded', () => {
+    expect(visibleFilterTags(many, null, true)).toEqual(many);
   });
 });
