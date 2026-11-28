@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { BLOG_POSTS, findPostBySlug, POST_TAGS } from './post-catalog';
+import {
+  BLOG_POSTS,
+  findPostBySlug,
+  MAX_TAGS_PER_POST,
+  POST_TAGS,
+} from './post-catalog';
 
 describe('post catalog', () => {
   it('should list the newest post first', () => {
@@ -19,6 +24,7 @@ describe('post catalog', () => {
   it('should give every post at least one topic, in the order of the filter', () => {
     for (const post of BLOG_POSTS) {
       expect(post.tags.length).toBeGreaterThan(0);
+      expect(post.tags.length).toBeLessThanOrEqual(MAX_TAGS_PER_POST);
       expect(new Set(post.tags).size).toBe(post.tags.length);
       expect([...post.tags]).toEqual(
         POST_TAGS.filter((tag) => post.tags.includes(tag)),

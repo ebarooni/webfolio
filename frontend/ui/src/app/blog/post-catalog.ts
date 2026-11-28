@@ -20,6 +20,8 @@ export const POST_TAGS = [
   'hosting',
 ] as const;
 
+export const MAX_TAGS_PER_POST = 4;
+
 export type PostTag = (typeof POST_TAGS)[number];
 
 export function isPostTag(value: unknown): value is PostTag {
@@ -39,7 +41,10 @@ export type BlogPostPreview = Readonly<{
   languages: readonly Language[];
   readTime: number;
   slug: string;
-  /** The topics of the post. List them in the order of POST_TAGS. */
+  /**
+   * The topics of the post, one to MAX_TAGS_PER_POST, in the order of
+   * POST_TAGS. A short list keeps the post rows calm.
+   */
   tags: readonly PostTag[];
   /**
    * The day of the last real change to the text. Search engines read it
