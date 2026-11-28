@@ -170,6 +170,21 @@ class FallbackResourceTest {
     assertNotEquals(home, german);
   }
 
+  @ParameterizedTest
+  @ValueSource(strings = {"/", "/de/projects", "/unknown"})
+  void pageIsCompressed(String path) {
+    Assumptions.assumeTrue(hasResource("index.csr.html"));
+
+    // RestAssured asks for gzip and unpacks the body, so the HTML is still readable here.
+    given()
+        .when()
+        .get(path)
+        .then()
+        .header(HttpHeaders.CONTENT_ENCODING, "gzip")
+        .header(HttpHeaders.VARY, FallbackResource.PAGE_VARY)
+        .body(containsString("<app-root"));
+  }
+
   @Test
   void accessDeniedGetsTheApp() {
     Assumptions.assumeTrue(hasResource("index.csr.html"));

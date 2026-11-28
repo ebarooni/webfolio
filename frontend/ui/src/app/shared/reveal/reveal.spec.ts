@@ -1,15 +1,21 @@
-import { Component } from '@angular/core';
+import { Component, PLATFORM_ID } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { Reveal } from './reveal';
+import { PRERENDERED_ATTRIBUTE, Reveal } from './reveal';
 
 @Component({
   imports: [Reveal],
   template: `<p appReveal revealDelay="80ms">Visible copy</p>`,
 })
 class RevealHost {}
+
+@Component({
+  imports: [Reveal],
+  template: `<p appReveal data-reveal-prerendered>Prerendered copy</p>`,
+})
+class PrerenderedRevealHost {}
 
 function installMatchMedia(matchesQuery: (query: string) => boolean): void {
   Object.defineProperty(window, 'matchMedia', {
@@ -64,6 +70,22 @@ describe('Reveal', () => {
     expect(element.classList.contains('bookmark-status-reveal-pending')).toBe(
       false,
     );
+  });
+
+  it('removes the prerender mark also when motion is reduced', () => {
+    installMatchMedia((query: string) => {
+      return query.includes('prefers-reduced-motion');
+    });
+
+    const prerenderedFixture = TestBed.createComponent(PrerenderedRevealHost);
+    prerenderedFixture.detectChanges();
+
+    const element = prerenderedFixture.debugElement.query(By.css('p'))
+      .nativeElement as HTMLParagraphElement;
+
+    expect(element.hasAttribute(PRERENDERED_ATTRIBUTE)).toBe(false);
+
+    prerenderedFixture.destroy();
   });
 
   it('reveals once and then stops observing', () => {
@@ -144,5 +166,56 @@ describe('Reveal', () => {
     vi.advanceTimersByTime(1500);
 
     expect(element.classList.contains('bookmark-status-revealed')).toBe(true);
+  });
+
+  it('marks the element in the prerendered page', () => {
+    TestBed.overrideProvider(PLATFORM_ID, { useValue: 'server' });
+
+    fixture = TestBed.createComponent(RevealHost);
+    fixture.detectChanges();
+
+    const element = fixture.debugElement.query(By.css('p'))
+      .nativeElement as HTMLParagraphElement;
+
+    expect(element.hasAttribute(PRERENDERED_ATTRIBUTE)).toBe(true);
+  });
+
+  it('does not hide a prerendered element that is already on the screen', () => {
+    installMatchMedia(() => false);
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      top: 100,
+      bottom: 200,
+    } as DOMRect);
+    const observe = vi.fn();
+
+    class FakeObserver {
+      readonly root = null;
+      readonly rootMargin = '';
+      readonly scrollMargin = '';
+      readonly thresholds = [0.12];
+
+      observe = observe;
+      unobserve = vi.fn();
+      disconnect = vi.fn();
+      takeRecords(): IntersectionObserverEntry[] {
+        return [];
+      }
+    }
+
+    window.IntersectionObserver = FakeObserver;
+
+    const prerenderedFixture = TestBed.createComponent(PrerenderedRevealHost);
+    prerenderedFixture.detectChanges();
+
+    const element = prerenderedFixture.debugElement.query(By.css('p'))
+      .nativeElement as HTMLParagraphElement;
+
+    expect(element.classList.contains('bookmark-status-reveal-pending')).toBe(
+      false,
+    );
+    expect(element.hasAttribute(PRERENDERED_ATTRIBUTE)).toBe(false);
+    expect(observe).not.toHaveBeenCalled();
+
+    prerenderedFixture.destroy();
   });
 });

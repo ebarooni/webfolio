@@ -1,5 +1,6 @@
 {
   "shell": {
+    "skipToContent": "Naar de inhoud",
     "brand": {
       "homeLabel": "Ehsan Barooni, naar de startpagina"
     },
@@ -15,7 +16,7 @@
       "menuLabel": "Taal"
     },
     "theme": {
-      "switchLabel": "Wisselen tussen licht en donker thema"
+      "switchLabel": "Donker thema"
     },
     "footer": {
       "copyright": "© 2022 tot {{year}} Ehsan Barooni",

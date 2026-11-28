@@ -1,5 +1,6 @@
 {
   "shell": {
+    "skipToContent": "Skip to content",
     "brand": {
       "homeLabel": "Ehsan Barooni, go to the home screen"
     },
@@ -15,7 +16,7 @@
       "menuLabel": "Language"
     },
     "theme": {
-      "switchLabel": "Switch between light and dark theme"
+      "switchLabel": "Dark theme"
     },
     "footer": {
       "copyright": "© 2022 to {{year}} Ehsan Barooni",

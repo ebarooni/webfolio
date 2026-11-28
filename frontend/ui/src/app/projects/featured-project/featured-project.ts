@@ -38,9 +38,11 @@ export class FeaturedProject {
     return `${BOOKMARK_STATUS_ASSETS}/brand/toolbar-${color}-32.png`;
   });
 
-  // The large file keeps the screenshot sharp on dense screens.
+  // The file is 1280 pixels wide. The card shows it at most about 640 CSS
+  // pixels wide, so it is sharp on dense screens too. The @2x file is twice
+  // as wide again and only adds download time.
   readonly screenshotSource = computed(
-    () => `${BOOKMARK_STATUS_ASSETS}/shots/hero-tree-${this.theme()}@2x.webp`,
+    () => `${BOOKMARK_STATUS_ASSETS}/shots/hero-tree-${this.theme()}.webp`,
   );
 
   constructor() {

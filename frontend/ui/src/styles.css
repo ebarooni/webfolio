@@ -187,3 +187,28 @@
   letter-spacing: -0.025em;
   color: var(--color-ink);
 }
+
+/*
+ * Words in the font that is typical for the platform. The head script in
+ * index.html sets data-platform before the first paint.
+ */
+.native-font {
+  font-family: Ubuntu, Cantarell, system-ui, sans-serif;
+}
+
+[data-platform="apple"] .native-font {
+  font-family:
+    ui-rounded,
+    "SF Pro Rounded",
+    -apple-system,
+    system-ui,
+    sans-serif;
+}
+
+[data-platform="android"] .native-font {
+  font-family: "Google Sans", Roboto, system-ui, sans-serif;
+}
+
+[data-platform="windows"] .native-font {
+  font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+}

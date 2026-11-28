@@ -40,14 +40,14 @@ describe('HomeHero', () => {
     );
   });
 
-  it('should set a platform font on the accent words', () => {
+  it('should set the platform font on the accent words', () => {
     const accent = fixture.debugElement.query(By.css('h1 span'))
       .nativeElement as HTMLElement;
 
     expect(accent.textContent.trim()).toBe('feel native');
-    expect(accent.style.fontFamily).toBe(
-      fixture.componentInstance.accentFontFamily.replaceAll("'", '"'),
-    );
+    // The class takes its font from data-platform, see index.html.
+    expect(accent.classList).toContain('native-font');
+    expect(accent.style.fontFamily).toBe('');
   });
 
   it('should state the years of experience', () => {
@@ -57,7 +57,7 @@ describe('HomeHero', () => {
 
   it('should link to the projects and to the contact screen', () => {
     const links = fixture.debugElement
-      .queryAll(By.css('nav a'))
+      .queryAll(By.css('section a'))
       .map((link) =>
         (link.nativeElement as HTMLAnchorElement).getAttribute('href'),
       );

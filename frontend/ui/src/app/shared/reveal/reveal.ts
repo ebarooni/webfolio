@@ -1,4 +1,4 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, isPlatformServer } from '@angular/common';
 import {
   AfterViewInit,
   DestroyRef,
@@ -6,7 +6,12 @@ import {
   ElementRef,
   inject,
   input,
+  PLATFORM_ID,
 } from '@angular/core';
+
+// Marks an element in the prerendered HTML. The browser has painted it
+// before the app starts.
+export const PRERENDERED_ATTRIBUTE = 'data-reveal-prerendered';
 
 @Directive({
   selector: '[appReveal]',
@@ -21,8 +26,25 @@ export class Reveal implements AfterViewInit {
 
   readonly revealDelay = input('0ms');
 
+  private readonly onServer = isPlatformServer(inject(PLATFORM_ID));
+
+  constructor() {
+    if (this.onServer) {
+      const element = this.elementRef.nativeElement as HTMLElement;
+      element.setAttribute(PRERENDERED_ATTRIBUTE, '');
+    }
+  }
+
   ngAfterViewInit(): void {
+    // The prerendered HTML keeps the mark. Only the browser reads it.
+    if (this.onServer) {
+      return;
+    }
+
     const view = this.document.defaultView;
+    const element = this.elementRef.nativeElement as HTMLElement;
+    const prerendered = element.hasAttribute(PRERENDERED_ATTRIBUTE);
+    element.removeAttribute(PRERENDERED_ATTRIBUTE);
 
     if (!view) {
       return;
@@ -35,7 +57,12 @@ export class Reveal implements AfterViewInit {
       return;
     }
 
-    const element = this.elementRef.nativeElement as HTMLElement;
+    // The visitor already sees a prerendered element on the screen. To hide
+    // it and fade it in again makes it blink and delays the largest paint.
+    if (prerendered && isOnScreen(element, view)) {
+      return;
+    }
+
     element.classList.add('bookmark-status-reveal-pending');
 
     let revealed = false;
@@ -78,4 +105,10 @@ export class Reveal implements AfterViewInit {
       observer.disconnect();
     });
   }
+}
+
+function isOnScreen(element: HTMLElement, view: Window): boolean {
+  const bounds = element.getBoundingClientRect();
+
+  return bounds.top < view.innerHeight && bounds.bottom > 0;
 }

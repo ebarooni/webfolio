@@ -17,8 +17,11 @@
   vertical-align: 0.08em;
 }
 
+/* A kbd element gets a monospace font by default. Keep the text font. */
 .keys {
   display: inline-flex;
+  font-family: inherit;
+  font-size: inherit;
   gap: 0.3rem;
   align-items: center;
 }

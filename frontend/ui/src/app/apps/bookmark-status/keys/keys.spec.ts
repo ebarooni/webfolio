@@ -24,10 +24,17 @@ describe('BookmarkStatusKeys', () => {
 
   it('exposes one accessible name for the shortcut', () => {
     const group = fixture.debugElement.query(By.css('.keys'));
-    const element = group.nativeElement as HTMLSpanElement;
+    const element = group.nativeElement as HTMLElement;
+    const spokenName = fixture.debugElement.query(By.css('.sr-only'))
+      .nativeElement as HTMLElement;
     const keys = fixture.debugElement.queryAll(By.css('.key'));
 
-    expect(element.getAttribute('aria-label')).toBe('Option Shift B');
+    expect(element.tagName).toBe('KBD');
+    expect(element.hasAttribute('aria-label')).toBe(false);
+    expect(spokenName.textContent.trim()).toBe('Option Shift B');
     expect(keys.length).toBe(3);
+    expect(keys.every((key) => key.attributes['aria-hidden'] === 'true')).toBe(
+      true,
+    );
   });
 });

@@ -1,5 +1,10 @@
-<span class="keys" [attr.aria-label]="label()">
+<!--
+  A plain span cannot hold an aria-label, so screen readers get the spoken
+  name as hidden text. The key symbols are only for the eye.
+-->
+<kbd class="keys">
+  <span class="sr-only">{{ label() }}</span>
   @for (key of keys(); track key) {
     <span class="key" aria-hidden="true">{{ key }}</span>
   }
-</span>
+</kbd>

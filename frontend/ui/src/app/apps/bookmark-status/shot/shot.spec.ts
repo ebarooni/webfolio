@@ -46,4 +46,29 @@ describe('BookmarkStatusShot', () => {
 
     expect(img.getAttribute('src')).toContain('hero-tree-dark.webp');
   });
+
+  it('loads a priority shot at once', () => {
+    const img = fixture.debugElement.query(By.css('img'))
+      .nativeElement as HTMLImageElement;
+
+    expect(img.getAttribute('loading')).toBe('eager');
+  });
+
+  it('loads other shots lazily', () => {
+    const lazyFixture = TestBed.createComponent(BookmarkStatusShot);
+    lazyFixture.componentRef.setInput('name', 'duplicates');
+    lazyFixture.componentRef.setInput('theme', 'dark');
+    lazyFixture.componentRef.setInput('alt', 'Duplicates');
+    lazyFixture.componentRef.setInput('width', 900);
+    lazyFixture.componentRef.setInput('height', 600);
+    lazyFixture.detectChanges();
+
+    const img = lazyFixture.debugElement.query(By.css('img'))
+      .nativeElement as HTMLImageElement;
+
+    expect(img.getAttribute('loading')).toBe('lazy');
+    expect(img.getAttribute('srcset')).toBe(
+      '/apps/safari-bookmark-status/shots/duplicates-dark.webp 1x, /apps/safari-bookmark-status/shots/duplicates-dark@2x.webp 2x',
+    );
+  });
 });

@@ -15,9 +15,7 @@
       class="max-w-[16ch] text-display leading-[1.04] font-semibold tracking-[-0.035em] text-balance text-ink hyphens-auto lg:text-wrap"
     >
       {{ t('titleBefore')
-      }}<span class="text-primary" [style.font-family]="accentFontFamily">{{
-        t('titleAccent')
-      }}</span
+      }}<span class="native-font text-primary">{{ t('titleAccent') }}</span
       >{{ t('titleAfter') }}
     </h1>
 
@@ -25,7 +23,7 @@
       {{ t('lead', { years: yearsOfExperience }) }}
     </p>
 
-    <nav class="mt-2 flex flex-wrap items-center gap-x-7 gap-y-3">
+    <div class="mt-2 flex flex-wrap items-center gap-x-7 gap-y-3">
       <a appButton [routerLink]="projectsLink | localizePath">
         {{ t('ctaWork') }}
         <app-arrow-icon />
@@ -37,7 +35,7 @@
       >
         {{ t('ctaContact') }}
       </a>
-    </nav>
+    </div>
   </div>
 
   <app-portrait
