@@ -54,7 +54,7 @@ const UNSORTED_POSTS: readonly BlogPostPreview[] = [
     id: Posts.CALENDAR_MANAGEMENT,
     languages: ['en', 'de', 'nl'],
     readTime: 6,
-    slug: 'create-and-edit-calendars-capacitor',
+    slug: 'create-and-edit-calendars-ionic-capacitor',
   },
 ];
 

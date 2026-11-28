@@ -109,7 +109,7 @@ describe('CapacitorCalendarPage', () => {
     expect(guideLinks).toEqual(
       expect.arrayContaining([
         '/blog/add-events-to-native-calendar-capacitor',
-        '/blog/create-and-edit-calendars-capacitor',
+        '/blog/create-and-edit-calendars-ionic-capacitor',
       ]),
     );
   });

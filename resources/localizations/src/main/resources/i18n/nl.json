@@ -174,9 +174,9 @@
         "title": "Afspraken toevoegen aan de native agenda met Capacitor",
         "summary": "Stap voor stap: de plug-in Capacitor Calendar installeren, de toestemmingen voor iOS en Android instellen en afspraken toevoegen aan de agenda van het apparaat."
       },
-      "create-and-edit-calendars-capacitor": {
-        "title": "Agenda's maken en bewerken met Capacitor",
-        "summary": "Geef je Capacitor-app een eigen agenda: native agenda's op iOS en Android opvragen, maken, hernoemen, van kleur veranderen en verwijderen met de plug-in Capacitor Calendar."
+      "create-and-edit-calendars-ionic-capacitor": {
+        "title": "Agenda's maken en bewerken in Ionic- en Capacitor-apps",
+        "summary": "Geef je Ionic- of Capacitor-app een eigen agenda: native agenda's op iOS en Android opvragen, maken, hernoemen, van kleur veranderen en verwijderen met de plug-in Capacitor Calendar."
       }
     },
     "translationMissing": "Dit artikel is nog niet vertaald. Je leest het Engelse origineel."
