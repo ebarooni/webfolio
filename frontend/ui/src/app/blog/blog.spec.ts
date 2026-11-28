@@ -1,6 +1,6 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -13,6 +13,24 @@ import { BLOG_POSTS } from './post-catalog';
 
 describe('BlogComponent', () => {
   let fixture: ComponentFixture<BlogComponent>;
+
+  function filterButtons(): HTMLButtonElement[] {
+    return fixture.debugElement
+      .queryAll(By.css('[role="group"] button'))
+      .map((button) => button.nativeElement as HTMLButtonElement);
+  }
+
+  function button(name: string): HTMLButtonElement {
+    return filterButtons().find(
+      (candidate) => candidate.textContent.trim() === name,
+    )!;
+  }
+
+  async function settle(): Promise<void> {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
 
   function rows(): HTMLAnchorElement[] {
     return fixture.debugElement
@@ -61,5 +79,62 @@ describe('BlogComponent', () => {
 
     expect(rows()[0].textContent).toContain('28. Nov. 2026');
     expect(rows()[0].textContent).toContain('6 Min. Lesezeit');
+  });
+
+  it('should show the topics of each post', () => {
+    const tags = rows()[0].querySelectorAll('.tag-pill');
+
+    expect([...tags].map((tag) => tag.textContent.trim())).toEqual([
+      'Guide',
+      'Capacitor',
+      'Ionic',
+    ]);
+  });
+
+  it('should list every post until a topic is chosen', () => {
+    expect(button('All').getAttribute('aria-pressed')).toBe('true');
+    expect(rows()).toHaveLength(BLOG_POSTS.length);
+  });
+
+  it('should show only the posts with the chosen topic', async () => {
+    button('Capacitor').click();
+    await settle();
+
+    expect(button('Capacitor').getAttribute('aria-pressed')).toBe('true');
+    expect(button('All').getAttribute('aria-pressed')).toBe('false');
+    expect(rows().map((row) => row.getAttribute('href'))).toEqual(
+      BLOG_POSTS.filter((post) => post.tags.includes('capacitor')).map(
+        (post) => `/blog/${post.slug}`,
+      ),
+    );
+    expect(TestBed.inject(Router).url).toBe('/?tag=capacitor');
+  });
+
+  it('should take the topic from the address', async () => {
+    await TestBed.inject(Router).navigateByUrl('/?tag=hosting');
+    await settle();
+
+    expect(button('Hosting').getAttribute('aria-pressed')).toBe('true');
+    expect(rows()).toHaveLength(
+      BLOG_POSTS.filter((post) => post.tags.includes('hosting')).length,
+    );
+  });
+
+  it('should ignore an unknown topic in the address', async () => {
+    await TestBed.inject(Router).navigateByUrl('/?tag=unknown');
+    await settle();
+
+    expect(button('All').getAttribute('aria-pressed')).toBe('true');
+    expect(rows()).toHaveLength(BLOG_POSTS.length);
+  });
+
+  it('should show all posts again', async () => {
+    button('Ionic').click();
+    await settle();
+    button('All').click();
+    await settle();
+
+    expect(rows()).toHaveLength(BLOG_POSTS.length);
+    expect(TestBed.inject(Router).url).toBe('/');
   });
 });

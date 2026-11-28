@@ -24,6 +24,20 @@
       <p class="max-w-[60ch] text-lead leading-[1.55] text-pretty">
         {{ t('posts.' + post.slug + '.summary') }}
       </p>
+
+      <ul class="flex flex-wrap gap-2" [attr.aria-label]="t('tagsLabel')">
+        @for (tag of post.tags; track tag) {
+          <li>
+            <a
+              class="tag-pill focus-ring hover:border-field-border hover:text-ink"
+              [routerLink]="blogLink | localizePath"
+              [queryParams]="{ tag }"
+            >
+              {{ t('tags.' + tag) }}
+            </a>
+          </li>
+        }
+      </ul>
     </header>
 
     <div

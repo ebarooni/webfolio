@@ -7,6 +7,25 @@ export enum Posts {
   CALENDAR_MANAGEMENT,
 }
 
+/**
+ * The topics a post can have. The order here is the order of the filter
+ * on the blog page and of the tags on a post. The names are in the
+ * localization files, under blog.tags.<tag>.
+ */
+export const POST_TAGS = [
+  'guide',
+  'capacitor',
+  'ionic',
+  'angular',
+  'hosting',
+] as const;
+
+export type PostTag = (typeof POST_TAGS)[number];
+
+export function isPostTag(value: unknown): value is PostTag {
+  return (POST_TAGS as readonly unknown[]).includes(value);
+}
+
 // The title and the summary of each post are in the localization files,
 // under blog.posts.<slug>.
 export type BlogPostPreview = Readonly<{
@@ -20,6 +39,8 @@ export type BlogPostPreview = Readonly<{
   languages: readonly Language[];
   readTime: number;
   slug: string;
+  /** The topics of the post. List them in the order of POST_TAGS. */
+  tags: readonly PostTag[];
   /**
    * The day of the last real change to the text. Search engines read it
    * from the structured data and the sitemap. Leave it out until then.
@@ -34,6 +55,7 @@ const UNSORTED_POSTS: readonly BlogPostPreview[] = [
     languages: ['en', 'de', 'nl'],
     readTime: 3,
     slug: 'from-astro-to-angular',
+    tags: ['angular'],
   },
   {
     date: new Date('2026-04-04'),
@@ -41,6 +63,7 @@ const UNSORTED_POSTS: readonly BlogPostPreview[] = [
     languages: ['en', 'de', 'nl'],
     readTime: 10,
     slug: 'moving-away-from-firebase-hosting',
+    tags: ['guide', 'hosting'],
   },
   {
     date: new Date('2026-11-20'),
@@ -48,6 +71,7 @@ const UNSORTED_POSTS: readonly BlogPostPreview[] = [
     languages: ['en', 'de', 'nl'],
     readTime: 5,
     slug: 'add-events-to-native-calendar-capacitor',
+    tags: ['guide', 'capacitor', 'ionic'],
   },
   {
     date: new Date('2026-11-28'),
@@ -55,6 +79,7 @@ const UNSORTED_POSTS: readonly BlogPostPreview[] = [
     languages: ['en', 'de', 'nl'],
     readTime: 6,
     slug: 'create-and-edit-calendars-ionic-capacitor',
+    tags: ['guide', 'capacitor', 'ionic'],
   },
 ];
 

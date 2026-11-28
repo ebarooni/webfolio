@@ -26,6 +26,7 @@
     }
     @if (showSummary()) {
       <p class="max-w-[60ch]">{{ t('posts.' + post().slug + '.summary') }}</p>
+      <app-post-tags class="mt-1" [tags]="post().tags" />
     }
   </div>
 

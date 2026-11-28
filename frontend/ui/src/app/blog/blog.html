@@ -6,8 +6,44 @@
   />
 
   <section class="page-container pb-24 lg:pb-32" [attr.aria-label]="t('title')">
+    <div
+      class="mb-8 flex flex-wrap gap-2"
+      role="group"
+      [attr.aria-label]="t('filterLabel')"
+    >
+      <button
+        type="button"
+        class="filter-pill"
+        [attr.aria-pressed]="selectedTag() === null"
+        (click)="select(null)"
+      >
+        {{ t('filterAll') }}
+      </button>
+      @for (tag of tags; track tag) {
+        <button
+          type="button"
+          class="filter-pill"
+          [attr.aria-pressed]="selectedTag() === tag"
+          (click)="select(tag)"
+        >
+          {{ t('tags.' + tag) }}
+        </button>
+      }
+    </div>
+
+    <p class="sr-only" aria-live="polite">
+      @if (selectedTag() !== null) {
+        {{
+          t('filterResult', {
+            count: visiblePosts().length,
+            total: posts.length,
+          })
+        }}
+      }
+    </p>
+
     <ul class="rule-list">
-      @for (post of posts; track post.id) {
+      @for (post of visiblePosts(); track post.id) {
         <li>
           <app-post-row [post]="post" [headingLevel]="2" showSummary />
         </li>

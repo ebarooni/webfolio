@@ -161,6 +161,17 @@
     "readTime": "{{minutes}} min. leestijd",
     "back": "Alle artikelen",
     "contents": "Op deze pagina",
+    "tags": {
+      "guide": "Handleiding",
+      "capacitor": "Capacitor",
+      "ionic": "Ionic",
+      "angular": "Angular",
+      "hosting": "Hosting"
+    },
+    "tagsLabel": "Onderwerpen",
+    "filterLabel": "Artikelen filteren op onderwerp",
+    "filterAll": "Alle",
+    "filterResult": "{{count}} van {{total}} artikelen",
     "posts": {
       "from-astro-to-angular": {
         "title": "Van Astro naar Angular: waarom ik mijn portfolio opnieuw heb gebouwd",

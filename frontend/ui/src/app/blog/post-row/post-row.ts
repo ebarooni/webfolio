@@ -6,6 +6,7 @@ import { Route } from '../../config/route';
 import { injectActiveLanguage } from '../../localization/active-language';
 import { ShortDate } from '../../shared/short-date/short-date';
 import { type BlogPostPreview } from '../post-catalog';
+import { PostTags } from '../post-tags/post-tags';
 import { postTitleTransitionName } from '../post-title-transition';
 import { LocalizePathPipe } from '../../localization/localize-path.pipe';
 
@@ -15,7 +16,13 @@ import { LocalizePathPipe } from '../../localization/localize-path.pipe';
  */
 @Component({
   selector: 'app-post-row',
-  imports: [LocalizePathPipe, RouterLink, ShortDate, TranslocoDirective],
+  imports: [
+    LocalizePathPipe,
+    PostTags,
+    RouterLink,
+    ShortDate,
+    TranslocoDirective,
+  ],
   templateUrl: './post-row.html',
 })
 export class PostRow {

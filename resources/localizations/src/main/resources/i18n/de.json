@@ -161,6 +161,17 @@
     "readTime": "{{minutes}} Min. Lesezeit",
     "back": "Alle Artikel",
     "contents": "Auf dieser Seite",
+    "tags": {
+      "guide": "Anleitung",
+      "capacitor": "Capacitor",
+      "ionic": "Ionic",
+      "angular": "Angular",
+      "hosting": "Hosting"
+    },
+    "tagsLabel": "Themen",
+    "filterLabel": "Artikel nach Thema filtern",
+    "filterAll": "Alle",
+    "filterResult": "{{count}} von {{total}} Artikeln",
     "posts": {
       "from-astro-to-angular": {
         "title": "Von Astro zu Angular: Warum ich mein Portfolio neu gebaut habe",
