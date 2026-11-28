@@ -14,7 +14,7 @@
       <button
         #allButton
         type="button"
-        class="filter-pill"
+        class="filter-pill focus-ring"
         [attr.aria-pressed]="selectedTags().length === 0"
         (click)="clear()"
       >
@@ -23,7 +23,7 @@
       @for (tag of visibleTags(); track tag) {
         <button
           type="button"
-          class="filter-pill"
+          class="filter-pill focus-ring"
           [attr.aria-pressed]="isSelected(tag)"
           (click)="toggle(tag)"
         >
@@ -33,7 +33,7 @@
       @if (canExpand) {
         <button
           type="button"
-          class="filter-pill filter-pill-more"
+          class="filter-pill filter-pill-more focus-ring"
           [attr.aria-expanded]="expanded()"
           (click)="toggleExpanded()"
         >
@@ -73,7 +73,7 @@
         <p class="max-w-[50ch]">{{ t('filterEmptyHint') }}</p>
         <button
           type="button"
-          class="filter-pill"
+          class="filter-pill focus-ring"
           (click)="clearFromEmptyState()"
         >
           {{ t('filterClear') }}

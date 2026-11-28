@@ -13,7 +13,12 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { PageHeader } from '../shared/components/page-header/page-header';
-import { BLOG_POSTS, POST_TAGS, type PostTag } from './post-catalog';
+import {
+  BLOG_POSTS,
+  inTagOrder,
+  POST_TAGS,
+  type PostTag,
+} from './post-catalog';
 import { PostRow } from './post-row/post-row';
 
 const TAG_PARAMETER = 'tag';
@@ -30,16 +35,14 @@ export const COLLAPSED_TAG_COUNT = 6;
  * and repeated values are left out. The result has the order of POST_TAGS.
  */
 export function parseTagParameter(value: string | null): readonly PostTag[] {
-  const values = (value ?? '').split(TAG_SEPARATOR).map((part) => part.trim());
-
-  return POST_TAGS.filter((tag) => values.includes(tag));
+  return inTagOrder(
+    (value ?? '').split(TAG_SEPARATOR).map((part) => part.trim()),
+  );
 }
 
 /** The address value for the topics, or null for no filter. */
 export function tagParameter(tags: readonly PostTag[]): string | null {
-  return tags.length === 0
-    ? null
-    : POST_TAGS.filter((tag) => tags.includes(tag)).join(TAG_SEPARATOR);
+  return tags.length === 0 ? null : inTagOrder(tags).join(TAG_SEPARATOR);
 }
 
 /** The posts that have every chosen topic. No topic means every post. */
@@ -72,7 +75,7 @@ export function visibleFilterTags(
 }
 
 function postCount(tag: PostTag): number {
-  return BLOG_POSTS.filter((post) => post.tags.includes(tag)).length;
+  return postsWithTags(BLOG_POSTS, [tag]).length;
 }
 
 @Component({
@@ -83,6 +86,8 @@ function postCount(tag: PostTag): number {
 export class BlogComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly allButton =
+    viewChild.required<ElementRef<HTMLButtonElement>>('allButton');
 
   readonly posts = BLOG_POSTS;
   /**
@@ -94,9 +99,6 @@ export class BlogComponent {
   );
   /** The filter has more topics than it shows while collapsed. */
   readonly canExpand = this.tags.length > COLLAPSED_TAG_COUNT;
-  private readonly allButton =
-    viewChild.required<ElementRef<HTMLButtonElement>>('allButton');
-
   readonly expanded = signal(false);
   readonly selectedTags = signal<readonly PostTag[]>([]);
   readonly visibleTags = computed(() =>
@@ -160,7 +162,7 @@ export class BlogComponent {
   private apply(tags: readonly PostTag[]): void {
     const parameter = tagParameter(tags);
 
-    this.selectedTags.set(parseTagParameter(parameter));
+    this.selectedTags.set(inTagOrder(tags));
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { [TAG_PARAMETER]: parameter },

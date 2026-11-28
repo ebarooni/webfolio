@@ -24,8 +24,12 @@ export const MAX_TAGS_PER_POST = 4;
 
 export type PostTag = (typeof POST_TAGS)[number];
 
-export function isPostTag(value: unknown): value is PostTag {
-  return (POST_TAGS as readonly unknown[]).includes(value);
+/**
+ * The known topics among the values, once each, in the order of
+ * POST_TAGS. Anything else is left out.
+ */
+export function inTagOrder(values: readonly string[]): readonly PostTag[] {
+  return POST_TAGS.filter((tag) => values.includes(tag));
 }
 
 // The title and the summary of each post are in the localization files,

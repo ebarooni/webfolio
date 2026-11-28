@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   BLOG_POSTS,
   findPostBySlug,
+  inTagOrder,
   MAX_TAGS_PER_POST,
-  POST_TAGS,
 } from './post-catalog';
 
 describe('post catalog', () => {
@@ -26,9 +26,7 @@ describe('post catalog', () => {
       expect(post.tags.length).toBeGreaterThan(0);
       expect(post.tags.length).toBeLessThanOrEqual(MAX_TAGS_PER_POST);
       expect(new Set(post.tags).size).toBe(post.tags.length);
-      expect([...post.tags]).toEqual(
-        POST_TAGS.filter((tag) => post.tags.includes(tag)),
-      );
+      expect(post.tags).toEqual(inTagOrder(post.tags));
     }
   });
 
