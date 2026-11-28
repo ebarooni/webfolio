@@ -1,0 +1,25 @@
+/* Hidden until it gets keyboard focus. Then it shows above the navbar. */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 50;
+  padding: 0.75rem 1.125rem;
+  border-radius: 0.75rem;
+  background: var(--color-ink);
+  color: var(--color-base-100);
+  font-weight: 600;
+  transform: translateY(calc(-100% - 1rem));
+}
+
+.skip-link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skip-link {
+    transition: transform 0.15s ease-out;
+  }
+}

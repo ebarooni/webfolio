@@ -1,7 +1,7 @@
 <img
   class="image"
-  [ngSrc]="source().src"
-  [attr.srcset]="source().srcset"
+  [ngSrc]="source()"
+  [loaderParams]="{ baseWidth: width() }"
   [width]="width()"
   [height]="height()"
   [alt]="alt()"

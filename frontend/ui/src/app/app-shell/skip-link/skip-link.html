@@ -1,0 +1,8 @@
+<a
+  *transloco="let t; prefix: 'shell'"
+  class="skip-link"
+  [attr.href]="href()"
+  (click)="skip($event)"
+>
+  {{ t('skipToContent') }}
+</a>

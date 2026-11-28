@@ -3,6 +3,8 @@
   prerendered page has only the defaults, so the browser renders these two
   again instead of reusing the server markup.
 -->
+<app-skip-link targetId="main-content" />
+
 <header class="site-header-transition fixed top-0 z-10 w-full">
   <app-navbar
     ngSkipHydration
@@ -13,7 +15,8 @@
   />
 </header>
 
-<main class="flex flex-1 flex-col">
+<!-- The skip link focuses main. Main shows no focus ring, as it is not a control. -->
+<main id="main-content" class="flex flex-1 flex-col outline-none" tabindex="-1">
   <router-outlet />
 </main>
 

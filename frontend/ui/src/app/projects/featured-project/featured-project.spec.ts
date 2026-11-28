@@ -59,7 +59,7 @@ describe('FeaturedProject', () => {
       fixture.detectChanges();
 
       expect(image('a > img').getAttribute('src')).toBe(
-        `apps/safari-bookmark-status/shots/hero-tree-${theme}@2x.webp`,
+        `apps/safari-bookmark-status/shots/hero-tree-${theme}.webp`,
       );
     },
   );

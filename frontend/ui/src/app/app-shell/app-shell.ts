@@ -18,6 +18,7 @@ import { AppStore } from '../store/app/app.store';
 import { Footer } from './footer/footer';
 import { LanguageSuggestion } from './language-suggestion/language-suggestion';
 import { Navbar } from './navbar/navbar';
+import { SkipLink } from './skip-link/skip-link';
 
 type UiConfig = Readonly<{
   footerBgClass: string;
@@ -31,7 +32,7 @@ const DEFAULT_UI_CONFIG: UiConfig = {
 
 @Component({
   selector: 'app-shell',
-  imports: [Footer, LanguageSuggestion, Navbar, RouterOutlet],
+  imports: [Footer, LanguageSuggestion, Navbar, RouterOutlet, SkipLink],
   templateUrl: './app-shell.html',
   /*
    * The main element grows to fill the screen, so the footer is never

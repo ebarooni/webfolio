@@ -85,10 +85,9 @@ describe('ThemeSwitch', () => {
     },
   );
 
+  // A toggle button keeps one name. aria-pressed tells if the dark theme is on.
   it('should have a translated label', () => {
-    expect(button().getAttribute('aria-label')).toBe(
-      'Switch between light and dark theme',
-    );
+    expect(button().getAttribute('aria-label')).toBe('Dark theme');
   });
 
   it('should show the season and the sun of the time zone', () => {

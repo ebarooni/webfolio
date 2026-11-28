@@ -69,6 +69,13 @@ public class FallbackResource {
   static final String PAGE_CACHE_CONTROL = "no-cache";
 
   /**
+   * The server compresses pages for clients that accept it ({@code
+   * quarkus.http.enable-compression}). This header tells caches that the encoding depends on the
+   * "Accept-Encoding" request header.
+   */
+  static final String PAGE_VARY = HttpHeaders.ACCEPT_ENCODING;
+
+  /**
    * The pages of this build with their entity tags, by resource name. The pages are part of the
    * build and do not change while the app runs. Only pages that exist are kept, so that requests
    * for made-up addresses cannot fill the map.
@@ -143,6 +150,7 @@ public class FallbackResource {
     return Response.status(Response.Status.NOT_FOUND)
         .entity(shell.get().body())
         .header(HttpHeaders.CACHE_CONTROL, PAGE_CACHE_CONTROL)
+        .header(HttpHeaders.VARY, PAGE_VARY)
         .build();
   }
 
@@ -159,7 +167,11 @@ public class FallbackResource {
     Response.ResponseBuilder response =
         notModified != null ? notModified : Response.ok(page.body());
 
-    return response.tag(page.tag()).header(HttpHeaders.CACHE_CONTROL, PAGE_CACHE_CONTROL).build();
+    return response
+        .tag(page.tag())
+        .header(HttpHeaders.CACHE_CONTROL, PAGE_CACHE_CONTROL)
+        .header(HttpHeaders.VARY, PAGE_VARY)
+        .build();
   }
 
   /**

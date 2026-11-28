@@ -92,6 +92,25 @@
         }
       } catch (error) {}
     </script>
+    <!--
+      The words "feel native" on the home page use a font that is typical
+      for the platform of the visitor. The prerendered page cannot know the
+      platform. This sets it before the first paint, so the headline does
+      not change its font and its line breaks when the app starts.
+    -->
+    <script>
+      (function () {
+        var agent = navigator.userAgent;
+        var platform = /iPhone|iPad|Macintosh/.test(agent)
+          ? "apple"
+          : /Android/.test(agent)
+            ? "android"
+            : /Windows/.test(agent)
+              ? "windows"
+              : "other";
+        document.documentElement.setAttribute("data-platform", platform);
+      })();
+    </script>
   </head>
   <body>
     <app-root></app-root>
