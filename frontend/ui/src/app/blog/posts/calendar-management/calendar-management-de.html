@@ -15,8 +15,9 @@
   Kalender-App, mit eigenem Namen und eigener Farbe, und kann ihn mit einem Tipp
   ausblenden. Deine App kann ihn umbenennen, seine Farbe ändern oder ihn mit
   allen Terminen löschen. Dieser Artikel zeigt, wie das alles mit
-  <a href="/de/plugins/capacitor-calendar">Capacitor Calendar</a> geht.
-  Ionic-Apps laufen auf Capacitor, der Code funktioniert dort also genauso.
+  <a href="/de/plugins/capacitor-calendar">Capacitor Calendar</a> geht. Die
+  meisten Ionic-Apps laufen auf Capacitor, der Code funktioniert dort also
+  genauso.
 </p>
 
 <h2>Bevor du anfängst</h2>
@@ -40,14 +41,14 @@
 <pre><code>import &#123; Capacitor &#125; from '&#64;capacitor/core';
 import &#123; CapacitorCalendar &#125; from '&#64;ebarooni/capacitor-calendar';
 
-if (!Capacitor.isNativePlatform()) &#123;
-  return;
-&#125;
+async function requestCalendarAccess(): Promise&lt;boolean&gt; &#123;
+  if (!Capacitor.isNativePlatform()) &#123;
+    return false;
+  &#125;
 
-const &#123; result &#125; = await CapacitorCalendar.requestFullCalendarAccess();
+  const &#123; result &#125; = await CapacitorCalendar.requestFullCalendarAccess();
 
-if (result !== 'granted') &#123;
-  throw new Error('Calendar permission denied');
+  return result === 'granted';
 &#125;</code></pre>
 
 <h2>Vorhandene Kalender ansehen</h2>

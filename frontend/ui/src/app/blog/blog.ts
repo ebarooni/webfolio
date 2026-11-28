@@ -63,11 +63,15 @@ export class BlogComponent {
   readonly tags = POST_TAGS.filter((tag) => postCount(tag) > 0).sort(
     (first, second) => postCount(second) - postCount(first),
   );
-  readonly hiddenTagCount = Math.max(this.tags.length - COLLAPSED_TAG_COUNT, 0);
+  /** The filter has more topics than it shows while collapsed. */
+  readonly canExpand = this.tags.length > COLLAPSED_TAG_COUNT;
   readonly expanded = signal(false);
   readonly selectedTag = signal<PostTag | null>(null);
   readonly visibleTags = computed(() =>
     visibleFilterTags(this.tags, this.selectedTag(), this.expanded()),
+  );
+  readonly hiddenTagCount = computed(
+    () => this.tags.length - this.visibleTags().length,
   );
   readonly visiblePosts = computed(() => {
     const tag = this.selectedTag();
@@ -103,6 +107,8 @@ export class BlogComponent {
       queryParams: { [TAG_PARAMETER]: tag },
       queryParamsHandling: 'merge',
       replaceUrl: true,
+      // The list changes in place, so the page keeps its scroll position.
+      scroll: 'manual',
     });
   }
 }

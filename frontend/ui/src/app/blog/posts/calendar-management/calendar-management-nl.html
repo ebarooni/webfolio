@@ -14,8 +14,8 @@
   agenda-app, met een eigen naam en kleur, en kan hem met één tik verbergen. Je
   app kan hem een andere naam of kleur geven of hem met alle afspraken
   verwijderen. Dit artikel laat zien hoe dat allemaal werkt met
-  <a href="/nl/plugins/capacitor-calendar">Capacitor Calendar</a>. Ionic-apps
-  draaien op Capacitor, dus dezelfde code werkt daar ook.
+  <a href="/nl/plugins/capacitor-calendar">Capacitor Calendar</a>. De meeste
+  Ionic-apps draaien op Capacitor, dus dezelfde code werkt daar ook.
 </p>
 
 <h2>Voordat je begint</h2>
@@ -40,14 +40,14 @@
 <pre><code>import &#123; Capacitor &#125; from '&#64;capacitor/core';
 import &#123; CapacitorCalendar &#125; from '&#64;ebarooni/capacitor-calendar';
 
-if (!Capacitor.isNativePlatform()) &#123;
-  return;
-&#125;
+async function requestCalendarAccess(): Promise&lt;boolean&gt; &#123;
+  if (!Capacitor.isNativePlatform()) &#123;
+    return false;
+  &#125;
 
-const &#123; result &#125; = await CapacitorCalendar.requestFullCalendarAccess();
+  const &#123; result &#125; = await CapacitorCalendar.requestFullCalendarAccess();
 
-if (result !== 'granted') &#123;
-  throw new Error('Calendar permission denied');
+  return result === 'granted';
 &#125;</code></pre>
 
 <h2>Bekijk welke agenda's er zijn</h2>

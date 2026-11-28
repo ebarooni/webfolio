@@ -29,7 +29,7 @@
           {{ t('tags.' + tag) }}
         </button>
       }
-      @if (hiddenTagCount > 0) {
+      @if (canExpand) {
         <button
           type="button"
           class="filter-pill filter-pill-more"
@@ -39,7 +39,7 @@
           {{
             expanded()
               ? t('filterLess')
-              : t('filterMore', { count: hiddenTagCount })
+              : t('filterMore', { count: hiddenTagCount() })
           }}
         </button>
       }
