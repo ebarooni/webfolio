@@ -12,10 +12,11 @@
       [attr.aria-label]="t('filterLabel')"
     >
       <button
+        #allButton
         type="button"
         class="filter-pill"
-        [attr.aria-pressed]="selectedTag() === null"
-        (click)="select(null)"
+        [attr.aria-pressed]="selectedTags().length === 0"
+        (click)="clear()"
       >
         {{ t('filterAll') }}
       </button>
@@ -23,8 +24,8 @@
         <button
           type="button"
           class="filter-pill"
-          [attr.aria-pressed]="selectedTag() === tag"
-          (click)="select(tag)"
+          [attr.aria-pressed]="isSelected(tag)"
+          (click)="toggle(tag)"
         >
           {{ t('tags.' + tag) }}
         </button>
@@ -46,7 +47,7 @@
     </div>
 
     <p class="sr-only" aria-live="polite">
-      @if (selectedTag() !== null) {
+      @if (selectedTags().length > 0) {
         {{
           t('filterResult', {
             count: visiblePosts().length,
@@ -56,12 +57,28 @@
       }
     </p>
 
-    <ul class="rule-list">
-      @for (post of visiblePosts(); track post.id) {
-        <li>
-          <app-post-row [post]="post" [headingLevel]="2" showSummary />
-        </li>
-      }
-    </ul>
+    @if (visiblePosts().length > 0) {
+      <ul class="rule-list">
+        @for (post of visiblePosts(); track post.id) {
+          <li>
+            <app-post-row [post]="post" [headingLevel]="2" showSummary />
+          </li>
+        }
+      </ul>
+    } @else {
+      <div
+        class="flex flex-col items-start gap-4 rounded-2xl border border-base-300 bg-base-200 px-6 py-8"
+      >
+        <p class="text-lg font-semibold text-ink">{{ t('filterEmpty') }}</p>
+        <p class="max-w-[50ch]">{{ t('filterEmptyHint') }}</p>
+        <button
+          type="button"
+          class="filter-pill"
+          (click)="clearFromEmptyState()"
+        >
+          {{ t('filterClear') }}
+        </button>
+      </div>
+    }
   </section>
 </ng-container>

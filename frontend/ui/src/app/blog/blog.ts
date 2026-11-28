@@ -3,18 +3,21 @@ import {
   Component,
   computed,
   DestroyRef,
+  ElementRef,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { PageHeader } from '../shared/components/page-header/page-header';
-import { BLOG_POSTS, isPostTag, POST_TAGS, type PostTag } from './post-catalog';
+import { BLOG_POSTS, POST_TAGS, type PostTag } from './post-catalog';
 import { PostRow } from './post-row/post-row';
 
 const TAG_PARAMETER = 'tag';
+const TAG_SEPARATOR = ',';
 
 /**
  * The filter shows this many topics until the visitor asks for more, thus
@@ -23,12 +26,37 @@ const TAG_PARAMETER = 'tag';
 export const COLLAPSED_TAG_COUNT = 6;
 
 /**
+ * The topics in the address, for example "?tag=capacitor,ionic". Unknown
+ * and repeated values are left out. The result has the order of POST_TAGS.
+ */
+export function parseTagParameter(value: string | null): readonly PostTag[] {
+  const values = (value ?? '').split(TAG_SEPARATOR).map((part) => part.trim());
+
+  return POST_TAGS.filter((tag) => values.includes(tag));
+}
+
+/** The address value for the topics, or null for no filter. */
+export function tagParameter(tags: readonly PostTag[]): string | null {
+  return tags.length === 0
+    ? null
+    : POST_TAGS.filter((tag) => tags.includes(tag)).join(TAG_SEPARATOR);
+}
+
+/** The posts that have every chosen topic. No topic means every post. */
+export function postsWithTags<T extends { tags: readonly PostTag[] }>(
+  posts: readonly T[],
+  tags: readonly PostTag[],
+): readonly T[] {
+  return posts.filter((post) => tags.every((tag) => post.tags.includes(tag)));
+}
+
+/**
  * The topics the filter shows. When collapsed, the first ones, plus the
- * chosen topic if it is not among them.
+ * chosen topics that are not among them.
  */
 export function visibleFilterTags(
   tags: readonly PostTag[],
-  selected: PostTag | null,
+  selected: readonly PostTag[],
   expanded: boolean,
 ): readonly PostTag[] {
   if (expanded || tags.length <= COLLAPSED_TAG_COUNT) {
@@ -37,9 +65,10 @@ export function visibleFilterTags(
 
   const first = tags.slice(0, COLLAPSED_TAG_COUNT);
 
-  return selected === null || first.includes(selected)
-    ? first
-    : [...first, selected];
+  return [
+    ...first,
+    ...tags.filter((tag) => !first.includes(tag) && selected.includes(tag)),
+  ];
 }
 
 function postCount(tag: PostTag): number {
@@ -65,21 +94,20 @@ export class BlogComponent {
   );
   /** The filter has more topics than it shows while collapsed. */
   readonly canExpand = this.tags.length > COLLAPSED_TAG_COUNT;
+  private readonly allButton =
+    viewChild.required<ElementRef<HTMLButtonElement>>('allButton');
+
   readonly expanded = signal(false);
-  readonly selectedTag = signal<PostTag | null>(null);
+  readonly selectedTags = signal<readonly PostTag[]>([]);
   readonly visibleTags = computed(() =>
-    visibleFilterTags(this.tags, this.selectedTag(), this.expanded()),
+    visibleFilterTags(this.tags, this.selectedTags(), this.expanded()),
   );
   readonly hiddenTagCount = computed(
     () => this.tags.length - this.visibleTags().length,
   );
-  readonly visiblePosts = computed(() => {
-    const tag = this.selectedTag();
-
-    return tag === null
-      ? this.posts
-      : this.posts.filter((post) => post.tags.includes(tag));
-  });
+  readonly visiblePosts = computed(() =>
+    postsWithTags(this.posts, this.selectedTags()),
+  );
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -90,21 +118,52 @@ export class BlogComponent {
       this.route.queryParamMap
         .pipe(takeUntilDestroyed(destroyRef))
         .subscribe((parameters) => {
-          const tag = parameters.get(TAG_PARAMETER);
-          this.selectedTag.set(isPostTag(tag) ? tag : null);
+          this.selectedTags.set(
+            parseTagParameter(parameters.get(TAG_PARAMETER)),
+          );
         });
     });
+  }
+
+  isSelected(tag: PostTag): boolean {
+    return this.selectedTags().includes(tag);
   }
 
   toggleExpanded(): void {
     this.expanded.update((expanded) => !expanded);
   }
 
-  select(tag: PostTag | null): void {
-    this.selectedTag.set(tag);
+  /** Adds the topic to the filter, or takes it out again. */
+  toggle(tag: PostTag): void {
+    const selected = this.selectedTags();
+
+    this.apply(
+      selected.includes(tag)
+        ? selected.filter((candidate) => candidate !== tag)
+        : [...selected, tag],
+    );
+  }
+
+  clear(): void {
+    this.apply([]);
+  }
+
+  /**
+   * The button in the empty list goes away when the filter clears. Focus
+   * moves to "All", so keyboard users keep their place.
+   */
+  clearFromEmptyState(): void {
+    this.clear();
+    this.allButton().nativeElement.focus();
+  }
+
+  private apply(tags: readonly PostTag[]): void {
+    const parameter = tagParameter(tags);
+
+    this.selectedTags.set(parseTagParameter(parameter));
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { [TAG_PARAMETER]: tag },
+      queryParams: { [TAG_PARAMETER]: parameter },
       queryParamsHandling: 'merge',
       replaceUrl: true,
       // The list changes in place, so the page keeps its scroll position.
