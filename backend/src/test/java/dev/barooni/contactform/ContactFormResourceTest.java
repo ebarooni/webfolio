@@ -32,6 +32,9 @@ class ContactFormResourceTest {
   /** Long enough for the bot check: the form sends at least 3000 ms. */
   private static final long humanDuration = 8000;
 
+  /** contact-form.limit.per-client in application.properties. */
+  private static final int perClientLimit = 16;
+
   private static final String keyWebsite = "website";
 
   /** Caddy sends the visitor's address in this header. */
@@ -174,7 +177,7 @@ class ContactFormResourceTest {
   }
 
   @Test
-  void test08_filledHoneypotIsAcceptedButDropped() {
+  void test08_filledTrapFieldIsAcceptedButDropped() {
     JsonObject body = Json.createObjectBuilder(validBody()).add(keyFax, "+49 30 1234567").build();
 
     // The dropped messages are not counted, so they do not use up the limit of the client.
@@ -192,7 +195,7 @@ class ContactFormResourceTest {
 
   @Test
   void test09_clientThatSendsTooManyMessagesIsLimited() {
-    for (int attempt = 0; attempt < 5; attempt++) {
+    for (int attempt = 0; attempt < perClientLimit; attempt++) {
       postValidFrom("203.0.113.30").then().statusCode(Response.Status.ACCEPTED.getStatusCode());
     }
 
@@ -266,7 +269,7 @@ class ContactFormResourceTest {
       }
     }
 
-    for (int attempt = 0; attempt < 5; attempt++) {
+    for (int attempt = 0; attempt < perClientLimit; attempt++) {
       postValidFrom("203.0.113.50").then().statusCode(Response.Status.ACCEPTED.getStatusCode());
     }
 
