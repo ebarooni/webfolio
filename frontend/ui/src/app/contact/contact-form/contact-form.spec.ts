@@ -10,6 +10,7 @@ describe('ContactForm', () => {
     email: 'max@example.com',
     message: '  Hi <b>there</b> 😀 \n  next\tline  ',
     name: 'Max Mustermann',
+    website: '',
   };
 
   let fixture: ComponentFixture<ContactForm>;
@@ -44,6 +45,7 @@ describe('ContactForm', () => {
       message: 'Hi <b>there</b> 😀\nnext line',
       name: 'Max Mustermann',
       website: '',
+      honeypot: '',
     };
 
     component.contactForm.setValue(validValue);
@@ -61,8 +63,46 @@ describe('ContactForm', () => {
     component.submit();
 
     expect(emitSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ website: 'https://spam.example' }),
+      expect.objectContaining({ honeypot: 'https://spam.example' }),
     );
+  });
+
+  it('should send the trimmed website', () => {
+    const emitSpy = vi.spyOn(component.formSubmitted, 'emit');
+
+    component.contactForm.setValue({
+      ...validValue,
+      website: '  example.com  ',
+    });
+    component.submit();
+
+    expect(emitSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ website: 'example.com', honeypot: '' }),
+    );
+  });
+
+  it.each([
+    '',
+    'example.com',
+    'https://example.com',
+    'HTTP://www.example.co.uk/about?x=1',
+    'müller.de/projekte',
+  ])('should accept the website %s', (website) => {
+    component.websiteControl.setValue(website);
+
+    expect(component.websiteControl.valid).toBe(true);
+  });
+
+  it.each([
+    'example',
+    'ftp://example.com',
+    'javascript:alert(1)',
+    'example .com',
+    `https://example.com/${'x'.repeat(200)}`,
+  ])('should reject the website %s', (website) => {
+    component.websiteControl.setValue(website);
+
+    expect(component.websiteControl.valid).toBe(false);
   });
 
   it('should hide the honeypot field from people', () => {
@@ -106,6 +146,7 @@ describe('ContactForm', () => {
       email: '',
       message: '',
       name: '',
+      website: '',
     });
   });
 

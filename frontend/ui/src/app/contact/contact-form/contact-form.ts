@@ -19,14 +19,27 @@ import { StatusMessage } from '../../shared/components/status-message/status-mes
 const NAME_PATTERN = /^\p{L}[\p{L}\p{M}'’. -]*$/u;
 const MAX_NAME_LENGTH = 100;
 
+// A host name with at least one dot, with or without "https://", and an
+// optional path. Same rule as the backend (ContactFormRequest.WEBSITE_PATTERN).
+const WEBSITE_PATTERN =
+  /^((https?:\/\/)?[^\s/?#.]+(\.[^\s/?#.]+)+([/?#]\S*)?)?$/i;
+const MAX_WEBSITE_LENGTH = 200;
+
+// Spaces around a pasted address are not an error: the form sends it trimmed.
+function websiteValidator(control: AbstractControl<string>) {
+  return WEBSITE_PATTERN.test(control.value.trim()) ? null : { website: true };
+}
+
 export type SubmissionStatus = 'idle' | 'sent' | 'failed';
 
 export interface ContactFormData {
   email: string;
   message: string;
   name: string;
-  /** The honeypot field. People do not see it, so only a bot fills it in. */
+  /** Optional. An empty text when the sender left it out. */
   website: string;
+  /** The honeypot field. People do not see it, so only a bot fills it in. */
+  honeypot: string;
 }
 
 @Component({
@@ -67,6 +80,10 @@ export class ContactForm {
       ],
       updateOn: 'blur',
     }),
+    website: this.fb.control('', {
+      validators: [websiteValidator, Validators.maxLength(MAX_WEBSITE_LENGTH)],
+      updateOn: 'blur',
+    }),
     message: this.fb.control('', {
       validators: [
         (control) => Validators.required(control),
@@ -81,6 +98,7 @@ export class ContactForm {
 
   readonly nameControl = this.contactForm.controls.name;
   readonly emailControl = this.contactForm.controls.email;
+  readonly websiteControl = this.contactForm.controls.website;
   readonly messageControl = this.contactForm.controls.message;
 
   readonly message = toSignal(this.messageControl.valueChanges, {
@@ -91,7 +109,12 @@ export class ContactForm {
     // The text stays in the form until the server has accepted it.
     effect(() => {
       if (this.status() === 'sent') {
-        this.contactForm.reset({ email: '', message: '', name: '' });
+        this.contactForm.reset({
+          email: '',
+          message: '',
+          name: '',
+          website: '',
+        });
         this.honeypotControl.reset('');
       }
     });
@@ -111,7 +134,7 @@ export class ContactForm {
       return;
     }
 
-    const { email, name, message } = this.contactForm.getRawValue();
+    const { email, name, message, website } = this.contactForm.getRawValue();
 
     const sanitizedMessage = message
       .trim()
@@ -124,7 +147,8 @@ export class ContactForm {
       email,
       name,
       message: sanitizedMessage,
-      website: this.honeypotControl.value,
+      website: website.trim(),
+      honeypot: this.honeypotControl.value,
     });
   }
 }

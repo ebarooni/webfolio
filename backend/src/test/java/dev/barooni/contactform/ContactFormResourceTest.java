@@ -26,6 +26,7 @@ class ContactFormResourceTest {
   private static final String keyEmail = "email";
   private static final String keyMessage = "message";
   private static final String keyName = "name";
+  private static final String keyHoneypot = "honeypot";
   private static final String keyWebsite = "website";
 
   /** Caddy sends the visitor's address in this header. */
@@ -168,7 +169,7 @@ class ContactFormResourceTest {
   @Test
   void test08_filledHoneypotIsAcceptedButDropped() {
     JsonObject body =
-        Json.createObjectBuilder(validBody()).add(keyWebsite, "https://spam.example").build();
+        Json.createObjectBuilder(validBody()).add(keyHoneypot, "https://spam.example").build();
 
     // The honeypot answer is not counted, so they do not use up the limit of the client.
     for (int attempt = 0; attempt < 5; attempt++) {
@@ -212,5 +213,30 @@ class ContactFormResourceTest {
         .add(keyName, validName01)
         .add(keyMessage, validMessage01)
         .build();
+  }
+
+  @Test
+  void test10_websiteIsOptionalButMustBeAnAddress() {
+    for (String website : new String[] {"", "example.com", "https://www.example.co.uk/a?b=1"}) {
+      given()
+          .contentType(MediaType.APPLICATION_JSON)
+          .header(FORWARDED_FOR, "203.0.113.40")
+          .body(Json.createObjectBuilder(validBody()).add(keyWebsite, website).build().toString())
+          .when()
+          .post(endpointContactForm)
+          .then()
+          .statusCode(Response.Status.ACCEPTED.getStatusCode());
+    }
+
+    for (String website : new String[] {"example", "javascript:alert(1)", "ftp://example.com"}) {
+      given()
+          .contentType(MediaType.APPLICATION_JSON)
+          .header(FORWARDED_FOR, "203.0.113.41")
+          .body(Json.createObjectBuilder(validBody()).add(keyWebsite, website).build().toString())
+          .when()
+          .post(endpointContactForm)
+          .then()
+          .statusCode(Response.Status.BAD_REQUEST.getStatusCode());
+    }
   }
 }

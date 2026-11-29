@@ -26,7 +26,7 @@ public class ContactFormResourceImpl implements ContactFormResource {
   public Response submitContactForm(ContactFormRequest request, HttpServerRequest httpRequest) {
     // People do not see the honeypot field, so only a bot fills it in. The bot gets the normal
     // answer, so that it does not learn that its message was dropped.
-    if (request.website != null && !request.website.isBlank()) {
+    if (request.honeypot != null && !request.honeypot.isBlank()) {
       LOGGER.log(Level.INFO, "Dropped a contact form message with a filled honeypot field");
       return Response.accepted().build();
     }
@@ -73,14 +73,28 @@ public class ContactFormResourceImpl implements ContactFormResource {
 
         <b>Name:</b> %s
         <b>Email:</b> <a href="mailto:%s">%s</a>
-        <b>Message:</b>
+        %s<b>Message:</b>
         %s
         """;
     return template.formatted(
         escapeHtml(request.name),
         escapeHtml(request.email),
         escapeHtml(request.email),
+        websiteLine(request.website),
         escapeHtml(request.message));
+  }
+
+  /**
+   * Gives the website line, or nothing when the sender left the field empty. The address is plain
+   * text, not a link: Telegram shows it as a link itself, and a link tag would let the sender
+   * choose where it goes.
+   */
+  static String websiteLine(String website) {
+    if (website == null || website.isBlank()) {
+      return "";
+    }
+
+    return "<b>Website:</b> " + escapeHtml(website.strip()) + "\n";
   }
 
   /**

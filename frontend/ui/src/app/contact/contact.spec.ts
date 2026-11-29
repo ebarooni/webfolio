@@ -18,6 +18,7 @@ describe('Contact', () => {
     message: 'Hello',
     name: 'Max Mustermann',
     website: '',
+    honeypot: '',
   };
 
   let fixture: ComponentFixture<Contact>;
