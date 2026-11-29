@@ -40,7 +40,7 @@ flowchart LR
 | 7    | VPS over SSH        | Create the network and restart Caddy          |
 | 8    | VPS over SSH        | Start openGym                                 |
 | 9    | Local terminal, VPS | Update the Caddyfile                          |
-| 10   | Browser, VPS        | Create your profile and close sign-up         |
+| 10   | Browser, VPS        | Create your admin profile, then invite-only   |
 | 11   | Uptime Kuma, VPS    | Monitoring and backups                        |
 
 ## Before you start
