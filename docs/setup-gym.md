@@ -48,7 +48,6 @@ flowchart LR
 - [ ] The server runs as in [setup-server.md](setup-server.md): Docker, Caddy, the `proxy` network.
 - [ ] You can log in over SSH (`ssh myserver` or `ssh holu@<SERVER_IP>`).
 - [ ] The server has about 300 MB free RAM and 1 GB free storage, plus room for photos and videos of custom exercises. The api is limited to 512 MB and nginx to 128 MB. Both use far less (about 50 MB and 10 MB when idle).
-- [ ] For build mode only: the [GitHub CLI](https://cli.github.com) on your computer, for the attestation check (`brew install gh`).
 
 ## Licenses
 
@@ -112,30 +111,25 @@ A workflow that upstream adds comes in with the sync and runs once on that push.
 
 ### 3. Copy (or build) the images and pin them
 
-**Where:** GitHub, then this repository.
+**Where:** GitHub in the browser, then this repository.
+
+Everything happens on github.com. Open [the workflow](https://github.com/ebarooni/openGym/actions/workflows/publish-container-images.yml) (fork > **Actions** > **Publish container images to GHCR** in the list on the left), then **Run workflow** on the right. A form opens:
+
+| Input        | Default       | What it does                                                                                                         |
+| ------------ | ------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `mode`       | `copy`        | `copy`: upstream's release image as it is. `build`: build from the fork's source.                                    |
+| `ref`        | empty         | Release tag such as `v1.4.5`. Empty means the latest upstream release. `build` also takes a full commit SHA.         |
+| `api_digest` | empty         | copy only, optional. The upstream digest you expect for `opengym-api`. The run stops if upstream's image differs.    |
+| `web_digest` | empty         | copy only, optional. The same for `opengym-web`.                                                                     |
+| `platforms`  | `linux/amd64` | build only. Keep it unless the server has an ARM CPU (`uname -m` prints `aarch64`). copy always keeps all platforms. |
 
 **Copy (the usual way).**
 
 1. Read the release notes of the [latest upstream release](https://github.com/DuarteSantos8/openGym/releases).
-2. Optional: note the upstream digests, so the workflow checks them. On the VPS or your computer:
+2. **Run workflow** with all defaults, then the green **Run workflow** button. To pin an older release, type its tag in `ref`.
+3. When the run is green, open it and scroll to the summary. It shows one `image:` line for each image, and which release it copied.
 
-   ```bash
-   docker buildx imagetools inspect ghcr.io/duartesantos8/opengym-api:1.4.5 | grep -m1 Digest
-   docker buildx imagetools inspect ghcr.io/duartesantos8/opengym-web:1.4.5 | grep -m1 Digest
-   ```
-
-3. In the fork: **Actions** > **Publish container images to GHCR** > **Run workflow**. `ref` `v1.4.5`, `mode` `copy`, and the two digests if you noted them.
-4. When the run is green, open its summary. It shows one `image:` line for each image.
-
-**Build (when you want it).** The fork needs the tag first, because **Sync fork** copies only `main`:
-
-```bash
-git clone https://github.com/ebarooni/openGym && cd openGym   # once
-git fetch https://github.com/DuarteSantos8/openGym tag v1.4.5
-git push origin v1.4.5
-```
-
-Then run the workflow with `mode` `build` and the tag (or a full commit SHA of the fork). Keep the platform `linux/amd64` unless the server has an ARM CPU (`uname -m` prints `aarch64`). If the summary warns that the tag differs from upstream, stop and find out why. Check each image on your computer with the command from the summary:
+**Build (when you want it).** The same form with `mode` `build`. Leave `ref` empty for the latest release, or type a tag or commit. The workflow takes the commit of upstream's tag and builds it from the fork, so no tag needs to exist in the fork. The summary shows a `gh attestation verify` command. If you want to check a built image, run it on any computer with the [GitHub CLI](https://cli.github.com):
 
 ```bash
 gh attestation verify oci://ghcr.io/ebarooni/opengym-api@<API_DIGEST> --repo ebarooni/openGym
