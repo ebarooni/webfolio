@@ -4,7 +4,7 @@
 # container. See docs/setup-gym.md.
 services:
   api:
-    # Published by the "Self-host images" workflow in ebarooni/openGym.
+    # Published by the "Publish container images to GHCR" workflow in ebarooni/openGym.
     # Copy the line from the run summary. In copy mode the digest is the
     # same as upstream's release image. The digest pins the image. The tag
     # is only for people to read.

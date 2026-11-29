@@ -9,7 +9,7 @@ Follow the steps in sequence. Each step tells you **where** you do it, **what** 
 ## Overview
 
 - **Two containers.** `opengym-web` (nginx with the app and the exercise media) and `opengym-api` (Node, the data in `./data`). The optional AI Coach and MCP container are not used.
-- **Own copies of the images.** The workflow `Self-host images` in the fork has two modes. **copy** (the default) copies the image upstream published for a release, with the same digest, after checking it. **build** builds both images from a tag or commit of the fork, with a signed attestation. Either way, upstream cannot change what runs on the server, and an upstream image that is deleted or replaced later does not matter.
+- **Own copies of the images.** The workflow `Publish container images to GHCR` in the fork has two modes. **copy** (the default) copies the image upstream published for a release, with the same digest, after checking it. **build** builds both images from a tag or commit of the fork, with a signed attestation. Either way, upstream cannot change what runs on the server, and an upstream image that is deleted or replaced later does not matter.
 - **Own network.** Caddy and `opengym-web` share the network `opengym`, like Bitwarden has `bitwarden`. The api is on a second network that only the web container shares. No container on `proxy` can reach the gym data.
 - **No public port.** Only Caddy answers on the internet.
 - **Sign-up closed after your profile.** The first profile becomes the admin. After that, new profiles need an invite code from the admin dashboard.
@@ -90,8 +90,8 @@ Add an `A` record `gym` with the server's IPv4 address, and an `AAAA` record if 
 
 **Where:** GitHub, in [ebarooni/openGym](https://github.com/ebarooni/openGym).
 
-1. Merge the pull request that adds `.github/workflows/selfhost-images.yml`. It also deletes upstream's workflows (Tests, Publish Docker images, iOS, Pages, CLA, Weekly audit, Release check, Mirror to GitLab).
-2. In the **Actions** tab, only **Self-host images** is listed.
+1. Merge the pull request that adds `.github/workflows/publish-container-images.yml`. It also deletes upstream's workflows (Tests, Publish Docker images, iOS, Pages, CLA, Weekly audit, Release check, Mirror to GitLab).
+2. In the **Actions** tab, only **Publish container images to GHCR** is listed.
 
 **Why delete them:** in the fork they only fail, because they need upstream's secrets or ask for upstream's contributor agreement. "Publish Docker images" would also push `edge` images to the same package names.
 
@@ -124,7 +124,7 @@ A workflow that upstream adds comes in with the sync and runs once on that push.
    docker buildx imagetools inspect ghcr.io/duartesantos8/opengym-web:1.4.5 | grep -m1 Digest
    ```
 
-3. In the fork: **Actions** > **Self-host images** > **Run workflow**. `ref` `v1.4.5`, `mode` `copy`, and the two digests if you noted them.
+3. In the fork: **Actions** > **Publish container images to GHCR** > **Run workflow**. `ref` `v1.4.5`, `mode` `copy`, and the two digests if you noted them.
 4. When the run is green, open its summary. It shows one `image:` line for each image.
 
 **Build (when you want it).** The fork needs the tag first, because **Sync fork** copies only `main`:
