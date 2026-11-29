@@ -6,12 +6,79 @@
   />
 
   <section class="page-container pb-24 lg:pb-32" [attr.aria-label]="t('title')">
-    <ul class="rule-list">
-      @for (post of posts; track post.id) {
-        <li>
-          <app-post-row [post]="post" [headingLevel]="2" showSummary />
-        </li>
+    <div
+      class="mb-8 flex flex-wrap gap-2"
+      role="group"
+      [attr.aria-label]="t('filterLabel')"
+    >
+      <button
+        #allButton
+        type="button"
+        class="filter-pill focus-ring"
+        [attr.aria-pressed]="selectedTags().length === 0"
+        (click)="clear()"
+      >
+        {{ t('filterAll') }}
+      </button>
+      @for (tag of visibleTags(); track tag) {
+        <button
+          type="button"
+          class="filter-pill focus-ring"
+          [attr.aria-pressed]="isSelected(tag)"
+          (click)="toggle(tag)"
+        >
+          {{ t('tags.' + tag) }}
+        </button>
       }
-    </ul>
+      @if (canExpand) {
+        <button
+          type="button"
+          class="filter-pill filter-pill-more focus-ring"
+          [attr.aria-expanded]="expanded()"
+          (click)="toggleExpanded()"
+        >
+          {{
+            expanded()
+              ? t('filterLess')
+              : t('filterMore', { count: hiddenTagCount() })
+          }}
+        </button>
+      }
+    </div>
+
+    <p class="sr-only" aria-live="polite">
+      @if (selectedTags().length > 0) {
+        {{
+          t('filterResult', {
+            count: visiblePosts().length,
+            total: posts.length,
+          })
+        }}
+      }
+    </p>
+
+    @if (visiblePosts().length > 0) {
+      <ul class="rule-list">
+        @for (post of visiblePosts(); track post.id) {
+          <li>
+            <app-post-row [post]="post" [headingLevel]="2" showSummary />
+          </li>
+        }
+      </ul>
+    } @else {
+      <div
+        class="flex flex-col items-start gap-4 rounded-2xl border border-base-300 bg-base-200 px-6 py-8"
+      >
+        <p class="text-lg font-semibold text-ink">{{ t('filterEmpty') }}</p>
+        <p class="max-w-[50ch]">{{ t('filterEmptyHint') }}</p>
+        <button
+          type="button"
+          class="filter-pill focus-ring"
+          (click)="clearFromEmptyState()"
+        >
+          {{ t('filterClear') }}
+        </button>
+      </div>
+    }
   </section>
 </ng-container>

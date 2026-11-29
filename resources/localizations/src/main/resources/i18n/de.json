@@ -161,6 +161,22 @@
     "readTime": "{{minutes}} Min. Lesezeit",
     "back": "Alle Artikel",
     "contents": "Auf dieser Seite",
+    "tags": {
+      "guide": "Anleitung",
+      "capacitor": "Capacitor",
+      "ionic": "Ionic",
+      "angular": "Angular",
+      "hosting": "Hosting"
+    },
+    "tagsLabel": "Themen",
+    "filterLabel": "Artikel nach Thema filtern",
+    "filterAll": "Alle",
+    "filterMore": "+{{count}} weitere",
+    "filterLess": "Weniger zeigen",
+    "filterResult": "{{count}} von {{total}} Artikeln",
+    "filterEmpty": "Noch kein Artikel hat all diese Themen.",
+    "filterEmptyHint": "Entferne ein Thema oder setze den Filter zurück, um alle Artikel zu sehen.",
+    "filterClear": "Filter zurücksetzen",
     "posts": {
       "from-astro-to-angular": {
         "title": "Von Astro zu Angular: Warum ich mein Portfolio neu gebaut habe",
@@ -173,6 +189,10 @@
       "add-events-to-native-calendar-capacitor": {
         "title": "Termine im nativen Kalender anlegen mit Capacitor",
         "summary": "Schritt für Schritt: das Plugin Capacitor Calendar installieren, die Berechtigungen für iOS und Android einrichten und Termine im Gerätekalender anlegen."
+      },
+      "create-and-edit-calendars-ionic-capacitor": {
+        "title": "Kalender anlegen und bearbeiten in Ionic- und Capacitor-Apps",
+        "summary": "Gib deiner Ionic- oder Capacitor-App einen eigenen Kalender: native Kalender auf iOS und Android mit dem Plugin Capacitor Calendar auflisten, anlegen, umbenennen, umfärben und löschen."
       }
     },
     "translationMissing": "Dieser Artikel ist noch nicht übersetzt. Du liest das englische Original."

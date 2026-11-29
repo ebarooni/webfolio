@@ -1,0 +1,273 @@
+<p>
+  In de
+  <a href="/nl/blog/add-events-to-native-calendar-capacitor"
+    >eerste handleiding over Capacitor Calendar</a
+  >
+  zetten we afspraken in de agenda die de gebruiker al heeft. Voor één boeking
+  is dat genoeg. Maar sommige apps beheren een hele reeks datums: roosters,
+  wedstrijddagen van een sportclub, colleges, bezorgmomenten. Komt dat allemaal
+  in de persoonlijke agenda terecht, dan wordt het snel rommelig.
+</p>
+
+<p>
+  Beter is een eigen agenda. De gebruiker ziet die als één item in de
+  agenda-app, met een eigen naam en kleur, en kan hem met één tik verbergen. Je
+  app kan hem een andere naam of kleur geven of hem met alle afspraken
+  verwijderen. Dit artikel laat zien hoe dat allemaal werkt met
+  <a href="/nl/plugins/capacitor-calendar">Capacitor Calendar</a>. De meeste
+  Ionic-apps draaien op Capacitor, dus dezelfde code werkt daar ook.
+</p>
+
+<h2>Voordat je begint</h2>
+
+<p>
+  Je hebt de plug-in en de toestemmingen uit de
+  <a href="/nl/blog/add-events-to-native-calendar-capacitor"
+    >eerste handleiding</a
+  >
+  nodig. Om agenda's te maken en te wijzigen heeft je app volledige toegang tot
+  de agenda nodig, niet alleen schrijftoegang. Op iOS is dat de sleutel
+  <code>NSCalendarsFullAccessUsageDescription</code> in <code>Info.plist</code>.
+  Op Android zijn dat <code>READ_CALENDAR</code> en <code>WRITE_CALENDAR</code>.
+</p>
+
+<p>
+  Agenda's bestaan alleen op het apparaat. Deze aanroepen werken dus op iOS en
+  Android. Op het web is er geen agendaopslag om in te schrijven. Controleer
+  daarom eerst het platform:
+</p>
+
+<pre><code>import &#123; Capacitor &#125; from '&#64;capacitor/core';
+import &#123; CapacitorCalendar &#125; from '&#64;ebarooni/capacitor-calendar';
+
+async function requestCalendarAccess(): Promise&lt;boolean&gt; &#123;
+  if (!Capacitor.isNativePlatform()) &#123;
+    return false;
+  &#125;
+
+  const &#123; result &#125; = await CapacitorCalendar.requestFullCalendarAccess();
+
+  return result === 'granted';
+&#125;</code></pre>
+
+<h2>Bekijk welke agenda's er zijn</h2>
+
+<p>
+  Kijk eerst wat er al is. <code>listCalendars()</code> geeft alle agenda's op
+  het apparaat terug, en <code>getDefaultCalendar()</code> de agenda waarin
+  nieuwe afspraken terechtkomen:
+</p>
+
+<pre><code>const &#123; result: calendars &#125; = await CapacitorCalendar.listCalendars();
+const &#123; result: defaultCalendar &#125; =
+  await CapacitorCalendar.getDefaultCalendar();
+
+for (const calendar of calendars) &#123;
+  console.log(calendar.id, calendar.title, calendar.color);
+&#125;</code></pre>
+
+<p>
+  Elke agenda heeft een <code>id</code>, een <code>title</code> en een
+  <code>color</code>. Het veld <code>allowsContentModifications</code> vertelt
+  je of je er afspraken in kunt zetten. Geabonneerde agenda's of de
+  verjaardagsagenda op iOS zijn bijvoorbeeld alleen-lezen.
+</p>
+
+<h2>Een agenda maken</h2>
+
+<p>
+  Een agenda maak je met één aanroep. De <code>title</code> is verplicht, de
+  <code>color</code> is optioneel:
+</p>
+
+<pre><code>const &#123; id &#125; = await CapacitorCalendar.createCalendar(&#123;
+  title: 'Rooster',
+  color: '#2E7D32',
+  // Android heeft een account voor de agenda nodig. iOS negeert deze velden.
+  accountName: 'rooster&#64;example.com',
+  ownerAccount: 'rooster&#64;example.com',
+&#125;);</code></pre>
+
+<p>
+  De aanroep geeft de <code>id</code> van de nieuwe agenda terug. Bewaar die,
+  bijvoorbeeld met de Capacitor-plug-in Preferences. Je hebt hem nodig voor elke
+  volgende stap.
+</p>
+
+<p>De twee platforms bewaren de nieuwe agenda op verschillende plekken:</p>
+
+<ul>
+  <li>
+    <strong>Android</strong> vraagt om <code>accountName</code> en
+    <code>ownerAccount</code>. De plug-in maakt onder die accountnaam een lokale
+    agenda. Die blijft op het apparaat en wordt niet gesynchroniseerd met een
+    Google-account. Elke korte naam die je app herkenbaar maakt, werkt dus.
+  </li>
+  <li>
+    <strong>iOS</strong> zet de agenda in iCloud als dat beschikbaar is, en
+    anders in de lokale opslag. Hij kan dus ook op de andere Apple-apparaten van
+    de gebruiker verschijnen.
+  </li>
+</ul>
+
+<h3>Het account kiezen op iOS</h3>
+
+<p>
+  Op iOS kun je het account zelf kiezen. Een account heet daar een bron
+  (source). <code>fetchAllCalendarSources()</code> geeft ze terug, en je geeft
+  de <code>sourceId</code> mee van de bron die je wilt:
+</p>
+
+<pre><code>import &#123;
+  CalendarSourceType,
+  CapacitorCalendar,
+&#125; from '&#64;ebarooni/capacitor-calendar';
+
+const &#123; result: sources &#125; =
+  await CapacitorCalendar.fetchAllCalendarSources();
+const local = sources.find(
+  (source) =&gt; source.type === CalendarSourceType.LOCAL,
+);
+
+const &#123; id &#125; = await CapacitorCalendar.createCalendar(&#123;
+  title: 'Rooster',
+  sourceId: local?.id,
+&#125;);</code></pre>
+
+<p>
+  Laat <code>sourceId</code> weg als je geen reden hebt om te kiezen. De
+  standaardkeuze werkt voor de meeste apps.
+</p>
+
+<h2>Afspraken in je eigen agenda zetten</h2>
+
+<p>
+  Om een afspraak in je eigen agenda te zetten, geef je de id ervan mee als
+  <code>calendarId</code>. Zonder die id komt de afspraak in de standaardagenda.
+</p>
+
+<pre><code>const startDate = new Date('2027-01-11T08:00').getTime();
+const endDate = new Date('2027-01-11T16:00').getTime();
+
+await CapacitorCalendar.createEvent(&#123;
+  calendarId: id,
+  title: 'Vroege dienst',
+  location: 'Hoofdmagazijn',
+  startDate,
+  endDate,
+&#125;);</code></pre>
+
+<h2>Een agenda hernoemen of de kleur wijzigen</h2>
+
+<p>
+  Plannen veranderen, namen ook. <code>modifyCalendar()</code> wijzigt de titel,
+  de kleur of allebei. Velden die je weglaat, blijven zoals ze zijn:
+</p>
+
+<pre><code>await CapacitorCalendar.modifyCalendar(&#123;
+  id,
+  title: 'Rooster magazijn',
+  color: '#1565C0',
+&#125;);</code></pre>
+
+<p>
+  Gebruik voor kleuren hexwaarden zoals <code>#1565C0</code>. iOS begrijpt ook
+  systeemkleuren zoals <code>'indigo'</code>, maar Android weigert die. Voor
+  code die op beide platforms draait, zijn hexwaarden dus de veilige keuze.
+</p>
+
+<p>
+  Wijzig alleen agenda's die je app zelf heeft gemaakt. Agenda's van andere
+  accounts, abonnementen of het systeem kunnen vergrendeld zijn. iOS weigert de
+  aanroep dan met de melding <code>Calendar is not modifiable.</code>
+</p>
+
+<h2>Je agenda terugvinden</h2>
+
+<p>
+  De gebruiker kan je agenda op elk moment verwijderen in de agenda-app. Dan
+  werkt de bewaarde id niet meer, en de plug-in weigert de aanroep met de
+  foutcode <code>NotFound</code>. Vang dat geval op en maak de agenda opnieuw:
+</p>
+
+<pre><code>import &#123;
+  CapacitorCalendar,
+  CapacitorCalendarErrorCode,
+&#125; from '&#64;ebarooni/capacitor-calendar';
+
+try &#123;
+  await CapacitorCalendar.modifyCalendar(&#123; id, color: '#1565C0' &#125;);
+&#125; catch (error) &#123;
+  const code = (error as &#123; code?: string &#125;).code;
+
+  if (code === CapacitorCalendarErrorCode.NotFound) &#123;
+    // De agenda is weg. Maak hem opnieuw en bewaar de nieuwe id.
+  &#125;
+&#125;</code></pre>
+
+<p>
+  Ben je de id kwijt, bijvoorbeeld na een herinstallatie, zoek de agenda dan op
+  zijn titel in <code>listCalendars()</code>:
+</p>
+
+<pre><code>const &#123; result: calendars &#125; = await CapacitorCalendar.listCalendars();
+const shifts = calendars.find(
+  (calendar) =&gt; calendar.title === 'Rooster magazijn',
+);</code></pre>
+
+<h2>Een agenda verwijderen</h2>
+
+<p>
+  Meldt de gebruiker zich af of zet hij de functie uit, ruim dan op na je app.
+  <code>deleteCalendar()</code> verwijdert de agenda met al zijn afspraken:
+</p>
+
+<pre><code>await CapacitorCalendar.deleteCalendar(&#123; id &#125;);</code></pre>
+
+<p>
+  Dat kun je niet ongedaan maken, en de afspraken verdwijnen op elk apparaat dat
+  de agenda synchroniseert. Roep het nooit aan met de id van een agenda die de
+  gebruiker zelf heeft gemaakt. Vraag het eerst als er afspraken in kunnen staan
+  die de gebruiker zelf heeft toegevoegd.
+</p>
+
+<h2>Hoe verder</h2>
+
+<p>
+  Je app heeft nu een eigen agenda en houdt die actueel. Deze pagina's passen
+  altijd bij de huidige release van de plug-in:
+</p>
+
+<ul>
+  <li>
+    <a href="https://ebarooni.github.io/capacitor-calendar/">Documentatie</a>
+    met handleidingen en de volledige API-referentie
+  </li>
+  <li>
+    <a
+      href="https://github.com/ebarooni/capacitor-calendar#working-with-calendars"
+      >Working with Calendars</a
+    >
+    in de README
+  </li>
+  <li>
+    <a href="https://github.com/ebarooni/capacitor-calendar#error-codes"
+      >Foutcodes</a
+    >
+    en wanneer de plug-in ze gebruikt
+  </li>
+  <li>
+    <a href="https://github.com/ebarooni/capacitor-calendar"
+      >De broncode op GitHub</a
+    >, waar je ook vragen kunt stellen en bugs kunt melden
+  </li>
+  <li>
+    <a href="/nl/blog/add-events-to-native-calendar-capacitor"
+      >Afspraken toevoegen aan de native agenda met Capacitor</a
+    >, de eerste handleiding op deze blog
+  </li>
+  <li>
+    <a href="/nl/plugins/capacitor-calendar">De Capacitor Calendar-pagina</a> op
+    deze site
+  </li>
+</ul>
