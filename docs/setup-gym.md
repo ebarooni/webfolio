@@ -261,11 +261,12 @@ How openGym decides who gets in (from `docs/SELF_HOSTING.md`, section 4, in the 
 - **Open sign-up by default.** Anyone who reaches the address can create a profile.
 - **`FIRST_USER_ADMIN=1`** (already set in `settings.env`) makes the **first profile on an empty instance the admin and the owner**. The owner is the one admin the others cannot act on: only the owner adds or removes admins. "First" is checked when the profile is created. It never promotes anyone later.
 - **`INVITE_ONLY=1`** lets new profiles in only with an invite code from the admin dashboard. It also blocks the very first profile. So the order matters: **create your profile first, then switch invite-only on.** With invite-only on and no profile yet, nobody could ever create the first code.
+- **Passkey or password.** Out of the box, creating a profile and signing in use **passkeys only**. **`PASSWORD_LOGIN=1`** adds a name-and-password sign-in: **Create new profile** can then use a password instead of a passkey, and **Settings** > **Account** gets a **Password** row for adding one to an existing profile. Invite-only applies to password sign-up the same way. There is no e-mail and no reset mail. A forgotten password is reset with a one-time code from the admin dashboard, but **admin profiles cannot be reset that way**, so keep at least one passkey on your own profile and treat a password as the extra way in. To use it, uncomment `PASSWORD_LOGIN=1` in `settings.env` before step 1 below, or later, followed by `docker compose up -d`.
 - **`ALLOW_GUEST=0`** removes **Continue without account**. Guest mode keeps data only in the browser, but on a private instance it is a door you do not need.
 
 Do the steps below right after setup step 9. Until you finish step 3 below, anyone who finds the address can create a profile and, if they are first, become the admin.
 
-1. Open `https://gym.barooni.dev`, choose to create a profile, enter your name and create a passkey when the browser asks.
+1. Open `https://gym.barooni.dev`, choose to create a profile, enter your name and create a passkey when the browser asks. (With `PASSWORD_LOGIN=1` you can choose a password here instead, but create a passkey for this admin profile as well, see above.)
 2. Check that you are the admin: **Settings** > **Account** shows **Admin dashboard**. Copy your **Account ID** from the same page into your password manager.
 3. On the server, switch invite-only on and guests off:
 
