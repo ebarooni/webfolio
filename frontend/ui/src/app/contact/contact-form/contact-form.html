@@ -71,21 +71,22 @@
     </app-form-field>
   </div>
 
-  <!-- Honeypot: off screen, out of the tab order and hidden from screen readers. -->
+  <!-- Bot check: hidden from people and screen readers, out of the tab order.
+       Password managers are told to skip it. See ContactFormRequest.fax. -->
   <div
     class="absolute -left-[10000px] size-px overflow-hidden"
     aria-hidden="true"
   >
-    <label for="contact-extra">{{ t('form.honeypot') }}</label>
+    <label for="contact-fax">{{ t('form.fax') }}</label>
     <input
-      id="contact-extra"
+      id="contact-fax"
       type="text"
       tabindex="-1"
       autocomplete="off"
       data-1p-ignore
       data-lpignore="true"
       data-bwignore
-      [formControl]="honeypotControl"
+      [formControl]="trapControl"
     />
   </div>
 

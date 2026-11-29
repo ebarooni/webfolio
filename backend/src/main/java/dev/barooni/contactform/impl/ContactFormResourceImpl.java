@@ -9,9 +9,11 @@ import io.vertx.core.http.HttpServerRequest;
 import io.vertx.core.net.SocketAddress;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.Response;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /** The implementation class of ContactFormResource interface. */
 public class ContactFormResourceImpl implements ContactFormResource {
@@ -22,12 +24,16 @@ public class ContactFormResourceImpl implements ContactFormResource {
 
   @Inject SubmissionLimiter submissionLimiter;
 
+  @ConfigProperty(name = "contact-form.min-fill-time", defaultValue = "PT3S")
+  Duration minFillTime;
+
   @Override
   public Response submitContactForm(ContactFormRequest request, HttpServerRequest httpRequest) {
-    // People do not see the honeypot field, so only a bot fills it in. The bot gets the normal
-    // answer, so that it does not learn that its message was dropped.
-    if (request.honeypot != null && !request.honeypot.isBlank()) {
-      LOGGER.log(Level.INFO, "Dropped a contact form message with a filled honeypot field");
+    // A message that looks automated gets the normal answer, so that the bot does not learn that
+    // the message was dropped and what gave it away.
+    String botSignal = botSignal(request, minFillTime);
+    if (botSignal != null) {
+      LOGGER.log(Level.INFO, "Dropped a contact form message: {0}", botSignal);
       return Response.accepted().build();
     }
 
@@ -41,6 +47,29 @@ public class ContactFormResourceImpl implements ContactFormResource {
 
     // The Telegram answer names the chat and the bot. The sender does not need it.
     return Response.accepted().build();
+  }
+
+  /**
+   * Tells whether a message looks automated.
+   *
+   * @param request the message
+   * @param minFillTime the shortest time that the form needs to be open
+   * @return the reason, or null when the message looks like it came from a person
+   */
+  static String botSignal(ContactFormRequest request, Duration minFillTime) {
+    if (request.fax != null && !request.fax.isBlank()) {
+      return "the hidden field is filled";
+    }
+
+    if (request.duration == null) {
+      return "no fill time";
+    }
+
+    if (request.duration < minFillTime.toMillis()) {
+      return "sent too fast";
+    }
+
+    return null;
   }
 
   /**

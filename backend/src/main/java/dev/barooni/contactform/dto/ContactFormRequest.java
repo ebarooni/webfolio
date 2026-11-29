@@ -67,11 +67,21 @@ public class ContactFormRequest {
   public String website;
 
   /**
-   * The honeypot field. The form hides it from people, so a value means that a bot sent the form.
-   * Its name is not a real form field, so it never clashes with one. It is not part of the
-   * documented API.
+   * Bot check: the trap field. The form hides it from people and from screen readers, so a value
+   * means that a bot filled in every field it found. It has an ordinary name, so that a bot does
+   * not see it as a trap; nobody adds a fax field to a contact form today, so it does not clash
+   * with a real field. Not part of the documented API.
    */
   @Schema(hidden = true)
   @Size(max = 200)
-  public String honeypot;
+  public String fax;
+
+  /**
+   * Bot check: the milliseconds between the moment the form opened and the moment it was sent. A
+   * script that posts to the API directly does not send it, or sends a small value. The form itself
+   * never sends less than {@code contact-form.min-fill-time}: it waits until that time has passed.
+   * Not part of the documented API.
+   */
+  @Schema(hidden = true)
+  public Long duration;
 }

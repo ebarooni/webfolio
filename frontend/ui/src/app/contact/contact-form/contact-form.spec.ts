@@ -45,7 +45,8 @@ describe('ContactForm', () => {
       message: 'Hi <b>there</b> 😀\nnext line',
       name: 'Max Mustermann',
       website: '',
-      honeypot: '',
+      fax: '',
+      duration: expect.any(Number) as number,
     };
 
     component.contactForm.setValue(validValue);
@@ -55,16 +56,32 @@ describe('ContactForm', () => {
     expect(component.contactForm.getRawValue()).toEqual(validValue);
   });
 
-  it('should send a filled honeypot field, so that the server drops the message', () => {
+  it('should send a filled trap field, so that the server drops the message', () => {
     const emitSpy = vi.spyOn(component.formSubmitted, 'emit');
 
     component.contactForm.setValue(validValue);
-    component.honeypotControl.setValue('https://spam.example');
+    component.trapControl.setValue('+49 30 1234567');
     component.submit();
 
     expect(emitSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ honeypot: 'https://spam.example' }),
+      expect.objectContaining({ fax: '+49 30 1234567' }),
     );
+  });
+
+  it('should send how long the form was open', () => {
+    vi.spyOn(performance, 'now').mockReturnValue(10_000);
+    fixture = TestBed.createComponent(ContactForm);
+    component = fixture.componentInstance;
+    const emitSpy = vi.spyOn(component.formSubmitted, 'emit');
+
+    vi.spyOn(performance, 'now').mockReturnValue(17_250.4);
+    component.contactForm.setValue(validValue);
+    component.submit();
+
+    expect(emitSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ duration: 7250 }),
+    );
+    vi.restoreAllMocks();
   });
 
   it('should send the trimmed website', () => {
@@ -77,7 +94,7 @@ describe('ContactForm', () => {
     component.submit();
 
     expect(emitSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ website: 'example.com', honeypot: '' }),
+      expect.objectContaining({ website: 'example.com', fax: '' }),
     );
   });
 
@@ -105,11 +122,14 @@ describe('ContactForm', () => {
     expect(component.websiteControl.valid).toBe(false);
   });
 
-  it('should hide the honeypot field from people', () => {
-    const field = fixture.debugElement.query(By.css('#contact-extra'))
+  it('should hide the trap field from people and password managers', () => {
+    const field = fixture.debugElement.query(By.css('#contact-fax'))
       .nativeElement as HTMLInputElement;
 
     expect(field.tabIndex).toBe(-1);
+    expect(field.autocomplete).toBe('off');
+    expect(field.hasAttribute('data-1p-ignore')).toBe(true);
+    expect(field.hasAttribute('data-bwignore')).toBe(true);
     expect(field.closest('[aria-hidden="true"]')).not.toBeNull();
   });
 

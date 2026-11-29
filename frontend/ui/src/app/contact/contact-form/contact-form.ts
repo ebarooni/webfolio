@@ -30,6 +30,14 @@ function websiteValidator(control: AbstractControl<string>) {
   return WEBSITE_PATTERN.test(control.value.trim()) ? null : { website: true };
 }
 
+/**
+ * The backend drops a message that was sent sooner than this after the form
+ * opened (contact-form.min-fill-time). A script that posts at once looks like
+ * that. The contact screen waits for the rest of this time before it sends, so
+ * a fast person is never dropped.
+ */
+export const MIN_FILL_TIME_MS = 3000;
+
 export type SubmissionStatus = 'idle' | 'sent' | 'failed';
 
 export interface ContactFormData {
@@ -38,8 +46,10 @@ export interface ContactFormData {
   name: string;
   /** Optional. An empty text when the sender left it out. */
   website: string;
-  /** The honeypot field. People do not see it, so only a bot fills it in. */
-  honeypot: string;
+  /** Bot check: the hidden trap field. People do not see it, so only a bot fills it in. */
+  fax: string;
+  /** Bot check: milliseconds from the moment the form opened to the submit. */
+  duration: number;
 }
 
 @Component({
@@ -93,8 +103,13 @@ export class ContactForm {
     }),
   });
 
-  // Not part of the form group: it has no rules, and a reset or a filled form must not show it.
-  readonly honeypotControl = this.fb.control('');
+  // Bot check, not part of the form group: it has no rules, and setValue in
+  // tests and a reset must not touch it.
+  readonly trapControl = this.fb.control('');
+
+  // Set when the form is created in the browser. The prerendered form is not
+  // used for this: hydration creates the component again.
+  private openedAt = performance.now();
 
   readonly nameControl = this.contactForm.controls.name;
   readonly emailControl = this.contactForm.controls.email;
@@ -115,7 +130,8 @@ export class ContactForm {
           name: '',
           website: '',
         });
-        this.honeypotControl.reset('');
+        this.trapControl.reset('');
+        this.openedAt = performance.now();
       }
     });
   }
@@ -148,7 +164,8 @@ export class ContactForm {
       name,
       message: sanitizedMessage,
       website: website.trim(),
-      honeypot: this.honeypotControl.value,
+      fax: this.trapControl.value,
+      duration: Math.round(performance.now() - this.openedAt),
     });
   }
 }

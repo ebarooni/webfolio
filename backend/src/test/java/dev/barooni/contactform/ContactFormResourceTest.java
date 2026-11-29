@@ -26,7 +26,12 @@ class ContactFormResourceTest {
   private static final String keyEmail = "email";
   private static final String keyMessage = "message";
   private static final String keyName = "name";
-  private static final String keyHoneypot = "honeypot";
+  private static final String keyFax = "fax";
+  private static final String keyDuration = "duration";
+
+  /** Long enough for the bot check: the form sends at least 3000 ms. */
+  private static final long humanDuration = 8000;
+
   private static final String keyWebsite = "website";
 
   /** Caddy sends the visitor's address in this header. */
@@ -52,6 +57,7 @@ class ContactFormResourceTest {
             .add(keyEmail, validEmail01)
             .add(keyName, validName01)
             .add(keyMessage, validMessage01)
+            .add(keyDuration, humanDuration)
             .build();
 
     given()
@@ -70,6 +76,7 @@ class ContactFormResourceTest {
             .add(keyEmail, validEmail02)
             .add(keyName, validName01)
             .add(keyMessage, validMessage01)
+            .add(keyDuration, humanDuration)
             .build();
 
     given()
@@ -168,10 +175,9 @@ class ContactFormResourceTest {
 
   @Test
   void test08_filledHoneypotIsAcceptedButDropped() {
-    JsonObject body =
-        Json.createObjectBuilder(validBody()).add(keyHoneypot, "https://spam.example").build();
+    JsonObject body = Json.createObjectBuilder(validBody()).add(keyFax, "+49 30 1234567").build();
 
-    // The honeypot answer is not counted, so they do not use up the limit of the client.
+    // The dropped messages are not counted, so they do not use up the limit of the client.
     for (int attempt = 0; attempt < 5; attempt++) {
       given()
           .contentType(MediaType.APPLICATION_JSON)
@@ -212,6 +218,7 @@ class ContactFormResourceTest {
         .add(keyEmail, validEmail02)
         .add(keyName, validName01)
         .add(keyMessage, validMessage01)
+        .add(keyDuration, humanDuration)
         .build();
   }
 
@@ -238,5 +245,33 @@ class ContactFormResourceTest {
           .then()
           .statusCode(Response.Status.BAD_REQUEST.getStatusCode());
     }
+  }
+
+  @Test
+  void test11_automatedLookingMessagesAreAcceptedButDropped() {
+    JsonObject withoutDuration = Json.createObjectBuilder(validBody()).remove(keyDuration).build();
+    JsonObject tooFast = Json.createObjectBuilder(validBody()).add(keyDuration, 900).build();
+
+    // Same answer as for a real message. They are not counted, so the client keeps its limit.
+    for (int attempt = 0; attempt < 3; attempt++) {
+      for (JsonObject body : new JsonObject[] {withoutDuration, tooFast}) {
+        given()
+            .contentType(MediaType.APPLICATION_JSON)
+            .header(FORWARDED_FOR, "203.0.113.50")
+            .body(body.toString())
+            .when()
+            .post(endpointContactForm)
+            .then()
+            .statusCode(Response.Status.ACCEPTED.getStatusCode());
+      }
+    }
+
+    for (int attempt = 0; attempt < 5; attempt++) {
+      postValidFrom("203.0.113.50").then().statusCode(Response.Status.ACCEPTED.getStatusCode());
+    }
+
+    postValidFrom("203.0.113.50")
+        .then()
+        .statusCode(Response.Status.TOO_MANY_REQUESTS.getStatusCode());
   }
 }

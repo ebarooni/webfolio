@@ -206,7 +206,7 @@
       "label": "Contact form",
       "name": "Name",
       "namePlaceholder": "Max Mustermann",
-      "honeypot": "Leave this field empty",
+      "fax": "Fax",
       "nameError": "Enter your name with 2 to 100 letters.",
       "email": "Email",
       "emailPlaceholder": "max@mustermann.de",
