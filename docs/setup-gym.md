@@ -2,14 +2,14 @@
 
 Self-hosted [openGym](https://github.com/DuarteSantos8/openGym) on the VPS, at `gym.barooni.dev`. openGym plans routines, logs workouts and tracks body weight. It signs in with passkeys and keeps all data in one folder on the server.
 
-The server does not pull from upstream. It runs `ghcr.io/ebarooni/opengym-api` and `ghcr.io/ebarooni/opengym-web`, pinned by digest. A manual workflow in the fork [ebarooni/openGym](https://github.com/ebarooni/openGym) puts them there. By default it copies upstream's release image unchanged. When you want, it builds the images from the fork's source instead.
+The server does not pull from upstream. It runs `ghcr.io/ebarooni/opengym-api`, `opengym-web` and `opengym-mcp` with the tag `latest`, which is whatever you published last. A manual workflow in the fork [ebarooni/openGym](https://github.com/ebarooni/openGym) puts them there. By default it copies upstream's release image unchanged. When you want, it builds the images from the fork's source instead.
 
 Follow the steps in sequence. Each step tells you **where** you do it, **what** you do, the **expected result** and **why**.
 
 ## Overview
 
-- **Two containers.** `opengym-web` (nginx with the app and the exercise media) and `opengym-api` (Node, the data in `./data`). The optional AI Coach and MCP container are not used.
-- **Own copies of the images.** The workflow `Publish container images to GHCR` in the fork has two modes. **copy** (the default) copies the image upstream published for a release, with the same digest, after checking it. **build** builds both images from a tag or commit of the fork, with a signed attestation. Either way, upstream cannot change what runs on the server, and an upstream image that is deleted or replaced later does not matter.
+- **Three containers.** `opengym-web` (nginx with the app and the exercise media), `opengym-api` (Node, the data in `./data`) and `opengym-mcp` (MCP over HTTPS for AI assistants, at `https://gym.barooni.dev/mcp`). The optional AI Coach is not used.
+- **Own copies of the images.** The workflow `Publish container images to GHCR` in the fork has two modes. **copy** (the default) copies the image upstream published for a release, with the same digest, after checking it. **build** builds the images from a tag or commit of the fork, with a signed attestation. Either way, upstream cannot change what runs on the server, and an upstream image that is deleted or replaced later does not matter.
 - **Own network.** Caddy and `opengym-web` share the network `opengym`, like Bitwarden has `bitwarden`. The api is on a second network that only the web container shares. No container on `proxy` can reach the gym data.
 - **No public port.** Only Caddy answers on the internet.
 - **Sign-up closed after your profile.** The first profile becomes the admin. After that, new profiles need an invite code from the admin dashboard.
@@ -61,19 +61,19 @@ What that means for this setup:
 
 ## Decisions and why
 
-| Decision                                            | Why                                                                                                                                                                                    |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Copy upstream's release image by default            | Nothing is rebuilt, the digest stays upstream's, and the copy takes a minute. Your registry keeps the image even if upstream deletes or moves it.                                      |
-| Build from the fork when needed                     | Upstream's images are not signed. A build ties the image to a commit you can read, with a signed attestation. Also for a fix that is not released yet, or new Alpine and Node patches. |
-| Checks before a copy                                | The release must be published, each image's revision label must be the commit of the release tag, and the digest must match the one you give (optional).                               |
-| Manual workflow, no schedule                        | An update reaches the server only after you have read the release.                                                                                                                     |
-| `tag@digest` in `compose.yaml`                      | Docker uses only the digest. A moved tag changes nothing on the server.                                                                                                                |
-| Private packages and a read-only token              | The media license (above). The token can only read packages.                                                                                                                           |
-| Own network `opengym` for Caddy and web             | No container on `proxy` can reach openGym past Caddy. Same reason as for Bitwarden ([Why a separate network](setup-bitwarden.md#why-a-separate-network)).                              |
-| api on `opengym-app`, not internal                  | Only the web container reaches the api. The api still needs the internet to send push notifications.                                                                                   |
-| `CF_CONNECTING_IP: $$http_x_forwarded_for`          | Caddy replaces `X-Forwarded-For` with the address it sees. Without this, the api sees every visitor as Caddy, and the sign-in throttle would count all visitors as one.                |
-| Read-only containers, no capabilities, non-root api | The upstream api image runs as root. Nothing in openGym needs that.                                                                                                                    |
-| Passkeys on `gym.barooni.dev`                       | Passkeys are bound to one host name. Changing it later makes every passkey useless, so the name is fixed before anyone signs up.                                                       |
+| Decision                                            | Why                                                                                                                                                                                                          |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Copy upstream's release image by default            | Nothing is rebuilt, the digest stays upstream's, and the copy takes a minute. Your registry keeps the image even if upstream deletes or moves it.                                                            |
+| Build from the fork when needed                     | Upstream's images are not signed. A build ties the image to a commit you can read, with a signed attestation. Also for a fix that is not released yet, or new Alpine and Node patches.                       |
+| Checks before a copy                                | The release must be published, each image's revision label must be the commit of the release tag, and the digest must match the one you give (optional).                                                     |
+| Manual workflow, no schedule                        | An update reaches the server only after you have read the release.                                                                                                                                           |
+| `latest` in `compose.yaml`                          | Updating is `docker compose pull`. `latest` is your own tag: it moves only when you run the workflow, never when upstream publishes. To hold a version, put the digest line from the run summary in instead. |
+| Private packages and a read-only token              | The media license (above). The token can only read packages.                                                                                                                                                 |
+| Own network `opengym` for Caddy and web             | No container on `proxy` can reach openGym past Caddy. Same reason as for Bitwarden ([Why a separate network](setup-bitwarden.md#why-a-separate-network)).                                                    |
+| api on `opengym-app`, not internal                  | Only the web container reaches the api. The api still needs the internet to send push notifications.                                                                                                         |
+| `CF_CONNECTING_IP: $$http_x_forwarded_for`          | Caddy replaces `X-Forwarded-For` with the address it sees. Without this, the api sees every visitor as Caddy, and the sign-in throttle would count all visitors as one.                                      |
+| Read-only containers, no capabilities, non-root api | The upstream api image runs as root. Nothing in openGym needs that.                                                                                                                                          |
+| Passkeys on `gym.barooni.dev`                       | Passkeys are bound to one host name. Changing it later makes every passkey useless, so the name is fixed before anyone signs up.                                                                             |
 
 ## Setup
 
@@ -121,13 +121,14 @@ Everything happens on github.com. Open [the workflow](https://github.com/ebaroon
 | `ref`        | empty         | Release tag such as `v1.4.5`. Empty means the latest upstream release. `build` also takes a full commit SHA.         |
 | `api_digest` | empty         | copy only, optional. The upstream digest you expect for `opengym-api`. The run stops if upstream's image differs.    |
 | `web_digest` | empty         | copy only, optional. The same for `opengym-web`.                                                                     |
+| `mcp_digest` | empty         | copy only, optional. The same for `opengym-mcp`.                                                                     |
 | `platforms`  | `linux/amd64` | build only. Keep it unless the server has an ARM CPU (`uname -m` prints `aarch64`). copy always keeps all platforms. |
 
 **Copy (the usual way).**
 
 1. Read the release notes of the [latest upstream release](https://github.com/DuarteSantos8/openGym/releases).
 2. **Run workflow** with all defaults, then the green **Run workflow** button. To pin an older release, type its tag in `ref`.
-3. When the run is green, open it and scroll to the summary. It shows one `image:` line for each image, and which release it copied.
+3. When the run is green, open it and scroll to the summary. It shows which release it copied, and one `image:` line with the digest for each image. `latest` now points to these images.
 
 **Build (when you want it).** The same form with `mode` `build`. Leave `ref` empty for the latest release, or type a tag or commit. The workflow takes the commit of upstream's tag and builds it from the fork, so no tag needs to exist in the fork. The summary shows a `gh attestation verify` command. If you want to check a built image, run it on any computer with the [GitHub CLI](https://cli.github.com):
 
@@ -139,8 +140,8 @@ gh attestation verify oci://ghcr.io/ebarooni/opengym-api@<API_DIGEST> --repo eba
 
 **Then, for both:**
 
-5. The first run creates the packages. Make both private: **Your profile** > **Packages** > `opengym-api` > **Package settings** > **Change visibility** > **Private**. Do the same for `opengym-web`.
-6. Put the two `image:` lines into `deploy/opengym/compose.yaml` in this repository and commit them. The file holds the copy of 1.4.5 already: its digests are upstream's, so they work once the first copy run is done.
+5. The first run creates the packages. Make all three private: **Your profile** > **Packages** > `opengym-api` > **Package settings** > **Change visibility** > **Private**. Do the same for `opengym-web` and `opengym-mcp`.
+6. Nothing to change in `deploy/opengym/compose.yaml`: it uses `latest`. Every run moves `latest` (copy and build alike), so the server gets whatever you published last.
 
 **If the copy fails** with "says it was built from ..., but v1.4.5 is ...": the image does not match the release tag. Do not use it. Use build mode, or wait for upstream to fix the release.
 
@@ -154,7 +155,7 @@ The packages are private, so the server needs a token to pull them. On GitHub, c
 docker login ghcr.io -u ebarooni
 # paste the token as the password
 chmod 600 ~/.docker/config.json
-docker pull ghcr.io/ebarooni/opengym-web:1.4.5
+docker pull ghcr.io/ebarooni/opengym-web:latest
 ```
 
 **Expected result:** `Login Succeeded`, then the image downloads. **Why only `read:packages`:** if the server is ever compromised, the token cannot push images or touch any repository. Put the expiry date in your calendar, and save the token in your password manager.
@@ -224,7 +225,7 @@ docker compose ps
 docker compose logs api | grep rpID
 ```
 
-**Expected result:** both containers show `Up` and, after about 30 seconds, `healthy`. The log shows `rpID=gym.barooni.dev, origin=https://gym.barooni.dev`. `ls data` (with `sudo`) shows `secret` and `vapid.json`. `sudo ss -tlpn | grep -E '3000|8080'` prints nothing, because no port is published.
+**Expected result:** all three containers (`opengym-api`, `opengym-web`, `opengym-mcp`) show `Up` and, after about 30 seconds, `healthy`. The log shows `rpID=gym.barooni.dev, origin=https://gym.barooni.dev`. `ls data` (with `sudo`) shows `secret` and `vapid.json`. `sudo ss -tlpn | grep -E '3000|3100|8080'` prints nothing, because no port is published.
 
 ### 9. Update the Caddyfile
 
@@ -301,22 +302,48 @@ Set **Accepted status codes** to `200` and, under **Keyword**, `"writable":true`
 
 **Backups.** Set up the nightly archive in [Backups](#backups).
 
+## AI assistants (MCP)
+
+The `opengym-mcp` container serves openGym's MCP tools at `https://gym.barooni.dev/mcp`, so Claude, ChatGPT or Gemini (web and phone) and tools such as Claude Code can read your training and, if you allow it, log workouts and change routines. It is on by default in this stack (`MCP=on` in `settings.env`). The details are in `docs/MCP_REMOTE.md` in the fork.
+
+- **No new route.** The web container forwards `/mcp` to `opengym-mcp`, so Caddy needs nothing extra.
+- **No data, no secret.** The container does not mount `./data`. Every request carries a scoped token (`ogt_...`), and the container reads and writes only through the api with that token. A token sees only the categories you ticked. Revoke it in **Settings** and it stops at once.
+
+**Connect Claude, ChatGPT or Gemini (sign in with openGym).** In openGym: **Settings** > **Use your subscription**. It shows the address, a QR code and a link to each app's connector page. In the assistant, add a custom connector with the address `https://gym.barooni.dev/mcp`. The assistant sends you to openGym to sign in and choose what it may see and change. It then appears under **Settings** > **API tokens** as "Claude (connector)" (or the other app's name).
+
+**Connect a client by token, for example Claude Code.** In openGym: **Settings** > **Integrations** > **API tokens** > **New token**. Tick what it may see, and **Change directly** only where it should write. Copy the token (shown once), then:
+
+```bash
+claude mcp add --transport http opengym https://gym.barooni.dev/mcp --header "Authorization: Bearer ogt_..."
+```
+
+**Check it:** `curl -s -o /dev/null -w '%{http_code}\n' -X POST https://gym.barooni.dev/mcp` prints `401` (the container runs and wants a token). `503` means the container is not running: `docker compose ps` and `docker compose logs mcp`.
+
+**Turn it off:** set `MCP=off` in `settings.env`, remove the `mcp` service from `compose.yaml`, and run `docker compose up -d --remove-orphans`. `/mcp` then answers `503`.
+
+**Known limit:** the container counts refused requests (30 a minute) per client address, but behind the web container every client has the same address. Many wrong tokens from one client can then make `/mcp` answer `429` for everyone for a minute. Valid tokens have their own limits in the api.
+
 ## Updates
 
+`latest` follows whatever the workflow published last. It never moves by itself: not when upstream releases, and not when the server pulls.
+
 1. Read the [upstream release notes](https://github.com/DuarteSantos8/openGym/releases) and, for a bigger step, the changes since your version.
-2. Do step 3 again with the new tag. Commit the new `image:` lines.
-3. Make a backup (below). Copy the new `compose.yaml` to the server, then:
+2. Run the workflow (step 3) with the defaults. It copies the new release and moves `latest`.
+3. Make a backup (below), then on the server:
 
    ```bash
    cd /opt/docker/opengym && docker compose pull && docker compose up -d
    docker compose ps
+   docker image prune -f
    ```
 
 4. Open the site, sign in, and check that a workout from before the update is still there.
 
-**Rollback:** put the old `image:` lines back and run `docker compose up -d`. If the new version changed the data, also restore the backup from step 3.
+**Rollback:** run the workflow again with the old tag in `ref` (for example `v1.4.4`). That moves `latest` back. Then `docker compose pull && docker compose up -d` on the server. If the new version changed the data, also restore the backup from step 3. For a quicker rollback without the workflow, replace `:latest` in `compose.yaml` on the server with the `image:` line of the old run (tag and digest) and run `docker compose up -d`.
 
-A copied image has the Alpine and Node fixes from the day upstream built it. If a security fix for Alpine, Node or nginx comes out between openGym releases, run the workflow in build mode with the same tag. It builds new images from the same source, with current base images.
+**Hold a version:** put the three `image:` lines with digests from a run summary into `compose.yaml`. The server then keeps exactly those images, whatever `latest` does, until you change the lines back.
+
+A copied image has the Alpine and Node fixes from the day upstream built it. If a security fix for Alpine, Node or nginx comes out between openGym releases, run the workflow in build mode with the same tag. It builds new images from the same source, with current base images, and moves `latest` to them.
 
 ## Backups
 
@@ -402,12 +429,12 @@ It must answer `204` with exactly one `access-control-allow-origin: https://loca
 
 ## Hardening checklist
 
-- [ ] Both packages on ghcr.io are private, and the server's token has only `read:packages`.
-- [ ] `compose.yaml` on the server uses the digests from the workflow summary (and, for built images, whose attestations you checked).
+- [ ] All three packages on ghcr.io are private, and the server's token has only `read:packages`.
+- [ ] `compose.yaml` on the server uses `ghcr.io/ebarooni/...` images (`latest` or a pinned digest), never `ghcr.io/duartesantos8/...`.
 - [ ] Sign-up is closed (`INVITE_ONLY=1`, `ALLOW_GUEST=0`, `FIRST_USER_ADMIN=0`), and your profile shows **Admin dashboard**.
 - [ ] Your profile has a second passkey or saved recovery codes.
 - [ ] `docker network inspect opengym` lists only `caddy` and `opengym-web`. `docker network inspect proxy` does not list an openGym container.
-- [ ] `sudo ss -tlpn` shows no port 3000 or 8080.
+- [ ] `sudo ss -tlpn` shows no port 3000, 3100 or 8080.
 - [ ] `settings.env` has mode `600`, and `data/` mode `700`.
 - [ ] Nightly archives exist and are copied off the server.
 - [ ] Uptime Kuma checks `https://gym.barooni.dev/api/health`.

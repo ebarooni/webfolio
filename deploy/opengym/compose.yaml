@@ -1,14 +1,15 @@
 # Based on docker-compose.yml in DuarteSantos8/openGym, changed for this
-# VPS: images published by the fork ebarooni/openGym and pinned by digest, no
-# public port, a network that only Caddy shares, and no AI Coach or MCP
-# container. See docs/setup-gym.md.
+# VPS: images published by the fork ebarooni/openGym (tag latest), no
+# public port, a network that only Caddy shares, the MCP container always
+# on and no AI Coach. See docs/setup-gym.md.
 services:
   api:
-    # Published by the "Publish container images to GHCR" workflow in ebarooni/openGym.
-    # Copy the line from the run summary. In copy mode the digest is the
-    # same as upstream's release image. The digest pins the image. The tag
-    # is only for people to read.
-    image: ghcr.io/ebarooni/opengym-api:1.4.5@sha256:397c83e9ac33a413bc8f21e66b2e55038100fc7f9da900d80be28b30fbb12ea8
+    # Published by the "Publish container images to GHCR" workflow in
+    # ebarooni/openGym. "latest" is whatever that workflow published last,
+    # never upstream's own latest: it moves only when you run the workflow.
+    # To hold a version, use the "image:" line with its digest from the
+    # run summary instead (docs/setup-gym.md, Updates).
+    image: ghcr.io/ebarooni/opengym-api:latest
     container_name: opengym-api
     restart: unless-stopped
 
@@ -57,7 +58,7 @@ services:
         max-file: "3"
 
   web:
-    image: ghcr.io/ebarooni/opengym-web:1.4.5@sha256:e621677554302a0e1745e3b8c90acddc7d7149e118c4d683d51c13aa88f47d27
+    image: ghcr.io/ebarooni/opengym-web:latest
     container_name: opengym-web
     restart: unless-stopped
 
@@ -77,6 +78,9 @@ services:
       CF_CONNECTING_IP: $$http_x_forwarded_for
       # Largest photo or video upload. Keep it above MEDIA_VIDEO_MAX_MB.
       MEDIA_UPLOAD_MAX: 112m
+      # nginx forwards https://gym.barooni.dev/mcp to the mcp service.
+      MCP_BACKEND: mcp
+      MCP_PORT: "3100"
 
     # Runs as the image's own user 101. nginx writes its rendered config
     # and its temp files, so those two paths are tmpfs.
@@ -90,6 +94,49 @@ services:
     networks:
       - opengym
       - opengym-app
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+    mem_limit: 128m
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # MCP over HTTPS for AI assistants (docs/MCP_REMOTE.md in the fork). It
+  # holds no data and no secret: every request carries a scoped token, and
+  # it reads and writes only through the api with that token.
+  mcp:
+    image: ghcr.io/ebarooni/opengym-mcp:latest
+    container_name: opengym-mcp
+    restart: unless-stopped
+
+    depends_on:
+      api:
+        condition: service_healthy
+
+    environment:
+      MCP_PORT: "3100"
+      OPENGYM_API_URL: http://api:3000
+      # Browser pages from any other origin are turned away (DNS
+      # rebinding). Also the address in the sign-in pointer it sends.
+      ORIGIN: https://gym.barooni.dev
+
+    # The image runs as its own user "node". Only the web container
+    # reaches it, on opengym-app.
+    networks:
+      - opengym-app
+
+    read_only: true
+
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m
 
     security_opt:
       - no-new-privileges:true
