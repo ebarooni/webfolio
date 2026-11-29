@@ -90,14 +90,25 @@ Add an `A` record `gym` with the server's IPv4 address, and an `AAAA` record if 
 
 **Where:** GitHub, in [ebarooni/openGym](https://github.com/ebarooni/openGym).
 
-The fork has two workflows of its own: **Self-host images** (copies or builds the images) and **Disable upstream workflows**. Everything else in `.github/workflows` comes from upstream.
+1. Merge the pull request that adds `.github/workflows/selfhost-images.yml`. It also deletes upstream's workflows (Tests, Publish Docker images, iOS, Pages, CLA, Weekly audit, Release check, Mirror to GitLab).
+2. In the **Actions** tab, only **Self-host images** is listed.
 
-1. Merge the pull request that adds both workflows.
-2. The merge is a push to `main`, so **Disable upstream workflows** runs. Open its run in the **Actions** tab. The summary lists each upstream workflow as `disabled now` and the fork's two as `kept`.
+**Why delete them:** in the fork they only fail, because they need upstream's secrets or ask for upstream's contributor agreement. "Publish Docker images" would also push `edge` images to the same package names.
 
-**Why:** upstream's workflows (Tests, Publish Docker images, iOS, Pages, CLA, Weekly audit, Release check) fail in the fork, because they need upstream's secrets or ask for upstream's contributor agreement. "Publish Docker images" would also push `edge` images to the same package names. The guard turns them off through the Actions API and leaves the files untouched. Deleting or editing the upstream files would give a merge conflict whenever upstream changes them, and **Sync fork** cannot sync through a conflict.
+To update the fork later, use **Sync fork** on the fork's main page.
 
-To update the fork later, use **Sync fork** on the fork's main page. Each sync is a push to `main`, so the guard runs again and turns off any workflow that upstream added. A new workflow can run once for that one push.
+**If Sync fork reports a conflict:** upstream changed a workflow that the fork deleted. Delete it again, on your computer in the fork's folder:
+
+```bash
+git pull                                  # the fork's main
+git fetch https://github.com/DuarteSantos8/openGym main
+git merge FETCH_HEAD                      # stops: "deleted in HEAD and modified in FETCH_HEAD"
+git rm .github/workflows/<file>.yml       # each file the merge names
+git commit --no-edit
+git push
+```
+
+A workflow that upstream adds comes in with the sync and runs once on that push. Delete it the same way (`git rm`, commit, push).
 
 ### 3. Copy (or build) the images and pin them
 
