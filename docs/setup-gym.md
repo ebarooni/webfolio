@@ -90,13 +90,14 @@ Add an `A` record `gym` with the server's IPv4 address, and an `AAAA` record if 
 
 **Where:** GitHub, in [ebarooni/openGym](https://github.com/ebarooni/openGym).
 
-1. Merge the pull request that adds `.github/workflows/selfhost-images.yml`.
-2. Open the **Actions** tab and enable workflows for the fork.
-3. Disable every upstream workflow in the list on the left (each one: **...** > **Disable workflow**): above all **Publish Docker images**, and also **Deploy demo to GitHub Pages**, **iOS**, **Tests**, **Weekly audit**, **CLA**, **CLA (issue)**, **Release check** and **Mirror to GitLab**. Keep only **Self-host images**.
+The fork has two workflows of its own: **Self-host images** (copies or builds the images) and **Disable upstream workflows**. Everything else in `.github/workflows` comes from upstream.
 
-**Why step 3:** "Publish Docker images" would push `edge` images to the same package names every time you sync the fork. The others need secrets the fork does not have, or deploy upstream's demo.
+1. Merge the pull request that adds both workflows.
+2. The merge is a push to `main`, so **Disable upstream workflows** runs. Open its run in the **Actions** tab. The summary lists each upstream workflow as `disabled now` and the fork's two as `kept`.
 
-To update the fork later, use **Sync fork** on the fork's main page. The sync touches only upstream files, so the self-host workflow stays.
+**Why:** upstream's workflows (Tests, Publish Docker images, iOS, Pages, CLA, Weekly audit, Release check) fail in the fork, because they need upstream's secrets or ask for upstream's contributor agreement. "Publish Docker images" would also push `edge` images to the same package names. The guard turns them off through the Actions API and leaves the files untouched. Deleting or editing the upstream files would give a merge conflict whenever upstream changes them, and **Sync fork** cannot sync through a conflict.
+
+To update the fork later, use **Sync fork** on the fork's main page. Each sync is a push to `main`, so the guard runs again and turns off any workflow that upstream added. A new workflow can run once for that one push.
 
 ### 3. Copy (or build) the images and pin them
 
