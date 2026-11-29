@@ -187,15 +187,14 @@ scp deploy/opengym/compose.yaml deploy/opengym/settings.env.example holu@<SERVER
 ```bash
 cd /opt/docker/opengym
 cp settings.env.example settings.env
-sed -i "s|<MAILTO_ADDRESS>|mailto:<YOUR_ADDRESS>|" settings.env
 chmod 600 settings.env
 chmod 640 compose.yaml
 rm settings.env.example
 ```
 
-Replace `<YOUR_ADDRESS>` with an address the push services may write to about problems with your notifications.
+Nothing in `settings.env` needs editing now, and openGym needs no mail server. Push notifications work out of the box: the keys are generated on the first start and saved in `data/vapid.json`. `VAPID_SUBJECT` (commented out) is only the contact the push services see; without it they see `https://gym.barooni.dev`.
 
-**Expected result:** `grep -c '<' settings.env` prints `0`. See [file-permissions.md](file-permissions.md).
+**Expected result:** `grep -E '^(RP_ID|ORIGIN)=' settings.env` prints the two `gym.barooni.dev` lines. See [file-permissions.md](file-permissions.md).
 
 ### 7. Create the network and restart Caddy
 
