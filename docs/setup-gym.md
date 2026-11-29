@@ -249,23 +249,43 @@ curl -s https://gym.barooni.dev/api/health
 
 **Expected result:** `Valid configuration`, then `{"ok":true,"users":0,"writable":true}`. Caddy gets the certificate on the first request, so the first `curl` can take a few seconds.
 
-### 10. Create your profile and close sign-up
+### 10. Create your admin profile and make the site invite-only
 
 **Where:** browser, then VPS over SSH.
 
-Do this right after step 9. Until sign-up is closed, anyone who finds the address can create a profile.
+How openGym decides who gets in (from `docs/SELF_HOSTING.md`, section 4, in the fork):
 
-1. Open `https://gym.barooni.dev` and create your profile with a passkey. With `FIRST_USER_ADMIN=1`, it becomes the admin.
-2. In `settings.env`, remove the `#` in front of `INVITE_ONLY=1` and `ALLOW_GUEST=0`. Then:
+- **Open sign-up by default.** Anyone who reaches the address can create a profile.
+- **`FIRST_USER_ADMIN=1`** (already set in `settings.env`) makes the **first profile on an empty instance the admin and the owner**. The owner is the one admin the others cannot act on: only the owner adds or removes admins. "First" is checked when the profile is created. It never promotes anyone later.
+- **`INVITE_ONLY=1`** lets new profiles in only with an invite code from the admin dashboard. It also blocks the very first profile. So the order matters: **create your profile first, then switch invite-only on.** With invite-only on and no profile yet, nobody could ever create the first code.
+- **`ALLOW_GUEST=0`** removes **Continue without account**. Guest mode keeps data only in the browser, but on a private instance it is a door you do not need.
+
+Do the steps right after step 9. Until step 3 is done, anyone who finds the address can create a profile and, if they are first, become the admin.
+
+1. Open `https://gym.barooni.dev`, choose to create a profile, enter your name and create a passkey when the browser asks.
+2. Check that you are the admin: **Settings** > **Account** shows **Admin dashboard**. Copy your **Account ID** from the same page into your password manager.
+3. On the server, switch invite-only on and guests off:
 
    ```bash
-   cd /opt/docker/opengym && docker compose up -d
+   cd /opt/docker/opengym
+   sed -i 's/^# INVITE_ONLY=1/INVITE_ONLY=1/; s/^# ALLOW_GUEST=0/ALLOW_GUEST=0/' settings.env
+   sed -i 's/^FIRST_USER_ADMIN=1/FIRST_USER_ADMIN=0/' settings.env
+   grep -E 'INVITE_ONLY|ALLOW_GUEST|FIRST_USER_ADMIN' settings.env
+   docker compose up -d
    ```
 
-3. Sign out and back in. **Settings** shows **Admin dashboard**. The sign-in screen no longer offers **Continue without account**.
-4. Add a second passkey (for example on your phone) or save the recovery codes in your password manager, so that one lost device does not lock you out.
+   Use `docker compose up -d`, not `docker compose restart`: `restart` keeps the old settings.
 
-To let someone else in, create an invite code in the admin dashboard and send it to them.
+4. Reload the site in a private window. The sign-in screen no longer offers **Continue without account**, and creating a profile asks for an invite code. Your own profile still signs in as before.
+5. Add a second passkey (for example on your phone) or create recovery codes in the admin dashboard and save them in your password manager, so that one lost device does not lock you out.
+
+**Expected result:** the `grep` prints `FIRST_USER_ADMIN=0`, `INVITE_ONLY=1` and `ALLOW_GUEST=0`.
+
+**Why `FIRST_USER_ADMIN=0` afterwards:** it changes nothing while your profile exists. But if every profile were ever deleted, the instance would count as empty again, and the next person to sign up would become admin. Your admin and owner flags are stored with your profile in `data/db.json`, so they stay.
+
+**Let someone else in:** **Settings** > **Account** > **Admin dashboard** > invite codes > create a code, and send it to them. Each code works once. They enter it when they create their profile.
+
+**No Admin dashboard after step 1?** Someone else created the first profile, or `FIRST_USER_ADMIN` was not set. Copy your **Account ID**, add `ADMIN_UIDS=<that id>` to `settings.env`, run `docker compose up -d`, and reload. If a stranger got in first, delete their profile in the dashboard.
 
 **Phone app.** The openGym app can connect to `https://gym.barooni.dev`: in a signed-in browser tab, **Settings** > **Account** > **Pair the mobile app**, then enter the code in the app.
 
@@ -384,7 +404,7 @@ It must answer `204` with exactly one `access-control-allow-origin: https://loca
 
 - [ ] Both packages on ghcr.io are private, and the server's token has only `read:packages`.
 - [ ] `compose.yaml` on the server uses the digests from the workflow summary (and, for built images, whose attestations you checked).
-- [ ] Sign-up is closed (`INVITE_ONLY=1`, `ALLOW_GUEST=0`).
+- [ ] Sign-up is closed (`INVITE_ONLY=1`, `ALLOW_GUEST=0`, `FIRST_USER_ADMIN=0`), and your profile shows **Admin dashboard**.
 - [ ] Your profile has a second passkey or saved recovery codes.
 - [ ] `docker network inspect opengym` lists only `caddy` and `opengym-web`. `docker network inspect proxy` does not list an openGym container.
 - [ ] `sudo ss -tlpn` shows no port 3000 or 8080.
