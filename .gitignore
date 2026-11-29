@@ -35,3 +35,6 @@ secrets/*
 
 # Root tooling (Prettier, Lefthook)
 /node_modules/
+
+# Server-only settings with secrets
+deploy/**/settings.env

@@ -15,13 +15,14 @@ services:
       - caddy_config:/config
 
     # "proxy" is shared by all services. "bitwarden" is shared with Bitwarden
-    # only, and "passbolt" with Passbolt only, so no other container can
-    # reach a vault. All networks must exist before Caddy starts (see
-    # docs/setup-server.md).
+    # only, "passbolt" with Passbolt only and "opengym" with openGym only, so
+    # no other container can reach a vault or the gym data. All networks
+    # must exist before Caddy starts (see docs/setup-server.md).
     networks:
       - proxy
       - bitwarden
       - passbolt
+      - opengym
 
     security_opt:
       - no-new-privileges:true
@@ -42,4 +43,6 @@ networks:
   bitwarden:
     external: true
   passbolt:
+    external: true
+  opengym:
     external: true

@@ -1,0 +1,387 @@
+# Gym tracker (openGym)
+
+Self-hosted [openGym](https://github.com/DuarteSantos8/openGym) on the VPS, at `gym.barooni.dev`. openGym plans routines, logs workouts and tracks body weight. It signs in with passkeys and keeps all data in one folder on the server.
+
+The server does not pull from upstream. It runs `ghcr.io/ebarooni/opengym-api` and `ghcr.io/ebarooni/opengym-web`, pinned by digest. A manual workflow in the fork [ebarooni/openGym](https://github.com/ebarooni/openGym) puts them there. By default it copies upstream's release image unchanged. When you want, it builds the images from the fork's source instead.
+
+Follow the steps in sequence. Each step tells you **where** you do it, **what** you do, the **expected result** and **why**.
+
+## Overview
+
+- **Two containers.** `opengym-web` (nginx with the app and the exercise media) and `opengym-api` (Node, the data in `./data`). The optional AI Coach and MCP container are not used.
+- **Own copies of the images.** The workflow `Self-host images` in the fork has two modes. **copy** (the default) copies the image upstream published for a release, with the same digest, after checking it. **build** builds both images from a tag or commit of the fork, with a signed attestation. Either way, upstream cannot change what runs on the server, and an upstream image that is deleted or replaced later does not matter.
+- **Own network.** Caddy and `opengym-web` share the network `opengym`, like Bitwarden has `bitwarden`. The api is on a second network that only the web container shares. No container on `proxy` can reach the gym data.
+- **No public port.** Only Caddy answers on the internet.
+- **Sign-up closed after your profile.** The first profile becomes the admin. After that, new profiles need an invite code from the admin dashboard.
+
+### How the parts connect
+
+```mermaid
+flowchart LR
+    browser[Browser or phone app] -- "HTTPS gym.barooni.dev" --> caddy[Caddy]
+    caddy -- "opengym network" --> web[opengym-web nginx]
+    web -- "/api, opengym-app network" --> api[opengym-api]
+    api --> data[(./data)]
+    upstream[ghcr.io/duartesantos8] -- "copy by digest" --> fork[ebarooni/openGym workflow]
+    fork -- "push" --> ghcr[ghcr.io/ebarooni]
+    ghcr -- "docker compose pull" --> web
+    ghcr -- "docker compose pull" --> api
+```
+
+### Order of the steps
+
+| Step | Where               | What                                          |
+| ---- | ------------------- | --------------------------------------------- |
+| 1    | DNS provider        | Point `gym.barooni.dev` to the server         |
+| 2    | GitHub              | Prepare the fork (once)                       |
+| 3    | GitHub              | Copy (or build) the images and pin them       |
+| 4    | VPS over SSH        | Log the server in to ghcr.io (read only)      |
+| 5–6  | VPS, local terminal | Create the folder, copy files, `settings.env` |
+| 7    | VPS over SSH        | Create the network and restart Caddy          |
+| 8    | VPS over SSH        | Start openGym                                 |
+| 9    | Local terminal, VPS | Update the Caddyfile                          |
+| 10   | Browser, VPS        | Create your profile and close sign-up         |
+| 11   | Uptime Kuma, VPS    | Monitoring and backups                        |
+
+## Before you start
+
+- [ ] The server runs as in [setup-server.md](setup-server.md): Docker, Caddy, the `proxy` network.
+- [ ] You can log in over SSH (`ssh myserver` or `ssh holu@<SERVER_IP>`).
+- [ ] The server has about 300 MB free RAM and 1 GB free storage, plus room for photos and videos of custom exercises. The api is limited to 512 MB and nginx to 128 MB. Both use far less (about 50 MB and 10 MB when idle).
+- [ ] For build mode only: the [GitHub CLI](https://cli.github.com) on your computer, for the attestation check (`brew install gh`).
+
+## Licenses
+
+openGym's code is under the **GNU AGPL v3.0**. It allows copying, building and publishing the images. The exercise stills and animations in the web image are **not** AGPL: they are licensed to openGym by Gym visual (see `NOTICE.md` and `catalogue/media/NOTICE.md` in the fork). A non-commercial fork may keep the unmodified 180 px media with that notice. Nobody may copy them out of openGym or reuse them elsewhere.
+
+What that means for this setup:
+
+- **Keep both packages private on ghcr.io** (step 3). The server then stores the media only for its own use, and they are not given to anyone else.
+- **Do not change the source** in the fork without also keeping the fork public. The AGPL asks for the source of a changed version that others use over the network. The public fork with its tags is that source.
+- **Keep `LICENSE`, `NOTICE.md` and `catalogue/media/NOTICE.md`** in the fork as they are. Do not take the media out of a running instance, and do not feed them to an AI tool.
+
+## Decisions and why
+
+| Decision                                            | Why                                                                                                                                                                                    |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Copy upstream's release image by default            | Nothing is rebuilt, the digest stays upstream's, and the copy takes a minute. Your registry keeps the image even if upstream deletes or moves it.                                      |
+| Build from the fork when needed                     | Upstream's images are not signed. A build ties the image to a commit you can read, with a signed attestation. Also for a fix that is not released yet, or new Alpine and Node patches. |
+| Checks before a copy                                | The release must be published, each image's revision label must be the commit of the release tag, and the digest must match the one you give (optional).                               |
+| Manual workflow, no schedule                        | An update reaches the server only after you have read the release.                                                                                                                     |
+| `tag@digest` in `compose.yaml`                      | Docker uses only the digest. A moved tag changes nothing on the server.                                                                                                                |
+| Private packages and a read-only token              | The media license (above). The token can only read packages.                                                                                                                           |
+| Own network `opengym` for Caddy and web             | No container on `proxy` can reach openGym past Caddy. Same reason as for Bitwarden ([Why a separate network](setup-bitwarden.md#why-a-separate-network)).                              |
+| api on `opengym-app`, not internal                  | Only the web container reaches the api. The api still needs the internet to send push notifications.                                                                                   |
+| `CF_CONNECTING_IP: $$http_x_forwarded_for`          | Caddy replaces `X-Forwarded-For` with the address it sees. Without this, the api sees every visitor as Caddy, and the sign-in throttle would count all visitors as one.                |
+| Read-only containers, no capabilities, non-root api | The upstream api image runs as root. Nothing in openGym needs that.                                                                                                                    |
+| Passkeys on `gym.barooni.dev`                       | Passkeys are bound to one host name. Changing it later makes every passkey useless, so the name is fixed before anyone signs up.                                                       |
+
+## Setup
+
+### 1. Point gym.barooni.dev to the server
+
+**Where:** DNS provider.
+
+Add an `A` record `gym` with the server's IPv4 address, and an `AAAA` record if the other subdomains have one. Do it as in [step 1 of setup-bitwarden.md](setup-bitwarden.md#1-point-vaultexamplecom-to-the-server).
+
+**Expected result:** `dig +short gym.barooni.dev` prints the server address.
+
+### 2. Prepare the fork (once)
+
+**Where:** GitHub, in [ebarooni/openGym](https://github.com/ebarooni/openGym).
+
+1. Merge the pull request that adds `.github/workflows/selfhost-images.yml`.
+2. Open the **Actions** tab and enable workflows for the fork.
+3. Disable every upstream workflow in the list on the left (each one: **...** > **Disable workflow**): above all **Publish Docker images**, and also **Deploy demo to GitHub Pages**, **iOS**, **Tests**, **Weekly audit**, **CLA**, **CLA (issue)**, **Release check** and **Mirror to GitLab**. Keep only **Self-host images**.
+
+**Why step 3:** "Publish Docker images" would push `edge` images to the same package names every time you sync the fork. The others need secrets the fork does not have, or deploy upstream's demo.
+
+To update the fork later, use **Sync fork** on the fork's main page. The sync touches only upstream files, so the self-host workflow stays.
+
+### 3. Copy (or build) the images and pin them
+
+**Where:** GitHub, then this repository.
+
+**Copy (the usual way).**
+
+1. Read the release notes of the [latest upstream release](https://github.com/DuarteSantos8/openGym/releases).
+2. Optional: note the upstream digests, so the workflow checks them. On the VPS or your computer:
+
+   ```bash
+   docker buildx imagetools inspect ghcr.io/duartesantos8/opengym-api:1.4.5 | grep -m1 Digest
+   docker buildx imagetools inspect ghcr.io/duartesantos8/opengym-web:1.4.5 | grep -m1 Digest
+   ```
+
+3. In the fork: **Actions** > **Self-host images** > **Run workflow**. `ref` `v1.4.5`, `mode` `copy`, and the two digests if you noted them.
+4. When the run is green, open its summary. It shows one `image:` line for each image.
+
+**Build (when you want it).** The fork needs the tag first, because **Sync fork** copies only `main`:
+
+```bash
+git clone https://github.com/ebarooni/openGym && cd openGym   # once
+git fetch https://github.com/DuarteSantos8/openGym tag v1.4.5
+git push origin v1.4.5
+```
+
+Then run the workflow with `mode` `build` and the tag (or a full commit SHA of the fork). Keep the platform `linux/amd64` unless the server has an ARM CPU (`uname -m` prints `aarch64`). If the summary warns that the tag differs from upstream, stop and find out why. Check each image on your computer with the command from the summary:
+
+```bash
+gh attestation verify oci://ghcr.io/ebarooni/opengym-api@<API_DIGEST> --repo ebarooni/openGym
+```
+
+**Expected result:** `Verification succeeded!`. Built images are tagged `X.Y.Z-fork`, so they never replace a copy.
+
+**Then, for both:**
+
+5. The first run creates the packages. Make both private: **Your profile** > **Packages** > `opengym-api` > **Package settings** > **Change visibility** > **Private**. Do the same for `opengym-web`.
+6. Put the two `image:` lines into `deploy/opengym/compose.yaml` in this repository and commit them. The file holds the copy of 1.4.5 already: its digests are upstream's, so they work once the first copy run is done.
+
+**If the copy fails** with "says it was built from ..., but v1.4.5 is ...": the image does not match the release tag. Do not use it. Use build mode, or wait for upstream to fix the release.
+
+### 4. Log the server in to ghcr.io (read only)
+
+**Where:** GitHub, then VPS over SSH.
+
+The packages are private, so the server needs a token to pull them. On GitHub, create a classic token: **Settings** > **Developer settings** > **Personal access tokens** > **Tokens (classic)** > **Generate new token (classic)**. Name `opengym-pull on VPS`, an expiry of one year, and only the scope **`read:packages`**. Fine-grained tokens do not work with ghcr.io.
+
+```bash
+docker login ghcr.io -u ebarooni
+# paste the token as the password
+chmod 600 ~/.docker/config.json
+docker pull ghcr.io/ebarooni/opengym-web:1.4.5
+```
+
+**Expected result:** `Login Succeeded`, then the image downloads. **Why only `read:packages`:** if the server is ever compromised, the token cannot push images or touch any repository. Put the expiry date in your calendar, and save the token in your password manager.
+
+### 5. Create the folder
+
+**Where:** VPS over SSH.
+
+```bash
+sudo mkdir -p /opt/docker/opengym/data
+sudo chown $(whoami):docker /opt/docker/opengym
+chmod 750 /opt/docker/opengym
+sudo chown 1000:1000 /opt/docker/opengym/data
+sudo chmod 700 /opt/docker/opengym/data
+```
+
+**Why:** the api runs as UID `1000`, so it must own `data/`. That folder holds every profile, passkey, workout and upload, and the session secret.
+
+### 6. Copy the files and create `settings.env`
+
+**Where:** local terminal in this repository, then VPS over SSH.
+
+```bash
+scp deploy/opengym/compose.yaml deploy/opengym/settings.env.example myserver:/opt/docker/opengym/
+# or typed out:
+scp deploy/opengym/compose.yaml deploy/opengym/settings.env.example holu@<SERVER_IP>:/opt/docker/opengym/
+```
+
+```bash
+cd /opt/docker/opengym
+cp settings.env.example settings.env
+sed -i "s|<MAILTO_ADDRESS>|mailto:<YOUR_ADDRESS>|" settings.env
+chmod 600 settings.env
+chmod 640 compose.yaml
+rm settings.env.example
+```
+
+Replace `<YOUR_ADDRESS>` with an address the push services may write to about problems with your notifications.
+
+**Expected result:** `grep -c '<' settings.env` prints `0`. See [file-permissions.md](file-permissions.md).
+
+### 7. Create the network and restart Caddy
+
+**Where:** local terminal, then VPS over SSH.
+
+```bash
+scp deploy/caddy/compose.yaml myserver:/opt/docker/caddy/compose.yaml
+```
+
+```bash
+docker network create opengym
+cd /opt/docker/caddy && docker compose up -d
+docker inspect caddy --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}'
+```
+
+**Expected result:** the last command lists `bitwarden opengym passbolt proxy`. Docker recreates Caddy, so the sites are away for a second or two.
+
+### 8. Start openGym
+
+**Where:** VPS over SSH.
+
+```bash
+cd /opt/docker/opengym
+docker compose config --quiet
+docker compose up -d
+docker compose ps
+docker compose logs api | grep rpID
+```
+
+**Expected result:** both containers show `Up` and, after about 30 seconds, `healthy`. The log shows `rpID=gym.barooni.dev, origin=https://gym.barooni.dev`. `ls data` (with `sudo`) shows `secret` and `vapid.json`. `sudo ss -tlpn | grep -E '3000|8080'` prints nothing, because no port is published.
+
+### 9. Update the Caddyfile
+
+**Where:** local terminal, then VPS over SSH.
+
+The repository's `deploy/caddy/Caddyfile` has a `gym.barooni.dev` block next to all other sites. Compare it with the server's file first, so that no block that exists only on the server gets lost:
+
+```bash
+ssh myserver cat /opt/docker/caddy/Caddyfile | diff - deploy/caddy/Caddyfile
+ssh myserver cp /opt/docker/caddy/Caddyfile /opt/docker/caddy/Caddyfile.bak
+scp deploy/caddy/Caddyfile myserver:/opt/docker/caddy/Caddyfile
+```
+
+The `diff` must show only the `gym.barooni.dev` lines as new. If it shows a block that the repository does not have, add that block to `deploy/caddy/Caddyfile` first.
+
+```bash
+cd /opt/docker/caddy
+docker compose exec caddy caddy validate --config /etc/caddy/Caddyfile
+docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
+curl -s https://gym.barooni.dev/api/health
+```
+
+**Expected result:** `Valid configuration`, then `{"ok":true,"users":0,"writable":true}`. Caddy gets the certificate on the first request, so the first `curl` can take a few seconds.
+
+### 10. Create your profile and close sign-up
+
+**Where:** browser, then VPS over SSH.
+
+Do this right after step 9. Until sign-up is closed, anyone who finds the address can create a profile.
+
+1. Open `https://gym.barooni.dev` and create your profile with a passkey. With `FIRST_USER_ADMIN=1`, it becomes the admin.
+2. In `settings.env`, remove the `#` in front of `INVITE_ONLY=1` and `ALLOW_GUEST=0`. Then:
+
+   ```bash
+   cd /opt/docker/opengym && docker compose up -d
+   ```
+
+3. Sign out and back in. **Settings** shows **Admin dashboard**. The sign-in screen no longer offers **Continue without account**.
+4. Add a second passkey (for example on your phone) or save the recovery codes in your password manager, so that one lost device does not lock you out.
+
+To let someone else in, create an invite code in the admin dashboard and send it to them.
+
+**Phone app.** The openGym app can connect to `https://gym.barooni.dev`: in a signed-in browser tab, **Settings** > **Account** > **Pair the mobile app**, then enter the code in the app.
+
+### 11. Monitoring and backups
+
+**Monitoring.** openGym is not on `proxy`, so Uptime Kuma checks it through Caddy, like the vault. Add one monitor:
+
+| Monitor type | URL                                  | Why                                                  |
+| ------------ | ------------------------------------ | ---------------------------------------------------- |
+| HTTP(s)      | `https://gym.barooni.dev/api/health` | Web, api and data folder work, through Caddy and TLS |
+
+Set **Accepted status codes** to `200` and, under **Keyword**, `"writable":true`, so a full or read-only data folder also raises an alert.
+
+**Backups.** Set up the nightly archive in [Backups](#backups).
+
+## Updates
+
+1. Read the [upstream release notes](https://github.com/DuarteSantos8/openGym/releases) and, for a bigger step, the changes since your version.
+2. Do step 3 again with the new tag. Commit the new `image:` lines.
+3. Make a backup (below). Copy the new `compose.yaml` to the server, then:
+
+   ```bash
+   cd /opt/docker/opengym && docker compose pull && docker compose up -d
+   docker compose ps
+   ```
+
+4. Open the site, sign in, and check that a workout from before the update is still there.
+
+**Rollback:** put the old `image:` lines back and run `docker compose up -d`. If the new version changed the data, also restore the backup from step 3.
+
+A copied image has the Alpine and Node fixes from the day upstream built it. If a security fix for Alpine, Node or nginx comes out between openGym releases, run the workflow in build mode with the same tag. It builds new images from the same source, with current base images.
+
+## Backups
+
+Everything is in `/opt/docker/opengym/data`: profiles, passkeys, workout history, uploads of custom exercises and the secret that encrypts webhook secrets. A backup is that folder plus `settings.env`.
+
+### Manual backup
+
+```bash
+cd /opt/docker/opengym
+sudo tar czf ~/opengym-$(date +%F).tar.gz data settings.env
+sudo chown $(whoami) ~/opengym-$(date +%F).tar.gz
+chmod 600 ~/opengym-$(date +%F).tar.gz
+ls -lh ~/opengym-$(date +%F).tar.gz
+```
+
+The api writes each file to a temporary name first and then renames it, so an archive of the running instance is consistent per file. Copy the archive off the server, then delete it on the server. It holds the session secret: whoever has it can forge sign-ins on this instance.
+
+### Nightly backup
+
+Create `/opt/docker/opengym/backup.sh`:
+
+```bash
+#!/usr/bin/env bash
+# Nightly openGym archive. Keeps the last 14.
+set -euo pipefail
+umask 077
+target=/opt/docker/opengym/backups
+file="$target/opengym-$(date +%F).tar.gz"
+mkdir -p "$target"
+# Write to a temporary file first, so a failed run never replaces a good archive.
+tar czf "$file.tmp" -C /opt/docker/opengym data settings.env
+mv "$file.tmp" "$file"
+find "$target" -name 'opengym-*.tar.gz' -mtime +14 -delete
+```
+
+`data/` belongs to UID `1000`, so the script runs as root:
+
+```bash
+sudo chown root:root /opt/docker/opengym/backup.sh
+sudo chmod 700 /opt/docker/opengym/backup.sh
+sudo crontab -e
+# add this line: every night at 03:45
+45 3 * * * /opt/docker/opengym/backup.sh
+```
+
+Run it once by hand: `sudo /opt/docker/opengym/backup.sh && sudo ls -lh /opt/docker/opengym/backups`. **Expected result:** one archive that is not empty, and no error. Copy the archives off the server with your other backups.
+
+### Restore
+
+```bash
+cd /opt/docker/opengym
+docker compose down
+sudo mv data data.old
+sudo tar xzf <ARCHIVE> data
+sudo chown -R 1000:1000 data
+docker compose up -d
+```
+
+On a new server, do setup steps 4 to 9 with the old `settings.env`, then restore. Keep the host name `gym.barooni.dev`, or the passkeys stop working.
+
+## Troubleshooting
+
+**`docker compose pull` says `denied` or `unauthorized`.** The server is not logged in, or the token expired or lacks `read:packages`. Do step 4 again.
+
+**`https://gym.barooni.dev` gives 502.** `opengym-web` is not running, or it is not on `opengym`. `docker network inspect opengym | grep -E 'caddy|opengym-web'` must print two lines.
+
+**`/api/...` gives 502, the page itself loads.** The api is not running or not healthy: `docker compose ps` and `docker compose logs api`. A `permission denied` on `/data` means step 5 was skipped: `sudo chown -R 1000:1000 /opt/docker/opengym/data`.
+
+**The passkey prompt does not appear.** The address in the browser must be exactly `https://gym.barooni.dev`, the same as `RP_ID` and `ORIGIN` in `settings.env`. See "Passkeys fail even though RP_ID looks right" in the fork's `docs/SELF_HOSTING.md`.
+
+**The phone app cannot pair.** Caddy must pass CORS through untouched. Run this check:
+
+```bash
+curl -si -X OPTIONS https://gym.barooni.dev/api/pair/redeem \
+  -H 'Origin: https://localhost' \
+  -H 'Access-Control-Request-Method: POST' \
+  -H 'Access-Control-Request-Headers: content-type'
+```
+
+It must answer `204` with exactly one `access-control-allow-origin: https://localhost` line. Do not add CORS headers or forward auth to the `gym.barooni.dev` block.
+
+**The activity log shows `172.x.x.x` for every sign-in.** Those are IPv6 visitors: the `opengym` network has IPv4 only, and Docker hands IPv6 visitors to Caddy with the gateway address. It is the same issue and fix as for Umami ([setup-analytics.md, Troubleshooting](setup-analytics.md#troubleshooting)). Recreate `opengym` with `--ipv6` too if you change `proxy`.
+
+## Hardening checklist
+
+- [ ] Both packages on ghcr.io are private, and the server's token has only `read:packages`.
+- [ ] `compose.yaml` on the server uses the digests from the workflow summary (and, for built images, whose attestations you checked).
+- [ ] Sign-up is closed (`INVITE_ONLY=1`, `ALLOW_GUEST=0`).
+- [ ] Your profile has a second passkey or saved recovery codes.
+- [ ] `docker network inspect opengym` lists only `caddy` and `opengym-web`. `docker network inspect proxy` does not list an openGym container.
+- [ ] `sudo ss -tlpn` shows no port 3000 or 8080.
+- [ ] `settings.env` has mode `600`, and `data/` mode `700`.
+- [ ] Nightly archives exist and are copied off the server.
+- [ ] Uptime Kuma checks `https://gym.barooni.dev/api/health`.
