@@ -63,3 +63,17 @@ status.barooni.dev {
         respond 404
     }
 }
+
+# openGym (deploy/opengym, docs/setup-gym.md). Caddy reaches only the web
+# container, on the "opengym" network. No CORS or auth here: openGym
+# answers the phone app's CORS preflight itself, and a second
+# Access-Control-Allow-Origin header breaks pairing. No body size limit
+# either: the web container caps uploads (MEDIA_UPLOAD_MAX).
+gym.barooni.dev {
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        -Server
+    }
+
+    reverse_proxy opengym-web:8080
+}

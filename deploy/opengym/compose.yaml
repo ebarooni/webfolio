@@ -1,0 +1,162 @@
+# Based on docker-compose.yml in DuarteSantos8/openGym, changed for this
+# VPS: images published by the fork ebarooni/openGym (tag latest), no
+# public port, a network that only Caddy shares, the MCP container always
+# on and no AI Coach. See docs/setup-gym.md.
+services:
+  api:
+    # Published by the "Publish container images to GHCR" workflow in
+    # ebarooni/openGym. "latest" is whatever that workflow published last,
+    # never upstream's own latest: it moves only when you run the workflow.
+    # To hold a version, use the "image:" line with its digest from the
+    # run summary instead (docs/setup-gym.md, Updates).
+    image: ghcr.io/ebarooni/opengym-api:latest
+    container_name: opengym-api
+    restart: unless-stopped
+
+    env_file:
+      - settings.env
+
+    environment:
+      PORT: "3000"
+      DATA_DIR: /data
+      # The api is reachable only through the web container, which sets
+      # the visitor address (see CF_CONNECTING_IP below). The sign-in
+      # throttle and the activity log may then trust that header.
+      TRUST_PROXY: "1"
+
+    # The image would run as root. "node" (UID/GID 1000) is enough. The
+    # host folder data must be owned by 1000:1000 (docs/setup-gym.md, step 5).
+    user: "1000:1000"
+
+    # Users, passkeys, workout data, uploads and the session secret.
+    # Back it up (docs/setup-gym.md, "Backups").
+    volumes:
+      - ./data:/data
+
+    # Only the web container shares this network. Caddy cannot reach the
+    # api directly, and the api publishes no port.
+    networks:
+      - opengym-app
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+    read_only: true
+
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m
+
+    mem_limit: 512m
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  web:
+    image: ghcr.io/ebarooni/opengym-web:latest
+    container_name: opengym-web
+    restart: unless-stopped
+
+    depends_on:
+      api:
+        condition: service_healthy
+
+    environment:
+      # Above 1024, so nginx needs no special right to bind its port.
+      NGINX_PORT: "8080"
+      BACKEND: api
+      PORT: "3000"
+      # Pass Caddy's X-Forwarded-For to the api as the visitor address.
+      # Caddy replaces that header with the address it sees, so a visitor
+      # cannot fake it. Without this line the api sees every visitor as
+      # Caddy. "$$" is a literal "$" for nginx, not a compose variable.
+      CF_CONNECTING_IP: $$http_x_forwarded_for
+      # Largest photo or video upload. Keep it above MEDIA_VIDEO_MAX_MB.
+      MEDIA_UPLOAD_MAX: 112m
+      # nginx forwards https://gym.barooni.dev/mcp to the mcp service.
+      MCP_BACKEND: mcp
+      MCP_PORT: "3100"
+
+    # Runs as the image's own user 101. nginx writes its rendered config
+    # and its temp files, so those two paths are tmpfs.
+    read_only: true
+
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m
+      - /etc/nginx/conf.d:rw,noexec,nosuid,nodev,uid=101,gid=101,size=1m
+
+    # "opengym": Caddy forwards gym.barooni.dev here. "opengym-app": the api.
+    networks:
+      - opengym
+      - opengym-app
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+    mem_limit: 128m
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # MCP over HTTPS for AI assistants (docs/MCP_REMOTE.md in the fork). It
+  # holds no data and no secret: every request carries a scoped token, and
+  # it reads and writes only through the api with that token.
+  mcp:
+    image: ghcr.io/ebarooni/opengym-mcp:latest
+    container_name: opengym-mcp
+    restart: unless-stopped
+
+    depends_on:
+      api:
+        condition: service_healthy
+
+    environment:
+      MCP_PORT: "3100"
+      OPENGYM_API_URL: http://api:3000
+      # Browser pages from any other origin are turned away (DNS
+      # rebinding). Also the address in the sign-in pointer it sends.
+      ORIGIN: https://gym.barooni.dev
+
+    # The image runs as its own user "node". Only the web container
+    # reaches it, on opengym-app.
+    networks:
+      - opengym-app
+
+    read_only: true
+
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+    mem_limit: 128m
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  # Created by hand, shared with Caddy only (docs/setup-server.md).
+  opengym:
+    external: true
+  # Compose creates this one. Not "internal": the api sends push
+  # notifications to the browsers' push services on the internet.
+  opengym-app:
+    name: opengym-app
