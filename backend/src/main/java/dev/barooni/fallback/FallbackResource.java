@@ -88,8 +88,13 @@ public class FallbackResource {
    *
    * @param body the HTML
    * @param tag the entity tag, a hash of the HTML
+   * @param contentSecurityPolicy the Content-Security-Policy header, see {@link
+   *     ContentSecurityPolicy}
    */
-  private record Page(byte[] body, EntityTag tag) {}
+  private record Page(byte[] body, EntityTag tag, String contentSecurityPolicy) {}
+
+  /** The name of the Content-Security-Policy header. JAX-RS has no constant for it. */
+  static final String CONTENT_SECURITY_POLICY = "Content-Security-Policy";
 
   /**
    * Handles all GET requests that were not matched by a more specific route. A route that the
@@ -102,9 +107,9 @@ public class FallbackResource {
    * <p>A frontend build without prerendered pages has no {@code index.csr.html}. Then every address
    * without a file extension is an app route, as before prerendering.
    *
-   * <p>Every page is sent with {@link #PAGE_CACHE_CONTROL} and, with status 200, an entity tag, so
-   * that a cached page is checked on every visit and a page that did not change costs only a "304
-   * Not Modified" answer.
+   * <p>Every page is sent with its {@link ContentSecurityPolicy}, {@link #PAGE_CACHE_CONTROL} and,
+   * with status 200, an entity tag, so that a cached page is checked on every visit and a page that
+   * did not change costs only a "304 Not Modified" answer.
    *
    * <p>The method is left out of the OpenAPI spec, because it serves the website and is not part of
    * the REST API. The spec is what the MCP server describes to AI clients.
@@ -151,6 +156,7 @@ public class FallbackResource {
         .entity(shell.get().body())
         .header(HttpHeaders.CACHE_CONTROL, PAGE_CACHE_CONTROL)
         .header(HttpHeaders.VARY, PAGE_VARY)
+        .header(CONTENT_SECURITY_POLICY, shell.get().contentSecurityPolicy())
         .build();
   }
 
@@ -171,6 +177,7 @@ public class FallbackResource {
         .tag(page.tag())
         .header(HttpHeaders.CACHE_CONTROL, PAGE_CACHE_CONTROL)
         .header(HttpHeaders.VARY, PAGE_VARY)
+        .header(CONTENT_SECURITY_POLICY, page.contentSecurityPolicy())
         .build();
   }
 
@@ -242,7 +249,7 @@ public class FallbackResource {
 
       byte[] body = in.readAllBytes();
 
-      return Optional.of(new Page(body, entityTag(body)));
+      return Optional.of(new Page(body, entityTag(body), ContentSecurityPolicy.forPage(body)));
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }

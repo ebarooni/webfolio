@@ -1,14 +1,14 @@
 package dev.barooni.contactform;
 
 import dev.barooni.contactform.dto.ContactFormRequest;
-import io.smallrye.faulttolerance.api.RateLimit;
+import io.vertx.core.http.HttpServerRequest;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-import java.time.temporal.ChronoUnit;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -24,18 +24,21 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 public interface ContactFormResource {
 
   /**
-   * Receives a contact form submission and forwards it to the site owner.
+   * Receives a contact form submission and forwards it to the site owner. Each client address may
+   * send only a few messages in a time window ({@code contact-form.limit.*}).
    *
    * @param request the name, email address and message of the sender
-   * @return 202 when the message is accepted
+   * @param httpRequest the HTTP request, for the client address
+   * @return 202 when the message is accepted, 429 when the client sent too many messages
    */
   @POST
-  @RateLimit(value = 2, window = 3, windowUnit = ChronoUnit.SECONDS)
   @Operation(summary = "Submit a contact form")
   @APIResponses({
     @APIResponse(responseCode = "202", description = "Submission accepted."),
     @APIResponse(responseCode = "400", description = "Validation failed or payload is malformed."),
-    @APIResponse(responseCode = "429", description = "Too many requests. Rate limit exceeded."),
+    @APIResponse(
+        responseCode = "429",
+        description = "Too many messages from this client. Try again later."),
     @APIResponse(responseCode = "500", description = "Unexpected server error.")
   })
   Response submitContactForm(
@@ -47,5 +50,6 @@ public interface ContactFormResource {
               description = "The contact data and message.",
               required = true)
           @Valid
-          ContactFormRequest request);
+          ContactFormRequest request,
+      @Context HttpServerRequest httpRequest);
 }

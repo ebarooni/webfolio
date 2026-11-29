@@ -19,12 +19,37 @@ import { StatusMessage } from '../../shared/components/status-message/status-mes
 const NAME_PATTERN = /^\p{L}[\p{L}\p{M}'’. -]*$/u;
 const MAX_NAME_LENGTH = 100;
 
+// A host name with at least one dot, with or without "https://", and an
+// optional path. Same rule as the backend (ContactFormRequest.WEBSITE_PATTERN).
+const WEBSITE_PATTERN =
+  /^((https?:\/\/)?[^\s/?#.]+(\.[^\s/?#.]+)+([/?#]\S*)?)?$/i;
+const MAX_WEBSITE_LENGTH = 200;
+
+// Spaces around a pasted address are not an error: the form sends it trimmed.
+function websiteValidator(control: AbstractControl<string>) {
+  return WEBSITE_PATTERN.test(control.value.trim()) ? null : { website: true };
+}
+
+/**
+ * The backend drops a message that was sent sooner than this after the form
+ * opened (contact-form.min-fill-time). A script that posts at once looks like
+ * that. The contact screen waits for the rest of this time before it sends, so
+ * a fast person is never dropped.
+ */
+export const MIN_FILL_TIME_MS = 3000;
+
 export type SubmissionStatus = 'idle' | 'sent' | 'failed';
 
 export interface ContactFormData {
   email: string;
   message: string;
   name: string;
+  /** Optional. An empty text when the sender left it out. */
+  website: string;
+  /** Bot check: the hidden trap field. People do not see it, so only a bot fills it in. */
+  fax: string;
+  /** Bot check: milliseconds from the moment the form opened to the submit. */
+  duration: number;
 }
 
 @Component({
@@ -65,6 +90,10 @@ export class ContactForm {
       ],
       updateOn: 'blur',
     }),
+    website: this.fb.control('', {
+      validators: [websiteValidator, Validators.maxLength(MAX_WEBSITE_LENGTH)],
+      updateOn: 'blur',
+    }),
     message: this.fb.control('', {
       validators: [
         (control) => Validators.required(control),
@@ -74,8 +103,17 @@ export class ContactForm {
     }),
   });
 
+  // Bot check, not part of the form group: it has no rules, and setValue in
+  // tests and a reset must not touch it.
+  readonly trapControl = this.fb.control('');
+
+  // Set when the form is created in the browser. The prerendered form is not
+  // used for this: hydration creates the component again.
+  private openedAt = performance.now();
+
   readonly nameControl = this.contactForm.controls.name;
   readonly emailControl = this.contactForm.controls.email;
+  readonly websiteControl = this.contactForm.controls.website;
   readonly messageControl = this.contactForm.controls.message;
 
   readonly message = toSignal(this.messageControl.valueChanges, {
@@ -86,7 +124,14 @@ export class ContactForm {
     // The text stays in the form until the server has accepted it.
     effect(() => {
       if (this.status() === 'sent') {
-        this.contactForm.reset({ email: '', message: '', name: '' });
+        this.contactForm.reset({
+          email: '',
+          message: '',
+          name: '',
+          website: '',
+        });
+        this.trapControl.reset('');
+        this.openedAt = performance.now();
       }
     });
   }
@@ -105,7 +150,7 @@ export class ContactForm {
       return;
     }
 
-    const { email, name, message } = this.contactForm.getRawValue();
+    const { email, name, message, website } = this.contactForm.getRawValue();
 
     const sanitizedMessage = message
       .trim()
@@ -114,6 +159,13 @@ export class ContactForm {
       .replace(/[^\S\r\n]+/g, ' ')
       .replace(/^[ \t]+|[ \t]+$/gm, '');
 
-    this.formSubmitted.emit({ email, name, message: sanitizedMessage });
+    this.formSubmitted.emit({
+      email,
+      name,
+      message: sanitizedMessage,
+      website: website.trim(),
+      fax: this.trapControl.value,
+      duration: Math.round(performance.now() - this.openedAt),
+    });
   }
 }

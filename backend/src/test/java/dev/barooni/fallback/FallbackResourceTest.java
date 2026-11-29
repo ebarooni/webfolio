@@ -1,8 +1,11 @@
 package dev.barooni.fallback;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import dev.barooni.telegram.WireMockTelegram;
@@ -10,6 +13,7 @@ import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.Response;
+import java.util.Set;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -183,6 +187,38 @@ class FallbackResourceTest {
         .header(HttpHeaders.CONTENT_ENCODING, "gzip")
         .header(HttpHeaders.VARY, FallbackResource.PAGE_VARY)
         .body(containsString("<app-root"));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"/", "/de/projects", "/access-denied", "/unknown"})
+  void pageAllowsOnlyItsOwnInlineScripts(String path) {
+    Assumptions.assumeTrue(hasResource("index.csr.html"));
+
+    io.restassured.response.Response response = given().when().get(path);
+    String policy = response.header(FallbackResource.CONTENT_SECURITY_POLICY);
+    Set<String> hashes = ContentSecurityPolicy.inlineScriptHashes(response.asString());
+
+    assertThat(policy, containsString("script-src 'self' 'sha256-"));
+    assertThat(policy, containsString("frame-ancestors 'none'"));
+    assertThat(policy, not(containsString("'unsafe-inline' 'sha256")));
+    assertFalse(hashes.isEmpty(), "The pages have inline head scripts");
+
+    for (String hash : hashes) {
+      assertThat(policy, containsString("'sha256-" + hash + "'"));
+    }
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"/", "/api/v1/unknown", "/q/health"})
+  void answerHasSecurityHeaders(String path) {
+    given()
+        .when()
+        .get(path)
+        .then()
+        .header("X-Content-Type-Options", "nosniff")
+        .header("X-Frame-Options", "SAMEORIGIN")
+        .header("Referrer-Policy", "strict-origin-when-cross-origin")
+        .header("Permissions-Policy", containsString("camera=()"));
   }
 
   @Test

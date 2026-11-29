@@ -1,6 +1,6 @@
 <form
   *transloco="let t; prefix: 'contact'"
-  class="flex flex-col gap-6 rounded-3xl bg-base-200 p-6 md:p-10"
+  class="relative flex flex-col gap-6 rounded-3xl bg-base-200 p-6 md:p-10"
   novalidate
   [attr.aria-label]="t('form.label')"
   [formGroup]="contactForm"
@@ -47,6 +47,47 @@
         "
       />
     </app-form-field>
+
+    <app-form-field
+      #websiteField
+      class="sm:col-span-2"
+      controlId="contact-website"
+      [label]="t('form.website')"
+      [error]="isInvalid(websiteControl) ? t('form.websiteError') : ''"
+    >
+      <input
+        id="contact-website"
+        type="url"
+        class="field"
+        autocomplete="url"
+        inputmode="url"
+        formControlName="website"
+        [placeholder]="t('form.websitePlaceholder')"
+        [attr.aria-invalid]="isInvalid(websiteControl) ? true : null"
+        [attr.aria-describedby]="
+          isInvalid(websiteControl) ? websiteField.errorId() : null
+        "
+      />
+    </app-form-field>
+  </div>
+
+  <!-- Bot check: hidden from people and screen readers, out of the tab order.
+       Password managers are told to skip it. See ContactFormRequest.fax. -->
+  <div
+    class="absolute -left-[10000px] size-px overflow-hidden"
+    aria-hidden="true"
+  >
+    <label for="contact-fax">{{ t('form.fax') }}</label>
+    <input
+      id="contact-fax"
+      type="text"
+      tabindex="-1"
+      autocomplete="off"
+      data-1p-ignore
+      data-lpignore="true"
+      data-bwignore
+      [formControl]="trapControl"
+    />
   </div>
 
   <app-form-field
