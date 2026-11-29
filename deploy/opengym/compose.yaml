@@ -25,7 +25,7 @@ services:
       TRUST_PROXY: "1"
 
     # The image would run as root. "node" (UID/GID 1000) is enough. The
-    # host folder data must be owned by 1000:1000 (docs/setup-gym.md, step 4).
+    # host folder data must be owned by 1000:1000 (docs/setup-gym.md, step 5).
     user: "1000:1000"
 
     # Users, passkeys, workout data, uploads and the session secret.

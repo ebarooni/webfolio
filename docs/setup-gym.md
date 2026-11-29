@@ -10,7 +10,7 @@ Follow the steps in sequence. Each step tells you **where** you do it, **what** 
 
 - **Three containers.** `opengym-web` (nginx with the app and the exercise media), `opengym-api` (Node, the data in `./data`) and `opengym-mcp` (MCP over HTTPS for AI assistants, at `https://gym.barooni.dev/mcp`). The optional AI Coach is not used.
 - **Own copies of the images.** The workflow `Publish container images to GHCR` in the fork has two modes. **copy** (the default) copies the image upstream published for a release, with the same digest, after checking it. **build** builds the images from a tag or commit of the fork, with a signed attestation. Either way, upstream cannot change what runs on the server, and an upstream image that is deleted or replaced later does not matter.
-- **Own network.** Caddy and `opengym-web` share the network `opengym`, like Bitwarden has `bitwarden`. The api is on a second network that only the web container shares. No container on `proxy` can reach the gym data.
+- **Own network.** Caddy and `opengym-web` share the network `opengym`, like Bitwarden has `bitwarden`. The api and the mcp container are on a second network, `opengym-app`, that only the web container shares. No container on `proxy` can reach the gym data.
 - **No public port.** Only Caddy answers on the internet.
 - **Sign-up closed after your profile.** The first profile becomes the admin. After that, new profiles need an invite code from the admin dashboard.
 
@@ -21,11 +21,14 @@ flowchart LR
     browser[Browser or phone app] -- "HTTPS gym.barooni.dev" --> caddy[Caddy]
     caddy -- "opengym network" --> web[opengym-web nginx]
     web -- "/api, opengym-app network" --> api[opengym-api]
+    web -- "/mcp, opengym-app network" --> mcp[opengym-mcp]
+    mcp -- "/api with the caller's token" --> api
     api --> data[(./data)]
     upstream[ghcr.io/duartesantos8] -- "copy by digest" --> fork[ebarooni/openGym workflow]
     fork -- "push" --> ghcr[ghcr.io/ebarooni]
     ghcr -- "docker compose pull" --> web
     ghcr -- "docker compose pull" --> api
+    ghcr -- "docker compose pull" --> mcp
 ```
 
 ### Order of the steps
@@ -34,7 +37,7 @@ flowchart LR
 | ---- | ------------------- | --------------------------------------------- |
 | 1    | DNS provider        | Point `gym.barooni.dev` to the server         |
 | 2    | GitHub              | Prepare the fork (once)                       |
-| 3    | GitHub              | Copy (or build) the images and pin them       |
+| 3    | GitHub              | Copy (or build) the images                    |
 | 4    | VPS over SSH        | Log the server in to ghcr.io (read only)      |
 | 5–6  | VPS, local terminal | Create the folder, copy files, `settings.env` |
 | 7    | VPS over SSH        | Create the network and restart Caddy          |
@@ -47,7 +50,7 @@ flowchart LR
 
 - [ ] The server runs as in [setup-server.md](setup-server.md): Docker, Caddy, the `proxy` network.
 - [ ] You can log in over SSH (`ssh myserver` or `ssh holu@<SERVER_IP>`).
-- [ ] The server has about 300 MB free RAM and 1 GB free storage, plus room for photos and videos of custom exercises. The api is limited to 512 MB and nginx to 128 MB. Both use far less (about 50 MB and 10 MB when idle).
+- [ ] The server has about 300 MB free RAM and 1 GB free storage, plus room for photos and videos of custom exercises. The api is limited to 512 MB, nginx and the mcp container to 128 MB each. They use far less (the api about 50 MB and nginx about 10 MB when idle).
 
 ## Licenses
 
@@ -55,7 +58,7 @@ openGym's code is under the **GNU AGPL v3.0**. It allows copying, building and p
 
 What that means for this setup:
 
-- **Keep both packages private on ghcr.io** (step 3). The server then stores the media only for its own use, and they are not given to anyone else.
+- **Keep all three packages private on ghcr.io** (step 3). The server then stores the media only for its own use, and they are not given to anyone else.
 - **Do not change the source** in the fork without also keeping the fork public. The AGPL asks for the source of a changed version that others use over the network. The public fork with its tags is that source.
 - **Keep `LICENSE`, `NOTICE.md` and `catalogue/media/NOTICE.md`** in the fork as they are. Do not take the media out of a running instance, and do not feed them to an AI tool.
 
@@ -89,8 +92,8 @@ Add an `A` record `gym` with the server's IPv4 address, and an `AAAA` record if 
 
 **Where:** GitHub, in [ebarooni/openGym](https://github.com/ebarooni/openGym).
 
-1. Merge the pull request that adds `.github/workflows/publish-container-images.yml`. It also deletes upstream's workflows (Tests, Publish Docker images, iOS, Pages, CLA, Weekly audit, Release check, Mirror to GitLab).
-2. In the **Actions** tab, only **Publish container images to GHCR** is listed.
+1. The fork holds `.github/workflows/publish-container-images.yml` (merged in ebarooni/openGym#1 and #2). Those pull requests also deleted upstream's workflows (Tests, Publish Docker images, iOS, Pages, CLA, Weekly audit, Release check, Mirror to GitLab).
+2. Check: in the **Actions** tab, only **Publish container images to GHCR** is listed.
 
 **Why delete them:** in the fork they only fail, because they need upstream's secrets or ask for upstream's contributor agreement. "Publish Docker images" would also push `edge` images to the same package names.
 
@@ -109,9 +112,9 @@ git push
 
 A workflow that upstream adds comes in with the sync and runs once on that push. Delete it the same way (`git rm`, commit, push).
 
-### 3. Copy (or build) the images and pin them
+### 3. Copy (or build) the images
 
-**Where:** GitHub in the browser, then this repository.
+**Where:** GitHub in the browser.
 
 Everything happens on github.com. Open [the workflow](https://github.com/ebarooni/openGym/actions/workflows/publish-container-images.yml) (fork > **Actions** > **Publish container images to GHCR** in the list on the left), then **Run workflow** on the right. A form opens:
 
@@ -140,8 +143,8 @@ gh attestation verify oci://ghcr.io/ebarooni/opengym-api@<API_DIGEST> --repo eba
 
 **Then, for both:**
 
-5. The first run creates the packages. Make all three private: **Your profile** > **Packages** > `opengym-api` > **Package settings** > **Change visibility** > **Private**. Do the same for `opengym-web` and `opengym-mcp`.
-6. Nothing to change in `deploy/opengym/compose.yaml`: it uses `latest`. Every run moves `latest` (copy and build alike), so the server gets whatever you published last.
+4. The first run creates the packages. Make all three private: **Your profile** > **Packages** > `opengym-api` > **Package settings** > **Change visibility** > **Private**. Do the same for `opengym-web` and `opengym-mcp`.
+5. Nothing to change in `deploy/opengym/compose.yaml`: it uses `latest`. Every run moves `latest` (copy and build alike), so the server gets whatever you published last.
 
 **If the copy fails** with "says it was built from ..., but v1.4.5 is ...": the image does not match the release tag. Do not use it. Use build mode, or wait for upstream to fix the release.
 
@@ -260,7 +263,7 @@ How openGym decides who gets in (from `docs/SELF_HOSTING.md`, section 4, in the 
 - **`INVITE_ONLY=1`** lets new profiles in only with an invite code from the admin dashboard. It also blocks the very first profile. So the order matters: **create your profile first, then switch invite-only on.** With invite-only on and no profile yet, nobody could ever create the first code.
 - **`ALLOW_GUEST=0`** removes **Continue without account**. Guest mode keeps data only in the browser, but on a private instance it is a door you do not need.
 
-Do the steps right after step 9. Until step 3 is done, anyone who finds the address can create a profile and, if they are first, become the admin.
+Do the steps below right after setup step 9. Until you finish step 3 below, anyone who finds the address can create a profile and, if they are first, become the admin.
 
 1. Open `https://gym.barooni.dev`, choose to create a profile, enter your name and create a passkey when the browser asks.
 2. Check that you are the admin: **Settings** > **Account** shows **Admin dashboard**. Copy your **Account ID** from the same page into your password manager.
