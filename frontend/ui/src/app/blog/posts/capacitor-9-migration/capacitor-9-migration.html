@@ -1,0 +1,383 @@
+<p>
+  Version 9 of
+  <a href="/plugins/capacitor-calendar">Capacitor Calendar</a> is out, and it
+  brings the plugin to Capacitor 9. For most Ionic and Capacitor apps, the
+  upgrade is small: new minimum platform versions, and clearer result keys for
+  eight methods.
+</p>
+
+<p>
+  This guide walks you through the migration step by step, with before and after
+  code for every breaking change and a checklist at the end. It covers the move
+  from version 8 of the plugin, which supports Capacitor 8, to version 9.
+</p>
+
+<h2>What Changes in Version 9</h2>
+
+<ul>
+  <li>
+    <strong>Capacitor 9 is required.</strong> The minimum targets are now iOS 16
+    and Android API level 26.
+  </li>
+  <li>
+    <strong>Eight methods resolve new keys.</strong> For example,
+    <code>listCalendars()</code> resolves
+    <code>&#123; calendars &#125;</code> instead of
+    <code>&#123; result &#125;</code>. Your TypeScript build shows you each
+    place to fix.
+  </li>
+  <li>
+    <strong>Every result has a named type</strong>, such as
+    <code>ListCalendarsResult</code> or <code>CheckPermissionResult</code>.
+  </li>
+  <li>
+    <strong>Android resolves <code>null</code></strong> for empty values, like
+    iOS already did. Before, the key was missing.
+  </li>
+</ul>
+
+<p>
+  Apart from these changes, the API stays the same. Events, reminders,
+  permission requests and the web helpers work as before.
+</p>
+
+<h2>Step 1: Update Your App to Capacitor 9</h2>
+
+<p>
+  The plugin needs <code>&#64;capacitor/core</code> 9 or newer. Update your app
+  first with the official
+  <a href="https://capacitorjs.com/docs/updating/9-0"
+    >Capacitor 9 update guide</a
+  >. Then check that the native projects meet the new minimums:
+</p>
+
+<div class="table-scroll" tabindex="0">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Setting</th>
+        <th scope="col">Version 8 of the plugin</th>
+        <th scope="col">Version 9 of the plugin</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Capacitor</th>
+        <td>8</td>
+        <td>9</td>
+      </tr>
+      <tr>
+        <th scope="row">iOS deployment target</th>
+        <td>iOS 15</td>
+        <td>iOS 16</td>
+      </tr>
+      <tr>
+        <th scope="row">Android <code>minSdkVersion</code></th>
+        <td>24</td>
+        <td>26</td>
+      </tr>
+      <tr>
+        <th scope="row">Android <code>compileSdkVersion</code></th>
+        <td>36</td>
+        <td>37</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  On Android, the values are in <code>android/variables.gradle</code> of a
+  Capacitor project:
+</p>
+
+<pre><code>ext &#123;
+  minSdkVersion = 26
+  compileSdkVersion = 37
+  // Keep the other values from the Capacitor 9 update guide.
+&#125;</code></pre>
+
+<p>
+  On iOS, set the deployment target of the App target in Xcode to 16.0 or
+  higher. If you use CocoaPods, also set <code>platform :ios, '16.0'</code> in
+  <code>ios/App/Podfile</code>.
+</p>
+
+<h3>If Your App Uses Swift Package Manager</h3>
+
+<p>
+  The plugin now depends on the
+  <code>https://github.com/ionic-team/capacitor.git</code> package instead of
+  <code>capacitor-swift-pm</code>, and it no longer needs the
+  <code>Cordova</code> product. <code>npx cap sync</code> updates the package
+  setup for you. If Xcode still shows an old package, use File &gt; Packages
+  &gt; Reset Package Caches.
+</p>
+
+<h2>Step 2: Install the New Plugin Version</h2>
+
+<p>Install the latest release and sync the native projects:</p>
+
+<pre><code>npm install &#64;ebarooni/capacitor-calendar&#64;latest
+npx cap sync</code></pre>
+
+<p>
+  Not ready for Capacitor 9 yet? Version 8 stays available under its own npm
+  tag. Pin it, so that a later install does not pull in version 9 by accident:
+</p>
+
+<pre><code>npm install &#64;ebarooni/capacitor-calendar&#64;latest-8</code></pre>
+
+<h2>Step 3: Read the New Result Keys</h2>
+
+<p>
+  This is the main breaking change. Before, many methods wrapped their value in
+  a generic <code>result</code> key. Now, eight of them resolve a key that says
+  what it holds, or put the values at the top level:
+</p>
+
+<div class="table-scroll" tabindex="0">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Method</th>
+        <th scope="col">Before</th>
+        <th scope="col">After</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row"><code>listCalendars()</code></th>
+        <td><code>result</code></td>
+        <td><code>calendars</code></td>
+      </tr>
+      <tr>
+        <th scope="row"><code>getDefaultCalendar()</code></th>
+        <td><code>result</code></td>
+        <td><code>calendar</code></td>
+      </tr>
+      <tr>
+        <th scope="row"><code>checkAllPermissions()</code></th>
+        <td><code>result.readCalendar</code></td>
+        <td><code>readCalendar</code></td>
+      </tr>
+      <tr>
+        <th scope="row"><code>requestAllPermissions()</code></th>
+        <td><code>result.readCalendar</code></td>
+        <td><code>readCalendar</code></td>
+      </tr>
+      <tr>
+        <th scope="row"><code>deleteEventsById()</code></th>
+        <td><code>result.deleted</code></td>
+        <td><code>deleted</code></td>
+      </tr>
+      <tr>
+        <th scope="row"><code>deleteRemindersById()</code></th>
+        <td><code>result.deleted</code></td>
+        <td><code>deleted</code></td>
+      </tr>
+      <tr>
+        <th scope="row"><code>getRemindersLists()</code> (iOS)</th>
+        <td><code>result</code></td>
+        <td><code>remindersLists</code></td>
+      </tr>
+      <tr>
+        <th scope="row"><code>getDefaultRemindersList()</code> (iOS)</th>
+        <td><code>result</code></td>
+        <td><code>remindersList</code></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  In the table, a dot means a key inside <code>result</code>. Keys like
+  <code>writeCalendar</code> and <code>failed</code> move the same way.
+</p>
+
+<p>In code, the change usually touches one line per call:</p>
+
+<pre><code>// Before
+const &#123; result: calendars &#125; = await CapacitorCalendar.listCalendars();
+const &#123; result: defaultCalendar &#125; =
+  await CapacitorCalendar.getDefaultCalendar();
+const &#123; result: permissions &#125; = await CapacitorCalendar.checkAllPermissions();
+const &#123; result: deletion &#125; = await CapacitorCalendar.deleteEventsById(&#123; ids &#125;);
+console.log(deletion.deleted, deletion.failed);
+
+// After
+const &#123; calendars &#125; = await CapacitorCalendar.listCalendars();
+const &#123; calendar: defaultCalendar &#125; =
+  await CapacitorCalendar.getDefaultCalendar();
+const permissions = await CapacitorCalendar.checkAllPermissions();
+const &#123; deleted, failed &#125; = await CapacitorCalendar.deleteEventsById(&#123; ids &#125;);
+console.log(deleted, failed);</code></pre>
+
+<p>
+  With TypeScript, run your build or type check. The compiler lists every call
+  that still reads <code>result</code> from these eight methods. In a JavaScript
+  project, search for the method names instead:
+</p>
+
+<pre><code>grep -rnE "(listCalendars|getDefaultCalendar|checkAllPermissions|requestAllPermissions|deleteEventsById|deleteRemindersById|getRemindersLists|getDefaultRemindersList)\(" src</code></pre>
+
+<p>
+  Change only these eight methods. All other methods keep their
+  <code>result</code> key. For example,
+  <code>requestFullCalendarAccess()</code> still resolves
+  <code>&#123; result: 'granted' &#125;</code>, and
+  <code>listEventsInRange()</code> still resolves
+  <code>&#123; result: events &#125;</code>.
+</p>
+
+<h2>Step 4: Update Your Type Imports</h2>
+
+<p>
+  Every method that resolves a value now has a named
+  <code>*Result</code> interface, for example
+  <code>CheckPermissionResult</code>,
+  <code>RequestFullCalendarAccessResult</code> or
+  <code>GetDefaultCalendarResult</code>. The interface describes the whole
+  resolved value. For most methods, only the type name is new and the data stays
+  the same.
+</p>
+
+<p>
+  Look closer if you used <code>CheckAllPermissionsResult</code>,
+  <code>RequestAllPermissionsResult</code>,
+  <code>DeleteEventsByIdResult</code> or
+  <code>DeleteRemindersByIdResult</code> in version 8. These names used to
+  describe the value inside <code>result</code>. Now they describe the whole
+  result, so the unwrapping step goes away:
+</p>
+
+<pre><code>import type &#123; CheckAllPermissionsResult &#125; from '&#64;ebarooni/capacitor-calendar';
+
+// Before
+const permissions: CheckAllPermissionsResult = (
+  await CapacitorCalendar.checkAllPermissions()
+).result;
+
+// After
+const permissions: CheckAllPermissionsResult =
+  await CapacitorCalendar.checkAllPermissions();</code></pre>
+
+<h2>Step 5: Check for null on Android</h2>
+
+<p>
+  This change does not break your build, so it is easy to miss. On Android,
+  empty values are now <code>null</code>, the same as on iOS. Before, the key
+  was missing, so the value was <code>undefined</code>. This applies to:
+</p>
+
+<ul>
+  <li>
+    <code>calendar</code> from <code>getDefaultCalendar()</code> when the device
+    has no default calendar
+  </li>
+  <li>
+    empty calendar fields, such as <code>colorName</code>, <code>type</code> or
+    <code>source</code>
+  </li>
+  <li>
+    empty event fields from <code>listEventsInRange()</code>,
+    <code>getEventById()</code> and the <code>calendarChanged</code> listener,
+    such as <code>location</code>, <code>url</code>,
+    <code>description</code> and the attendee fields
+  </li>
+  <li>
+    <code>result</code> from <code>modifyEventWithPrompt()</code>,
+    <code>ics</code> from <code>createEvent()</code>, and <code>ics</code> and
+    <code>id</code> from <code>createEventWithPrompt()</code>
+  </li>
+</ul>
+
+<p>
+  Checks with <code>=== undefined</code> or <code>'key' in object</code> now
+  give a different answer on Android. Use <code>== null</code> or
+  <code>??</code>, which work on both platforms:
+</p>
+
+<pre><code>// Before: true on Android only when the key was missing
+if (event.location === undefined) &#123;
+  hideLocation();
+&#125;
+
+// After: true for null and undefined, on Android and iOS
+if (event.location == null) &#123;
+  hideLocation();
+&#125;
+
+const place = event.location ?? 'No location';</code></pre>
+
+<h2>Migration Checklist</h2>
+
+<ul>
+  <li>The app runs on Capacitor 9.</li>
+  <li>The iOS deployment target is 16.0 or higher.</li>
+  <li>
+    Android uses <code>minSdkVersion</code> 26 and
+    <code>compileSdkVersion</code> 37.
+  </li>
+  <li>
+    <code>&#64;ebarooni/capacitor-calendar&#64;latest</code> is installed and
+    <code>npx cap sync</code> ran.
+  </li>
+  <li>
+    The eight methods read their new keys, and the build has no type errors.
+  </li>
+  <li>
+    Type imports of the permission and delete results no longer unwrap
+    <code>result</code>.
+  </li>
+  <li>
+    Checks for empty values use <code>== null</code> or <code>??</code>, not
+    <code>=== undefined</code>.
+  </li>
+  <li>
+    You tested permissions, listing and the default calendar on a real iOS and
+    Android device.
+  </li>
+</ul>
+
+<h2>Where to Go Next</h2>
+
+<p>The plugin repository has the complete list of changes for each release:</p>
+
+<ul>
+  <li>
+    <a
+      href="https://github.com/ebarooni/capacitor-calendar/blob/main/BREAKING.md"
+      >Breaking changes</a
+    >
+    with the migration steps for every major release
+  </li>
+  <li>
+    <a
+      href="https://github.com/ebarooni/capacitor-calendar/blob/main/CHANGELOG.md"
+      >The changelog</a
+    >, including the bug fixes of this release
+  </li>
+  <li>
+    <a href="https://ebarooni.github.io/capacitor-calendar/">Documentation</a>
+    with guides and the full API reference
+  </li>
+  <li>
+    <a href="https://github.com/ebarooni/capacitor-calendar"
+      >The source code on GitHub</a
+    >, where you can ask questions and report bugs
+  </li>
+  <li>
+    <a href="/blog/add-events-to-native-calendar-capacitor"
+      >How to add events to the native calendar in Capacitor</a
+    >, if you are new to the plugin
+  </li>
+  <li>
+    <a href="/blog/create-and-edit-calendars-ionic-capacitor"
+      >How to create and edit calendars in Ionic and Capacitor apps</a
+    >, already updated for version 9
+  </li>
+  <li>
+    <a href="/plugins/capacitor-calendar">The Capacitor Calendar page</a> on
+    this site
+  </li>
+</ul>

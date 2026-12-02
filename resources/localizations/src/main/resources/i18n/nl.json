@@ -193,6 +193,10 @@
       "create-and-edit-calendars-ionic-capacitor": {
         "title": "Agenda's maken en bewerken in Ionic- en Capacitor-apps",
         "summary": "Geef je Ionic- of Capacitor-app een eigen agenda: native agenda's op iOS en Android opvragen, maken, hernoemen, van kleur veranderen en verwijderen met de plug-in Capacitor Calendar."
+      },
+      "migrate-capacitor-calendar-plugin-to-capacitor-9": {
+        "title": "Capacitor Calendar plug-in migreren naar Capacitor 9",
+        "summary": "Capacitor Calendar bijwerken voor Capacitor 9: nieuwe minimumversies voor iOS en Android, nieuwe resultaatsleutels met code voor en na, plus een checklist."
       }
     },
     "translationMissing": "Dit artikel is nog niet vertaald. Je leest het Engelse origineel."

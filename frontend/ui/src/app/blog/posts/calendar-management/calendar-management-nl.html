@@ -58,8 +58,8 @@ async function requestCalendarAccess(): Promise&lt;boolean&gt; &#123;
   nieuwe afspraken terechtkomen:
 </p>
 
-<pre><code>const &#123; result: calendars &#125; = await CapacitorCalendar.listCalendars();
-const &#123; result: defaultCalendar &#125; =
+<pre><code>const &#123; calendars &#125; = await CapacitorCalendar.listCalendars();
+const &#123; calendar: defaultCalendar &#125; =
   await CapacitorCalendar.getDefaultCalendar();
 
 for (const calendar of calendars) &#123;
@@ -210,7 +210,7 @@ try &#123;
   zijn titel in <code>listCalendars()</code>:
 </p>
 
-<pre><code>const &#123; result: calendars &#125; = await CapacitorCalendar.listCalendars();
+<pre><code>const &#123; calendars &#125; = await CapacitorCalendar.listCalendars();
 const shifts = calendars.find(
   (calendar) =&gt; calendar.title === 'Rooster magazijn',
 );</code></pre>
@@ -265,6 +265,11 @@ const shifts = calendars.find(
     <a href="/nl/blog/add-events-to-native-calendar-capacitor"
       >Afspraken toevoegen aan de native agenda met Capacitor</a
     >, de eerste handleiding op deze blog
+  </li>
+  <li>
+    <a href="/nl/blog/migrate-capacitor-calendar-plugin-to-capacitor-9"
+      >Capacitor Calendar plug-in migreren naar Capacitor 9</a
+    >, de upgradehandleiding voor apps met versie 8 van de plug-in
   </li>
   <li>
     <a href="/nl/plugins/capacitor-calendar">De Capacitor Calendar-pagina</a> op

@@ -1,0 +1,390 @@
+<p>
+  Versie 9 van
+  <a href="/nl/plugins/capacitor-calendar">Capacitor Calendar</a> is uit en
+  brengt de plug-in naar Capacitor 9. Voor de meeste Ionic- en Capacitor-apps is
+  de update klein: nieuwe minimumversies van de platforms en duidelijkere
+  resultaatsleutels bij acht methoden.
+</p>
+
+<p>
+  Deze handleiding neemt je stap voor stap mee door de migratie, met code voor
+  en na elke brekende wijziging en een checklist aan het eind. Ze beschrijft de
+  overstap van versie 8 van de plug-in, die Capacitor 8 ondersteunt, naar versie
+  9.
+</p>
+
+<h2>Wat er verandert in versie 9</h2>
+
+<ul>
+  <li>
+    <strong>Capacitor 9 is verplicht.</strong> De minimumversies zijn nu iOS 16
+    en Android API-niveau 26.
+  </li>
+  <li>
+    <strong>Acht methoden geven nieuwe sleutels terug.</strong> Zo geeft
+    <code>listCalendars()</code> nu <code>&#123; calendars &#125;</code> terug
+    in plaats van <code>&#123; result &#125;</code>. Je TypeScript-build wijst
+    elke plek aan die je moet aanpassen.
+  </li>
+  <li>
+    <strong>Elk resultaat heeft een eigen type</strong>, zoals
+    <code>ListCalendarsResult</code> of <code>CheckPermissionResult</code>.
+  </li>
+  <li>
+    <strong>Android geeft <code>null</code> terug</strong> voor lege waarden,
+    zoals iOS al deed. Eerder ontbrak de sleutel.
+  </li>
+</ul>
+
+<p>
+  Verder blijft de API hetzelfde. Afspraken, herinneringen,
+  toestemmingsverzoeken en de webfuncties werken zoals voorheen.
+</p>
+
+<h2>Stap 1: Werk je app bij naar Capacitor 9</h2>
+
+<p>
+  De plug-in heeft <code>&#64;capacitor/core</code> 9 of nieuwer nodig. Werk
+  eerst je app bij met de officiële
+  <a href="https://capacitorjs.com/docs/updating/9-0"
+    >updatehandleiding voor Capacitor 9</a
+  >. Controleer daarna of de native projecten aan de nieuwe minimumversies
+  voldoen:
+</p>
+
+<div class="table-scroll" tabindex="0">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Instelling</th>
+        <th scope="col">Plug-in versie 8</th>
+        <th scope="col">Plug-in versie 9</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Capacitor</th>
+        <td>8</td>
+        <td>9</td>
+      </tr>
+      <tr>
+        <th scope="row">iOS-deployment target</th>
+        <td>iOS 15</td>
+        <td>iOS 16</td>
+      </tr>
+      <tr>
+        <th scope="row">Android <code>minSdkVersion</code></th>
+        <td>24</td>
+        <td>26</td>
+      </tr>
+      <tr>
+        <th scope="row">Android <code>compileSdkVersion</code></th>
+        <td>36</td>
+        <td>37</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  Op Android staan de waarden in een Capacitor-project in
+  <code>android/variables.gradle</code>:
+</p>
+
+<pre><code>ext &#123;
+  minSdkVersion = 26
+  compileSdkVersion = 37
+  // De andere waarden komen uit de updatehandleiding voor Capacitor 9.
+&#125;</code></pre>
+
+<p>
+  Op iOS zet je het deployment target van het App-target in Xcode op 16.0 of
+  hoger. Gebruik je CocoaPods, zet dan ook
+  <code>platform :ios, '16.0'</code> in <code>ios/App/Podfile</code>.
+</p>
+
+<h3>Als je app Swift Package Manager gebruikt</h3>
+
+<p>
+  De plug-in hangt nu af van het pakket
+  <code>https://github.com/ionic-team/capacitor.git</code> in plaats van
+  <code>capacitor-swift-pm</code>, en heeft het product
+  <code>Cordova</code> niet meer nodig. <code>npx cap sync</code> past de
+  pakketinstellingen voor je aan. Toont Xcode nog een oud pakket, gebruik dan
+  File &gt; Packages &gt; Reset Package Caches.
+</p>
+
+<h2>Stap 2: Installeer de nieuwe versie van de plug-in</h2>
+
+<p>Installeer de nieuwste release en synchroniseer de native projecten:</p>
+
+<pre><code>npm install &#64;ebarooni/capacitor-calendar&#64;latest
+npx cap sync</code></pre>
+
+<p>
+  Nog niet klaar voor Capacitor 9? Versie 8 blijft beschikbaar onder een eigen
+  npm-tag. Leg die vast, zodat een latere installatie niet per ongeluk versie 9
+  binnenhaalt:
+</p>
+
+<pre><code>npm install &#64;ebarooni/capacitor-calendar&#64;latest-8</code></pre>
+
+<h2>Stap 3: Lees de nieuwe resultaatsleutels</h2>
+
+<p>
+  Dit is de belangrijkste brekende wijziging. Eerder stopten veel methoden hun
+  waarde in een algemene sleutel <code>result</code>. Nu geven acht ervan een
+  sleutel terug die zegt wat erin zit, of zetten ze de waarden direct op het
+  hoogste niveau:
+</p>
+
+<div class="table-scroll" tabindex="0">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Methode</th>
+        <th scope="col">Voor</th>
+        <th scope="col">Na</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row"><code>listCalendars()</code></th>
+        <td><code>result</code></td>
+        <td><code>calendars</code></td>
+      </tr>
+      <tr>
+        <th scope="row"><code>getDefaultCalendar()</code></th>
+        <td><code>result</code></td>
+        <td><code>calendar</code></td>
+      </tr>
+      <tr>
+        <th scope="row"><code>checkAllPermissions()</code></th>
+        <td><code>result.readCalendar</code></td>
+        <td><code>readCalendar</code></td>
+      </tr>
+      <tr>
+        <th scope="row"><code>requestAllPermissions()</code></th>
+        <td><code>result.readCalendar</code></td>
+        <td><code>readCalendar</code></td>
+      </tr>
+      <tr>
+        <th scope="row"><code>deleteEventsById()</code></th>
+        <td><code>result.deleted</code></td>
+        <td><code>deleted</code></td>
+      </tr>
+      <tr>
+        <th scope="row"><code>deleteRemindersById()</code></th>
+        <td><code>result.deleted</code></td>
+        <td><code>deleted</code></td>
+      </tr>
+      <tr>
+        <th scope="row"><code>getRemindersLists()</code> (iOS)</th>
+        <td><code>result</code></td>
+        <td><code>remindersLists</code></td>
+      </tr>
+      <tr>
+        <th scope="row"><code>getDefaultRemindersList()</code> (iOS)</th>
+        <td><code>result</code></td>
+        <td><code>remindersList</code></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  In de tabel staat een punt voor een sleutel binnen <code>result</code>.
+  Sleutels als <code>writeCalendar</code> en <code>failed</code> verhuizen op
+  dezelfde manier.
+</p>
+
+<p>In code raakt de wijziging meestal één regel per aanroep:</p>
+
+<pre><code>// Voor
+const &#123; result: calendars &#125; = await CapacitorCalendar.listCalendars();
+const &#123; result: defaultCalendar &#125; =
+  await CapacitorCalendar.getDefaultCalendar();
+const &#123; result: permissions &#125; = await CapacitorCalendar.checkAllPermissions();
+const &#123; result: deletion &#125; = await CapacitorCalendar.deleteEventsById(&#123; ids &#125;);
+console.log(deletion.deleted, deletion.failed);
+
+// Na
+const &#123; calendars &#125; = await CapacitorCalendar.listCalendars();
+const &#123; calendar: defaultCalendar &#125; =
+  await CapacitorCalendar.getDefaultCalendar();
+const permissions = await CapacitorCalendar.checkAllPermissions();
+const &#123; deleted, failed &#125; = await CapacitorCalendar.deleteEventsById(&#123; ids &#125;);
+console.log(deleted, failed);</code></pre>
+
+<p>
+  Met TypeScript draai je gewoon je build of typecontrole. De compiler meldt
+  elke aanroep die bij deze acht methoden nog <code>result</code> leest. In een
+  JavaScript-project zoek je in plaats daarvan op de namen van de methoden:
+</p>
+
+<pre><code>grep -rnE "(listCalendars|getDefaultCalendar|checkAllPermissions|requestAllPermissions|deleteEventsById|deleteRemindersById|getRemindersLists|getDefaultRemindersList)\(" src</code></pre>
+
+<p>
+  Pas alleen deze acht methoden aan. Alle andere houden hun sleutel
+  <code>result</code>. Zo geeft <code>requestFullCalendarAccess()</code> nog
+  steeds <code>&#123; result: 'granted' &#125;</code> terug, en
+  <code>listEventsInRange()</code> nog steeds
+  <code>&#123; result: events &#125;</code>.
+</p>
+
+<h2>Stap 4: Werk je type-imports bij</h2>
+
+<p>
+  Elke methode die een waarde teruggeeft, heeft nu een eigen
+  <code>*Result</code>-interface, bijvoorbeeld
+  <code>CheckPermissionResult</code>,
+  <code>RequestFullCalendarAccessResult</code> of
+  <code>GetDefaultCalendarResult</code>. De interface beschrijft de hele
+  teruggegeven waarde. Bij de meeste methoden is alleen de typenaam nieuw en
+  blijven de gegevens gelijk.
+</p>
+
+<p>
+  Kijk beter als je in versie 8 <code>CheckAllPermissionsResult</code>,
+  <code>RequestAllPermissionsResult</code>,
+  <code>DeleteEventsByIdResult</code> of
+  <code>DeleteRemindersByIdResult</code> gebruikte. Die namen beschreven eerst
+  de waarde binnen <code>result</code>. Nu beschrijven ze het hele resultaat,
+  dus het uitpakken valt weg:
+</p>
+
+<pre><code>import type &#123; CheckAllPermissionsResult &#125; from '&#64;ebarooni/capacitor-calendar';
+
+// Voor
+const permissions: CheckAllPermissionsResult = (
+  await CapacitorCalendar.checkAllPermissions()
+).result;
+
+// Na
+const permissions: CheckAllPermissionsResult =
+  await CapacitorCalendar.checkAllPermissions();</code></pre>
+
+<h2>Stap 5: Controleer op null op Android</h2>
+
+<p>
+  Deze wijziging breekt je build niet en wordt daarom snel gemist. Op Android
+  zijn lege waarden nu <code>null</code>, net als op iOS. Eerder ontbrak de
+  sleutel, dus was de waarde <code>undefined</code>. Dit geldt voor:
+</p>
+
+<ul>
+  <li>
+    <code>calendar</code> van <code>getDefaultCalendar()</code> als het apparaat
+    geen standaardagenda heeft
+  </li>
+  <li>
+    lege agendavelden, zoals <code>colorName</code>, <code>type</code> of
+    <code>source</code>
+  </li>
+  <li>
+    lege afspraakvelden van <code>listEventsInRange()</code>,
+    <code>getEventById()</code> en de listener <code>calendarChanged</code>,
+    zoals <code>location</code>, <code>url</code>, <code>description</code> en
+    de velden van deelnemers
+  </li>
+  <li>
+    <code>result</code> van <code>modifyEventWithPrompt()</code>,
+    <code>ics</code> van <code>createEvent()</code>, en <code>ics</code> en
+    <code>id</code> van <code>createEventWithPrompt()</code>
+  </li>
+</ul>
+
+<p>
+  Controles met <code>=== undefined</code> of <code>'key' in object</code> geven
+  op Android nu een ander antwoord. Gebruik <code>== null</code> of
+  <code>??</code>, dat werkt op beide platforms:
+</p>
+
+<pre><code>// Voor: op Android alleen waar als de sleutel ontbrak
+if (event.location === undefined) &#123;
+  hideLocation();
+&#125;
+
+// Na: waar voor null en undefined, op Android en iOS
+if (event.location == null) &#123;
+  hideLocation();
+&#125;
+
+const place = event.location ?? 'Geen locatie';</code></pre>
+
+<h2>Checklist voor de migratie</h2>
+
+<ul>
+  <li>De app draait op Capacitor 9.</li>
+  <li>Het iOS-deployment target is 16.0 of hoger.</li>
+  <li>
+    Android gebruikt <code>minSdkVersion</code> 26 en
+    <code>compileSdkVersion</code> 37.
+  </li>
+  <li>
+    <code>&#64;ebarooni/capacitor-calendar&#64;latest</code> is geïnstalleerd en
+    <code>npx cap sync</code> is gedraaid.
+  </li>
+  <li>
+    De acht methoden lezen hun nieuwe sleutels, en de build heeft geen
+    typefouten.
+  </li>
+  <li>
+    Type-imports van de toestemmings- en verwijderresultaten pakken
+    <code>result</code> niet meer uit.
+  </li>
+  <li>
+    Controles op lege waarden gebruiken <code>== null</code> of <code>??</code>,
+    niet <code>=== undefined</code>.
+  </li>
+  <li>
+    Je hebt toestemmingen, de agendalijst en de standaardagenda getest op een
+    echt iOS- en Android-apparaat.
+  </li>
+</ul>
+
+<h2>Hoe verder</h2>
+
+<p>
+  In de repository van de plug-in staat de volledige lijst met wijzigingen voor
+  elke release:
+</p>
+
+<ul>
+  <li>
+    <a
+      href="https://github.com/ebarooni/capacitor-calendar/blob/main/BREAKING.md"
+      >Brekende wijzigingen</a
+    >
+    met de migratiestappen voor elke hoofdversie
+  </li>
+  <li>
+    <a
+      href="https://github.com/ebarooni/capacitor-calendar/blob/main/CHANGELOG.md"
+      >De changelog</a
+    >, inclusief de bugfixes van deze release
+  </li>
+  <li>
+    <a href="https://ebarooni.github.io/capacitor-calendar/">Documentatie</a>
+    met handleidingen en de volledige API-referentie
+  </li>
+  <li>
+    <a href="https://github.com/ebarooni/capacitor-calendar"
+      >De broncode op GitHub</a
+    >, waar je vragen kunt stellen en bugs kunt melden
+  </li>
+  <li>
+    <a href="/nl/blog/add-events-to-native-calendar-capacitor"
+      >Afspraken toevoegen aan de native agenda met Capacitor</a
+    >, als de plug-in nieuw voor je is
+  </li>
+  <li>
+    <a href="/nl/blog/create-and-edit-calendars-ionic-capacitor"
+      >Agenda's maken en bewerken in Ionic- en Capacitor-apps</a
+    >, al bijgewerkt voor versie 9
+  </li>
+  <li>
+    <a href="/nl/plugins/capacitor-calendar">De Capacitor Calendar-pagina</a>
+    op deze website
+  </li>
+</ul>

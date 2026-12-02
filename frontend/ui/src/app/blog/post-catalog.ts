@@ -5,6 +5,7 @@ export enum Posts {
   VPS_HOSTING,
   CAPACITOR_CALENDAR,
   CALENDAR_MANAGEMENT,
+  CAPACITOR_9_MIGRATION,
 }
 
 /**
@@ -88,6 +89,15 @@ const UNSORTED_POSTS: readonly BlogPostPreview[] = [
     languages: ['en', 'de', 'nl'],
     readTime: 6,
     slug: 'create-and-edit-calendars-ionic-capacitor',
+    tags: ['guide', 'capacitor', 'ionic'],
+    updated: new Date('2026-12-02'),
+  },
+  {
+    date: new Date('2026-12-02'),
+    id: Posts.CAPACITOR_9_MIGRATION,
+    languages: ['en', 'de', 'nl'],
+    readTime: 6,
+    slug: 'migrate-capacitor-calendar-plugin-to-capacitor-9',
     tags: ['guide', 'capacitor', 'ionic'],
   },
 ];

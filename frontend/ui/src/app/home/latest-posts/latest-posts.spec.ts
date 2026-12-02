@@ -56,12 +56,12 @@ describe('LatestPosts', () => {
   });
 
   it('should format the dates for the active language', () => {
-    expect(rowTexts()[0]).toContain('Nov 28, 2026');
+    expect(rowTexts()[0]).toContain('Dec 2, 2026');
 
     TestBed.inject(TranslocoService).setActiveLang('de');
     fixture.detectChanges();
 
-    expect(rowTexts()[0]).toContain('28. Nov. 2026');
+    expect(rowTexts()[0]).toContain('2. Dez. 2026');
     expect(rowTexts()[0]).toContain('6 Min. Lesezeit');
   });
 });
