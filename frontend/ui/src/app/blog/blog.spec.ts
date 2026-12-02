@@ -79,12 +79,12 @@ describe('BlogComponent', () => {
   });
 
   it('should format the dates for the active language', () => {
-    expect(rows()[0].textContent).toContain('Nov 28, 2026');
+    expect(rows()[0].textContent).toContain('Dec 2, 2026');
 
     TestBed.inject(TranslocoService).setActiveLang('de');
     fixture.detectChanges();
 
-    expect(rows()[0].textContent).toContain('28. Nov. 2026');
+    expect(rows()[0].textContent).toContain('2. Dez. 2026');
     expect(rows()[0].textContent).toContain('6 Min. Lesezeit');
   });
 

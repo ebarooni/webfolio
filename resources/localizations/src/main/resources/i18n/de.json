@@ -193,6 +193,10 @@
       "create-and-edit-calendars-ionic-capacitor": {
         "title": "Kalender anlegen und bearbeiten in Ionic- und Capacitor-Apps",
         "summary": "Gib deiner Ionic- oder Capacitor-App einen eigenen Kalender: native Kalender auf iOS und Android mit dem Plugin Capacitor Calendar auflisten, anlegen, umbenennen, umfärben und löschen."
+      },
+      "migrate-capacitor-calendar-plugin-to-capacitor-9": {
+        "title": "Capacitor Calendar Plugin auf Capacitor 9 migrieren",
+        "summary": "Capacitor Calendar für Capacitor 9 aktualisieren: neue Mindestversionen für iOS und Android, neue Ergebnis-Keys mit Code vorher und nachher, plus Checkliste."
       }
     },
     "translationMissing": "Dieser Artikel ist noch nicht übersetzt. Du liest das englische Original."

@@ -57,8 +57,8 @@ async function requestCalendarAccess(): Promise&lt;boolean&gt; &#123;
   returns the one that new events go to:
 </p>
 
-<pre><code>const &#123; result: calendars &#125; = await CapacitorCalendar.listCalendars();
-const &#123; result: defaultCalendar &#125; =
+<pre><code>const &#123; calendars &#125; = await CapacitorCalendar.listCalendars();
+const &#123; calendar: defaultCalendar &#125; =
   await CapacitorCalendar.getDefaultCalendar();
 
 for (const calendar of calendars) &#123;
@@ -209,7 +209,7 @@ try &#123;
   title in <code>listCalendars()</code>:
 </p>
 
-<pre><code>const &#123; result: calendars &#125; = await CapacitorCalendar.listCalendars();
+<pre><code>const &#123; calendars &#125; = await CapacitorCalendar.listCalendars();
 const shifts = calendars.find(
   (calendar) =&gt; calendar.title === 'Warehouse Shifts',
 );</code></pre>
@@ -264,6 +264,11 @@ const shifts = calendars.find(
     <a href="/blog/add-events-to-native-calendar-capacitor"
       >How to add events to the native calendar in Capacitor</a
     >, the first guide on this blog
+  </li>
+  <li>
+    <a href="/blog/migrate-capacitor-calendar-plugin-to-capacitor-9"
+      >How to migrate the Capacitor Calendar plugin to Capacitor 9</a
+    >, the upgrade guide for apps on version 8 of the plugin
   </li>
   <li>
     <a href="/plugins/capacitor-calendar">The Capacitor Calendar page</a> on

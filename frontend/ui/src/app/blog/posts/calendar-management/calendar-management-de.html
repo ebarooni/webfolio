@@ -59,8 +59,8 @@ async function requestCalendarAccess(): Promise&lt;boolean&gt; &#123;
   Kalender, in dem neue Termine landen:
 </p>
 
-<pre><code>const &#123; result: calendars &#125; = await CapacitorCalendar.listCalendars();
-const &#123; result: defaultCalendar &#125; =
+<pre><code>const &#123; calendars &#125; = await CapacitorCalendar.listCalendars();
+const &#123; calendar: defaultCalendar &#125; =
   await CapacitorCalendar.getDefaultCalendar();
 
 for (const calendar of calendars) &#123;
@@ -215,7 +215,7 @@ try &#123;
   Kalender über seinen Titel in <code>listCalendars()</code>:
 </p>
 
-<pre><code>const &#123; result: calendars &#125; = await CapacitorCalendar.listCalendars();
+<pre><code>const &#123; calendars &#125; = await CapacitorCalendar.listCalendars();
 const shifts = calendars.find(
   (calendar) =&gt; calendar.title === 'Schichtplan Lager',
 );</code></pre>
@@ -271,6 +271,11 @@ const shifts = calendars.find(
     <a href="/de/blog/add-events-to-native-calendar-capacitor"
       >Termine im nativen Kalender anlegen mit Capacitor</a
     >, die erste Anleitung in diesem Blog
+  </li>
+  <li>
+    <a href="/de/blog/migrate-capacitor-calendar-plugin-to-capacitor-9"
+      >Capacitor Calendar Plugin auf Capacitor 9 migrieren</a
+    >, die Update-Anleitung für Apps mit Version 8 des Plugins
   </li>
   <li>
     <a href="/de/plugins/capacitor-calendar">Die Capacitor-Calendar-Seite</a>
