@@ -12,7 +12,7 @@
 
   <ul class="grid">
     @for (resource of resources; track resource.id) {
-      <li class="scroll-reveal">
+      <li class="scroll-reveal" [class.featured]="resource.id === 'docs'">
         <a class="card" [href]="resource.href" rel="noopener">
           <span class="source">{{ copy().sources[resource.source] }}</span>
           <span class="title">

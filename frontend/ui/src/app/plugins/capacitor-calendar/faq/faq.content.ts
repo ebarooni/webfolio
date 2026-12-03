@@ -55,6 +55,12 @@ const en = {
         'Yes. It is a Capacitor plugin, so it works in any Capacitor app, whatever framework renders the UI.',
     },
     {
+      id: 'mcp',
+      question: 'Is there an MCP server for AI coding assistants?',
+      answer:
+        'Yes. The plugin has an official MCP server. It gives AI coding assistants grounded knowledge of the API, the permission setup and the configuration. The `mcp` folder of the GitHub repository explains how to run it and connect your client.',
+    },
+    {
       id: 'support',
       question: 'Where can I ask a question or report a bug?',
       answer:
@@ -110,6 +116,12 @@ export const FAQ_COPY: LocalizedCopy<FaqCopy> = {
           'Ja. Es ist ein Capacitor-Plugin und funktioniert deshalb in jeder Capacitor-App, egal welches Framework die Oberfläche rendert.',
       },
       {
+        id: 'mcp',
+        question: 'Gibt es einen MCP-Server für KI-Coding-Assistenten?',
+        answer:
+          'Ja. Das Plugin hat einen offiziellen MCP-Server. Er gibt KI-Coding-Assistenten verlässliches Wissen über die API, die Einrichtung der Berechtigungen und die Konfiguration. Der Ordner `mcp` im GitHub-Repository erklärt, wie du ihn startest und deinen Client verbindest.',
+      },
+      {
         id: 'support',
         question: 'Wo kann ich eine Frage stellen oder einen Fehler melden?',
         answer:
@@ -157,6 +169,12 @@ export const FAQ_COPY: LocalizedCopy<FaqCopy> = {
         question: 'Werkt het met Ionic, Angular, React of Vue?',
         answer:
           'Ja. Het is een Capacitor-plug-in, dus het werkt in elke Capacitor-app, welk framework de interface ook rendert.',
+      },
+      {
+        id: 'mcp',
+        question: 'Is er een MCP-server voor AI-codeerassistenten?',
+        answer:
+          'Ja. De plug-in heeft een officiële MCP-server. Die geeft AI-codeerassistenten betrouwbare kennis over de API, de machtigingen en de configuratie. De map `mcp` in de GitHub-repository legt uit hoe je hem start en je client verbindt.',
       },
       {
         id: 'support',
