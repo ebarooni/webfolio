@@ -22,7 +22,16 @@
           }}</a>{{ copy().install.textAfter }}
         </p>
       </div>
-      <app-code-tabs name="install" [tabs]="installTabs" />
+      <div class="flex flex-col gap-3">
+        <app-code-tabs name="install" [tabs]="installTabs" />
+        <a class="next-card" [routerLink]="migrationGuideLink | localizePath">
+          <span class="next-source">{{ copy().install.migrationSource }}</span>
+          <span class="next-title">
+            {{ copy().install.migrationCard }}
+            <app-arrow-icon />
+          </span>
+        </a>
+      </div>
     </li>
 
     <li class="step">

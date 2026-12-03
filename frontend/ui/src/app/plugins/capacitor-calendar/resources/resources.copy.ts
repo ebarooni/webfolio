@@ -30,6 +30,14 @@ const en = {
       title: 'API reference',
       body: 'Every method with its options, results and platforms.',
     },
+    errors: {
+      title: 'Error codes',
+      body: 'The stable codes a rejected call returns, and when each one occurs.',
+    },
+    mcp: {
+      title: 'MCP server',
+      body: 'Give your AI coding assistant grounded answers about the API and the setup.',
+    },
     changelog: { title: 'Changelog', body: 'What changed in each release.' },
     breaking: {
       title: 'Breaking changes',
@@ -76,6 +84,14 @@ export const RESOURCES_COPY: LocalizedCopy<ResourcesCopy> = {
         title: 'API-Referenz',
         body: 'Jede Methode mit ihren Optionen, Ergebnissen und Plattformen.',
       },
+      errors: {
+        title: 'Fehlercodes',
+        body: 'Die festen Codes eines abgelehnten Aufrufs und wann jeder auftritt.',
+      },
+      mcp: {
+        title: 'MCP-Server',
+        body: 'Gib deinem KI-Coding-Assistenten verlässliche Antworten zur API und zur Einrichtung.',
+      },
       changelog: {
         title: 'Changelog',
         body: 'Was sich in jedem Release geändert hat.',
@@ -119,6 +135,14 @@ export const RESOURCES_COPY: LocalizedCopy<ResourcesCopy> = {
       api: {
         title: 'API-referentie',
         body: 'Elke methode met haar opties, resultaten en platforms.',
+      },
+      errors: {
+        title: 'Foutcodes',
+        body: 'De vaste codes van een geweigerde aanroep, en wanneer elke code optreedt.',
+      },
+      mcp: {
+        title: 'MCP-server',
+        body: 'Geef je AI-codeerassistent betrouwbare antwoorden over de API en de installatie.',
       },
       changelog: {
         title: 'Changelog',

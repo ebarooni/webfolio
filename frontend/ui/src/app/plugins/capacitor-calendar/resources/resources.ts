@@ -16,4 +16,14 @@ import { RESOURCES_COPY } from './resources.copy';
 export class CapacitorCalendarResources {
   readonly resources = RESOURCES;
   readonly copy = injectCopy(RESOURCES_COPY);
+
+  /**
+   * Splits off the last word, so the arrow never wraps to a line of its
+   * own. The template keeps the last word and the arrow together.
+   */
+  titleParts(title: string): { lead: string; last: string } {
+    const index = title.lastIndexOf(' ') + 1;
+
+    return { lead: title.slice(0, index), last: title.slice(index) };
+  }
 }

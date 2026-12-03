@@ -93,6 +93,8 @@ export type ResourceId =
   | 'setup'
   | 'examples'
   | 'api'
+  | 'errors'
+  | 'mcp'
   | 'changelog'
   | 'breaking'
   | 'issues';
@@ -116,6 +118,12 @@ export const RESOURCES: readonly Resource[] = [
   { id: 'setup', href: `${GITHUB}#setup`, source: 'readme' },
   { id: 'examples', href: `${GITHUB}#usage-examples`, source: 'readme' },
   { id: 'api', href: `${GITHUB}#api`, source: 'readme' },
+  { id: 'errors', href: `${GITHUB}#error-codes`, source: 'readme' },
+  {
+    id: 'mcp',
+    href: `${GITHUB}/blob/HEAD/mcp/README.md`,
+    source: 'github',
+  },
   {
     id: 'changelog',
     href: `${GITHUB}/blob/HEAD/CHANGELOG.md`,

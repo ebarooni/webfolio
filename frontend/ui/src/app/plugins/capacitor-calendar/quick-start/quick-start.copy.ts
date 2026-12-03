@@ -11,6 +11,8 @@ const en = {
       'Add the package and sync the native projects. On an older Capacitor version, install the matching npm tag from the',
     link: 'compatibility table',
     textAfter: '.',
+    migrationSource: 'Blog · Migration guide',
+    migrationCard: 'How to upgrade the plugin to a new Capacitor major',
   },
   permissions: {
     title: 'Declare the permissions',
@@ -47,6 +49,9 @@ export const QUICK_START_COPY: LocalizedCopy<QuickStartCopy> = {
         'Füge das Paket hinzu und synchronisiere die nativen Projekte. Für eine ältere Capacitor-Version installierst du den passenden npm-Tag aus der',
       link: 'Kompatibilitätstabelle',
       textAfter: '.',
+      migrationSource: 'Blog · Migrationsanleitung',
+      migrationCard:
+        'Das Plugin auf eine neue Capacitor-Hauptversion aktualisieren',
     },
     permissions: {
       title: 'Berechtigungen eintragen',
@@ -78,6 +83,9 @@ export const QUICK_START_COPY: LocalizedCopy<QuickStartCopy> = {
         'Voeg het pakket toe en synchroniseer de native projecten. Gebruik je een oudere Capacitor-versie, installeer dan de passende npm-tag uit de',
       link: 'compatibiliteitstabel',
       textAfter: '.',
+      migrationSource: 'Blog · Migratiehandleiding',
+      migrationCard:
+        'De plug-in bijwerken naar een nieuwe hoofdversie van Capacitor',
     },
     permissions: {
       title: 'Geef de machtigingen op',
