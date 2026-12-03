@@ -99,7 +99,7 @@ describe('CapacitorCalendarPage', () => {
     expect(questions.length).toBe(FAQ_COPY.en.entries.length);
   });
 
-  it('links both blog guides from the quick start', () => {
+  it('links the blog guides from the quick start', () => {
     const guideLinks = fixture.debugElement
       .queryAll(By.css('app-capacitor-calendar-quick-start a'))
       .map((link) =>
@@ -110,6 +110,7 @@ describe('CapacitorCalendarPage', () => {
       expect.arrayContaining([
         '/blog/add-events-to-native-calendar-capacitor',
         '/blog/create-and-edit-calendars-ionic-capacitor',
+        '/blog/migrate-capacitor-calendar-plugin-to-capacitor-9',
       ]),
     );
   });

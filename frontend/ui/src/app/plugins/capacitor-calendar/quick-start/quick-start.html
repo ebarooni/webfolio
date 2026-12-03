@@ -66,6 +66,13 @@
             <app-arrow-icon />
           </span>
         </a>
+        <a class="next-card" [routerLink]="migrationGuideLink | localizePath">
+          <span class="next-source">{{ copy().api.migrationSource }}</span>
+          <span class="next-title">
+            {{ copy().api.migrationCard }}
+            <app-arrow-icon />
+          </span>
+        </a>
         <a class="next-card" [href]="examplesLink" rel="noopener">
           <span class="next-source">{{ copy().api.examplesSource }}</span>
           <span class="next-title">

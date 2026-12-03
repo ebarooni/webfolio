@@ -26,6 +26,8 @@ const en = {
     guideCard: 'How to add events to the native calendar in Capacitor',
     calendarsGuideCard:
       'How to create and edit calendars in Ionic and Capacitor apps',
+    migrationSource: 'Blog · Migration guide',
+    migrationCard: 'How to upgrade the plugin to a new Capacitor major',
     examplesSource: 'README · Usage examples',
     examplesCard: 'Copy-ready code for events, calendars and more',
     docsSource: 'Documentation',
@@ -62,6 +64,9 @@ export const QUICK_START_COPY: LocalizedCopy<QuickStartCopy> = {
       guideCard: 'Termine im nativen Kalender anlegen mit Capacitor',
       calendarsGuideCard:
         'Kalender anlegen und bearbeiten in Ionic- und Capacitor-Apps',
+      migrationSource: 'Blog · Migrationsanleitung',
+      migrationCard:
+        'Das Plugin auf eine neue Capacitor-Hauptversion aktualisieren',
       examplesSource: 'README · Usage examples',
       examplesCard: 'Fertiger Code für Termine, Kalender und mehr',
       docsSource: 'Dokumentation',
@@ -93,6 +98,9 @@ export const QUICK_START_COPY: LocalizedCopy<QuickStartCopy> = {
       guideCard: 'Afspraken toevoegen aan de native agenda met Capacitor',
       calendarsGuideCard:
         'Agenda’s maken en bewerken in Ionic- en Capacitor-apps',
+      migrationSource: 'Blog · Migratiehandleiding',
+      migrationCard:
+        'De plug-in bijwerken naar een nieuwe hoofdversie van Capacitor',
       examplesSource: 'README · Usage examples',
       examplesCard: 'Kant-en-klare code voor afspraken, agenda’s en meer',
       docsSource: 'Documentatie',

@@ -40,4 +40,6 @@ export class CapacitorCalendarQuickStart {
   /** The step-by-step blog posts, so readers and crawlers find them here. */
   readonly guideLink = guideLink(Posts.CAPACITOR_CALENDAR);
   readonly calendarsGuideLink = guideLink(Posts.CALENDAR_MANAGEMENT);
+  /** For apps that move to a new Capacitor major. */
+  readonly migrationGuideLink = guideLink(Posts.CAPACITOR_9_MIGRATION);
 }
