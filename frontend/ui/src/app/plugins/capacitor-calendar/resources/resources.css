@@ -81,6 +81,10 @@
   letter-spacing: -0.02em;
 }
 
+.title-end {
+  white-space: nowrap;
+}
+
 /* Inline, so the arrow stays after the last word when a title wraps. */
 .arrow {
   margin-left: 0.375rem;

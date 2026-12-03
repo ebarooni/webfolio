@@ -11,6 +11,8 @@ const en = {
       'Add the package and sync the native projects. On an older Capacitor version, install the matching npm tag from the',
     link: 'compatibility table',
     textAfter: '.',
+    migrationSource: 'Blog · Migration guide',
+    migrationCard: 'How to upgrade the plugin to a new Capacitor major',
   },
   permissions: {
     title: 'Declare the permissions',
@@ -26,8 +28,6 @@ const en = {
     guideCard: 'How to add events to the native calendar in Capacitor',
     calendarsGuideCard:
       'How to create and edit calendars in Ionic and Capacitor apps',
-    migrationSource: 'Blog · Migration guide',
-    migrationCard: 'How to upgrade the plugin to a new Capacitor major',
     examplesSource: 'README · Usage examples',
     examplesCard: 'Copy-ready code for events, calendars and more',
     docsSource: 'Documentation',
@@ -49,6 +49,9 @@ export const QUICK_START_COPY: LocalizedCopy<QuickStartCopy> = {
         'Füge das Paket hinzu und synchronisiere die nativen Projekte. Für eine ältere Capacitor-Version installierst du den passenden npm-Tag aus der',
       link: 'Kompatibilitätstabelle',
       textAfter: '.',
+      migrationSource: 'Blog · Migrationsanleitung',
+      migrationCard:
+        'Das Plugin auf eine neue Capacitor-Hauptversion aktualisieren',
     },
     permissions: {
       title: 'Berechtigungen eintragen',
@@ -64,9 +67,6 @@ export const QUICK_START_COPY: LocalizedCopy<QuickStartCopy> = {
       guideCard: 'Termine im nativen Kalender anlegen mit Capacitor',
       calendarsGuideCard:
         'Kalender anlegen und bearbeiten in Ionic- und Capacitor-Apps',
-      migrationSource: 'Blog · Migrationsanleitung',
-      migrationCard:
-        'Das Plugin auf eine neue Capacitor-Hauptversion aktualisieren',
       examplesSource: 'README · Usage examples',
       examplesCard: 'Fertiger Code für Termine, Kalender und mehr',
       docsSource: 'Dokumentation',
@@ -83,6 +83,9 @@ export const QUICK_START_COPY: LocalizedCopy<QuickStartCopy> = {
         'Voeg het pakket toe en synchroniseer de native projecten. Gebruik je een oudere Capacitor-versie, installeer dan de passende npm-tag uit de',
       link: 'compatibiliteitstabel',
       textAfter: '.',
+      migrationSource: 'Blog · Migratiehandleiding',
+      migrationCard:
+        'De plug-in bijwerken naar een nieuwe hoofdversie van Capacitor',
     },
     permissions: {
       title: 'Geef de machtigingen op',
@@ -98,9 +101,6 @@ export const QUICK_START_COPY: LocalizedCopy<QuickStartCopy> = {
       guideCard: 'Afspraken toevoegen aan de native agenda met Capacitor',
       calendarsGuideCard:
         'Agenda’s maken en bewerken in Ionic- en Capacitor-apps',
-      migrationSource: 'Blog · Migratiehandleiding',
-      migrationCard:
-        'De plug-in bijwerken naar een nieuwe hoofdversie van Capacitor',
       examplesSource: 'README · Usage examples',
       examplesCard: 'Kant-en-klare code voor afspraken, agenda’s en meer',
       docsSource: 'Documentatie',

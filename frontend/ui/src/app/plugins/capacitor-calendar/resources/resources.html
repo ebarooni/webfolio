@@ -15,9 +15,13 @@
       <li class="scroll-reveal" [class.featured]="resource.id === 'docs'">
         <a class="card" [href]="resource.href" rel="noopener">
           <span class="source">{{ copy().sources[resource.source] }}</span>
+          @let title = titleParts(copy().resources[resource.id].title);
           <span class="title">
-            {{ copy().resources[resource.id].title }}
-            <app-arrow-icon direction="external" class="arrow" />
+            {{ title.lead
+            }}<span class="title-end"
+              >{{ title.last
+              }}<app-arrow-icon direction="external" class="arrow"
+            /></span>
           </span>
           <span class="body">{{ copy().resources[resource.id].body }}</span>
         </a>
