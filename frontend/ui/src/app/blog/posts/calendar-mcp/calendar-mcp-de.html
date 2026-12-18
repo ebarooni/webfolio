@@ -1,0 +1,339 @@
+<p>
+  KI-Coding-Assistenten schreiben schnell Code, aber bei einem bestimmten Plugin
+  raten sie oft. Sie verwechseln Methodennamen, übersehen einen Unterschied
+  zwischen den Plattformen oder vergessen einen Key in der
+  <code>Info.plist</code>, und der Fehler zeigt sich erst auf einem echten
+  Gerät.
+</p>
+
+<p>
+  <a href="/de/plugins/capacitor-calendar">Capacitor Calendar</a> bringt dafür
+  einen offiziellen MCP-Server mit. Er gibt deinem Assistenten verlässliches
+  Wissen über das Plugin: die API mit den unterstützten Plattformen, die native
+  Einrichtung der Berechtigungen, die Fehlercodes und die Migrationsschritte.
+  Diese Anleitung zeigt dir, wie du ihn startest, Claude Code, Cursor oder
+  GitHub Copilot verbindest und ihn in deinen Ionic- und Capacitor-Apps gut
+  nutzt.
+</p>
+
+<h2>Was ein MCP-Server macht</h2>
+
+<p>
+  Das <a href="https://modelcontextprotocol.io">Model Context Protocol</a>
+  (MCP) ist ein offener Standard, mit dem KI-Clients externe Tools aufrufen und
+  Dokumente lesen können. Braucht dein Assistent einen Fakt über das Plugin,
+  fragt er den Server, statt sich auf sein Wissen aus dem Training zu verlassen.
+</p>
+
+<p>
+  Der MCP-Server von Capacitor Calendar liefert nur Wissen über das Plugin. Er
+  läuft auf deinem Rechner und greift nie auf deine Kalender oder die Daten
+  deiner App zu.
+</p>
+
+<h2>Was der Server bietet</h2>
+
+<p>Der Server hat drei Arten von Bausteinen.</p>
+
+<h3>Tools</h3>
+
+<div class="table-scroll table-text" tabindex="0">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Tool</th>
+        <th scope="col">Was es macht</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row"><code>getMethod</code></th>
+        <td>
+          Liefert die TypeScript-Signatur, die Beschreibung, die unterstützten
+          Plattformen und die erste Version einer Methode
+        </td>
+      </tr>
+      <tr>
+        <th scope="row"><code>listMethods</code></th>
+        <td>Listet alle Methoden auf, auf Wunsch für eine Plattform</td>
+      </tr>
+      <tr>
+        <th scope="row"><code>searchMethods</code></th>
+        <td>Sucht Methoden nach Stichwort, auf Wunsch für eine Plattform</td>
+      </tr>
+      <tr>
+        <th scope="row"><code>validateAndroidManifest</code></th>
+        <td>
+          Prüft die Kalenderberechtigungen in einer
+          <code>AndroidManifest.xml</code>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row"><code>validateInfoPlist</code></th>
+        <td>
+          Prüft die Keys für Kalender und Erinnerungen in einer
+          <code>Info.plist</code>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Ressourcen</h3>
+
+<div class="table-scroll table-text" tabindex="0">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Ressource</th>
+        <th scope="col">Was sie enthält</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row"><code>docs://permissions/android</code></th>
+        <td>Die nötigen Einträge in der <code>AndroidManifest.xml</code></td>
+      </tr>
+      <tr>
+        <th scope="row"><code>docs://permissions/ios</code></th>
+        <td>
+          Die nötigen Keys in der <code>Info.plist</code> für Kalender und
+          Erinnerungen
+        </td>
+      </tr>
+      <tr>
+        <th scope="row"><code>docs://web-behavior</code></th>
+        <td>
+          Wie das Plugin im Web arbeitet: <code>.ics</code>-Dateien, keine
+          Berechtigungs-APIs
+        </td>
+      </tr>
+      <tr>
+        <th scope="row"><code>docs://error-codes</code></th>
+        <td>
+          Die Fehlercodes <code>EB-CLDR-NNNN</code> und wann sie auftreten
+        </td>
+      </tr>
+      <tr>
+        <th scope="row"><code>docs://migration/9</code></th>
+        <td>
+          Die inkompatiblen Änderungen von Version 9 und die Migration von
+          Version 8
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Prompts</h3>
+
+<div class="table-scroll table-text" tabindex="0">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Prompt</th>
+        <th scope="col">Wobei er hilft</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row"><code>choose-access-level</code></th>
+        <td>
+          Empfiehlt die passende Zugriffsstufe für die Methoden deiner App
+        </td>
+      </tr>
+      <tr>
+        <th scope="row"><code>debug-permission-denied</code></th>
+        <td>
+          Findet heraus, warum die Kalenderberechtigung immer abgelehnt wird
+        </td>
+      </tr>
+      <tr>
+        <th scope="row"><code>setup-for-platform</code></th>
+        <td>
+          Führt durch die native Einrichtung der Berechtigungen für eine
+          Plattform
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Schritt 1: Den Server mit Docker starten</h2>
+
+<p>
+  Der Server ist als Container-Image in der GitHub Container Registry
+  veröffentlicht. Mit Docker startet ihn ein einziger Befehl:
+</p>
+
+<pre><code>docker run --rm -d --name capacitor-calendar-mcp -p 8080:8080 ghcr.io/ebarooni/capacitor-calendar-mcp:1.4.0</code></pre>
+
+<p>
+  Der Server ist jetzt unter <code>http://localhost:8080/mcp</code> erreichbar.
+  Gib immer einen festen Versions-Tag wie diesen an. Die
+  <a
+    href="https://github.com/ebarooni/capacitor-calendar/pkgs/container/capacitor-calendar-mcp"
+    >Paketseite</a
+  >
+  listet alle Versionen auf, so aktualisierst du bewusst.
+</p>
+
+<p>
+  Ist Port 8080 schon belegt, leite den Server auf einen anderen Port um und
+  nutze diesen Port unten in der Client-Konfiguration:
+</p>
+
+<pre><code>docker run --rm -d --name capacitor-calendar-mcp -p 9090:8080 ghcr.io/ebarooni/capacitor-calendar-mcp:1.4.0</code></pre>
+
+<p>So stoppst du den Server wieder:</p>
+
+<pre><code>docker stop capacitor-calendar-mcp</code></pre>
+
+<h2>Schritt 2: Deinen KI-Client verbinden</h2>
+
+<h3>Claude Code</h3>
+
+<p>Führe diesen Befehl im Terminal aus:</p>
+
+<pre><code>claude mcp add-json capacitor-calendar '&#123;"type":"http","url":"http://localhost:8080/mcp"&#125;'</code></pre>
+
+<p>
+  Damit steht der Server in all deinen Projekten bereit. Soll er nur im
+  aktuellen Projekt gelten, hänge <code>--scope project</code> an.
+</p>
+
+<h3>Cursor</h3>
+
+<p>
+  Trage den Server in <code>~/.cursor/mcp.json</code> für alle Projekte ein,
+  oder in <code>.cursor/mcp.json</code> im Hauptordner deines Projekts:
+</p>
+
+<pre><code>&#123;
+  "mcpServers": &#123;
+    "capacitor-calendar": &#123;
+      "type": "http",
+      "url": "http://localhost:8080/mcp"
+    &#125;
+  &#125;
+&#125;</code></pre>
+
+<h3>GitHub Copilot</h3>
+
+<p>
+  Öffne die MCP-Konfiguration von Copilot. In VS Code führst du
+  <strong>MCP: Open User Configuration</strong> in der Befehlspalette aus. In
+  JetBrains-IDEs klickst du auf das GitHub-Copilot-Symbol und dann auf
+  <strong>Edit Settings &gt; MCP Servers &gt; Configure</strong>. Füge den
+  Server hinzu:
+</p>
+
+<pre><code>&#123;
+  "servers": &#123;
+    "capacitor-calendar": &#123;
+      "type": "http",
+      "url": "http://localhost:8080/mcp"
+    &#125;
+  &#125;
+&#125;</code></pre>
+
+<h2>Schritt 3: Die Verbindung prüfen</h2>
+
+<p>
+  Starte deinen KI-Client neu und stelle eine Frage, die nur der Server
+  zuverlässig beantworten kann:
+</p>
+
+<blockquote>
+  <p>Which &#64;ebarooni/capacitor-calendar methods are iOS-only?</p>
+</blockquote>
+
+<p>
+  Nennt die Antwort genau die Methoden für Erinnerungen, hat der Client den
+  Server erreicht. Klingt sie allgemein, prüfe mit <code>docker ps</code>, ob
+  der Container läuft, und ob der Port in der Client-Konfiguration zum Port des
+  Servers passt.
+</p>
+
+<h2>Was du den Assistenten fragen kannst</h2>
+
+<p>
+  Du musst die Tools nicht beim Namen nennen. Frag in normalen Worten, und der
+  Assistent wählt das passende Tool oder die passende Ressource. Diese Anfragen
+  funktionieren gut:
+</p>
+
+<ul>
+  <li>
+    <strong>Eine neue App einrichten.</strong> „Richte die
+    Kalenderberechtigungen für iOS und Android in diesem Projekt ein.“ Der
+    Assistent liest die Ressourcen zu den Berechtigungen und passt
+    <code>Info.plist</code> und <code>AndroidManifest.xml</code> für dich an.
+  </li>
+  <li>
+    <strong>Eine bestehende Einrichtung prüfen.</strong> „Prüfe meine Info.plist
+    für das Capacitor-Calendar-Plugin.“ Das Tool
+    <code>validateInfoPlist</code> meldet fehlende oder falsche Keys, bevor du
+    auf einem Gerät testest.
+  </li>
+  <li>
+    <strong>Weniger Zugriff anfragen.</strong> „Ich lege nur Termine an. Welche
+    Zugriffsstufe brauche ich?“ Der Prompt <code>choose-access-level</code>
+    vergleicht die Methoden, die du aufrufst, mit den Zugriffsstufen. So fragst
+    du Nutzer nur nach dem, was du wirklich brauchst.
+  </li>
+  <li>
+    <strong>Eine abgelehnte Berechtigung beheben.</strong> „Die
+    Kalenderberechtigung wird unter iOS immer abgelehnt.“ Der Prompt
+    <code>debug-permission-denied</code> geht die üblichen Ursachen Schritt für
+    Schritt durch.
+  </li>
+  <li>
+    <strong>Einen Fehler verstehen.</strong> „Was bedeutet EB-CLDR-0100?“ Die
+    Ressource zu den Fehlercodes erklärt jeden Code und wie du damit umgehst.
+  </li>
+  <li>
+    <strong>Das Web unterstützen.</strong> „Füge einen Button zum Speichern im
+    Kalender hinzu, der auch im Browser funktioniert.“ Die Ressource zum Web
+    sagt dem Assistenten, dass im Web eine <code>.ics</code>-Datei entsteht,
+    statt in einen Kalender zu schreiben.
+  </li>
+  <li>
+    <strong>Aktualisieren.</strong> „Migriere diese App auf Version 9 des
+    Plugins.“ Der Assistent folgt der Ressource zur Migration. Die
+    <a href="/de/blog/migrate-capacitor-calendar-plugin-to-capacitor-9"
+      >Anleitung zur Migration auf Capacitor 9</a
+    >
+    erklärt dieselben Schritte für Menschen.
+  </li>
+</ul>
+
+<h2>Wie es weitergeht</h2>
+
+<ul>
+  <li>
+    <a
+      href="https://github.com/ebarooni/capacitor-calendar/blob/main/mcp/README.md"
+      >Das README des MCP-Servers</a
+    >
+    mit der vollständigen Einrichtung und der lokalen Entwicklung
+  </li>
+  <li>
+    <a href="https://ebarooni.github.io/capacitor-calendar/">Dokumentation</a>
+    mit Anleitungen und der vollständigen API-Referenz
+  </li>
+  <li>
+    <a href="/de/blog/add-events-to-native-calendar-capacitor"
+      >Termine im nativen Kalender anlegen mit Capacitor</a
+    >, wenn du neu beim Plugin bist
+  </li>
+  <li>
+    <a href="/de/blog/create-and-edit-calendars-ionic-capacitor"
+      >Kalender anlegen und bearbeiten in Ionic- und Capacitor-Apps</a
+    >
+  </li>
+  <li>
+    <a href="/de/plugins/capacitor-calendar">Die Seite zu Capacitor Calendar</a>
+    auf dieser Website
+  </li>
+</ul>

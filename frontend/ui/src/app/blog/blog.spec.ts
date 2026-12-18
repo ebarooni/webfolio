@@ -75,17 +75,17 @@ describe('BlogComponent', () => {
 
     expect(text).toContain(postText(BLOG_POSTS[0].slug).title);
     expect(text).toContain(postText(BLOG_POSTS[0].slug).summary);
-    expect(text).toContain('6 min read');
+    expect(text).toContain('5 min read');
   });
 
   it('should format the dates for the active language', () => {
-    expect(rows()[0].textContent).toContain('Dec 2, 2026');
+    expect(rows()[0].textContent).toContain('Dec 18, 2026');
 
     TestBed.inject(TranslocoService).setActiveLang('de');
     fixture.detectChanges();
 
-    expect(rows()[0].textContent).toContain('2. Dez. 2026');
-    expect(rows()[0].textContent).toContain('6 Min. Lesezeit');
+    expect(rows()[0].textContent).toContain('18. Dez. 2026');
+    expect(rows()[0].textContent).toContain('5 Min. Lesezeit');
   });
 
   it('should show the topics of each post', () => {
@@ -95,6 +95,7 @@ describe('BlogComponent', () => {
       'Guide',
       'Capacitor',
       'Ionic',
+      'AI',
     ]);
   });
 
