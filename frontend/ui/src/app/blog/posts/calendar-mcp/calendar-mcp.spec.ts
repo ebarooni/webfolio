@@ -67,6 +67,21 @@ describe('CalendarMcpPost', () => {
         expect(text(render())).toContain(IMAGE);
       });
 
+      it('names the plugin and server versions it is based on', () => {
+        const fixture = render();
+        const note = (
+          fixture.debugElement.query(By.css('p strong')).parent
+            ?.nativeElement as HTMLElement
+        ).textContent;
+        const image = /capacitor-calendar-mcp:(\d+\.\d+\.\d+)/.exec(
+          text(fixture),
+        )?.[1];
+
+        expect(note).toMatch(/\b9\.\d+\.\d+\b/);
+        expect(image).toBeDefined();
+        expect(note).toContain(image);
+      });
+
       it('shows the setup of each client with the same URL', () => {
         const content = text(render());
 
@@ -94,6 +109,7 @@ describe('CalendarMcpPost', () => {
             `${prefix}/blog/migrate-capacitor-calendar-plugin-to-capacitor-9`,
             `${prefix}/plugins/capacitor-calendar`,
             'https://modelcontextprotocol.io',
+            'https://www.npmjs.com/package/@ebarooni/capacitor-calendar',
             'https://github.com/ebarooni/capacitor-calendar/blob/main/mcp/README.md',
             'https://github.com/ebarooni/capacitor-calendar/pkgs/container/capacitor-calendar-mcp',
           ]),
