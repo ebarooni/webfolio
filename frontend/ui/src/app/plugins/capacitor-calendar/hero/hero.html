@@ -64,6 +64,18 @@
           <app-brand-icon brand="npm" />
         </a>
       </div>
+
+      @if (guideCount > 0) {
+        <a
+          class="guides-link focus-ring"
+          [routerLink]="pageLink | localizePath"
+          [fragment]="guidesId"
+        >
+          <span class="guides-count">{{ guideCount }}</span>
+          {{ guideCount === 1 ? copy().guidesOne : copy().guidesMany }}
+          <app-arrow-icon direction="down" />
+        </a>
+      }
     </div>
 
     <app-hero-visual />

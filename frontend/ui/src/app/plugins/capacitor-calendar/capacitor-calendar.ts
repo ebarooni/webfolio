@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 
 import { CapacitorCalendarCallToAction } from './call-to-action/call-to-action';
 import { CapacitorCalendarFaq } from './faq/faq';
+import { CapacitorCalendarGuides } from './guides/guides';
 import { CapacitorCalendarHero } from './hero/hero';
 import { CapacitorCalendarQuickStart } from './quick-start/quick-start';
 import { CapacitorCalendarResources } from './resources/resources';
@@ -17,6 +18,7 @@ import { CapacitorCalendarResources } from './resources/resources';
   imports: [
     CapacitorCalendarCallToAction,
     CapacitorCalendarFaq,
+    CapacitorCalendarGuides,
     CapacitorCalendarHero,
     CapacitorCalendarQuickStart,
     CapacitorCalendarResources,

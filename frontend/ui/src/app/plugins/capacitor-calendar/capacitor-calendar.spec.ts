@@ -9,6 +9,7 @@ import {
   localizationTestingModule,
 } from '../../../testing/localization-testing';
 import { pageRoutesOf } from '../../../testing/page-routes';
+import { postsAbout } from '../../blog/post-catalog';
 import { serverRoutes } from '../../app.routes.server';
 import { languages } from '../../config/languages';
 import { Route } from '../../config/route';
@@ -122,6 +123,22 @@ describe('CapacitorCalendarPage', () => {
         '/blog/create-and-edit-calendars-ionic-capacitor',
         '/blog/migrate-capacitor-calendar-plugin-to-capacitor-9',
       ]),
+    );
+  });
+
+  it('shows the blog posts after the quick start and links them from the hero', () => {
+    const page = fixture.nativeElement as HTMLElement;
+    const sections = [...page.children].map((child) => child.tagName);
+    const heroLink = page.querySelector('.guides-link');
+
+    expect(sections.indexOf('APP-CAPACITOR-CALENDAR-GUIDES')).toBe(
+      sections.indexOf('APP-CAPACITOR-CALENDAR-QUICK-START') + 1,
+    );
+    expect(heroLink?.getAttribute('href')).toBe(
+      '/plugins/capacitor-calendar#guides',
+    );
+    expect(heroLink?.textContent).toContain(
+      `${postsAbout('capacitor-calendar').length}`,
     );
   });
 
