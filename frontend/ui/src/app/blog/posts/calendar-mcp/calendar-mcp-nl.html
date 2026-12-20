@@ -1,0 +1,351 @@
+<p>
+  AI-codeerassistenten schrijven snel code, maar bij een specifieke plug-in
+  gokken ze vaak. Ze halen methodenamen door elkaar, missen een verschil tussen
+  platforms of vergeten een sleutel in <code>Info.plist</code>, en de fout komt
+  pas op een echt toestel aan het licht.
+</p>
+
+<p>
+  <a href="/nl/plugins/capacitor-calendar">Capacitor Calendar</a> heeft daarom
+  een officiële MCP-server. Die geeft je assistent betrouwbare kennis over de
+  plug-in: de API met de ondersteunde platforms, de native instelling van de
+  machtigingen, de foutcodes en de migratiestappen. Deze handleiding laat zien
+  hoe je hem start, aan je AI-client koppelt en er in je Ionic- en
+  Capacitor-apps het meeste uit haalt.
+</p>
+
+<p>
+  <strong>Versies:</strong> deze handleiding is gebaseerd op versie 9.0.0 van de
+  plug-in en versie 1.4.0 van de MCP-server. Of er een nieuwere versie is, zie
+  je bij de
+  <a href="https://www.npmjs.com/package/@ebarooni/capacitor-calendar"
+    >nieuwste versie van de plug-in op npm</a
+  >
+  en de
+  <a
+    href="https://github.com/ebarooni/capacitor-calendar/pkgs/container/capacitor-calendar-mcp"
+    >nieuwste versie van de MCP-server</a
+  >.
+</p>
+
+<h2>Wat een MCP-server doet</h2>
+
+<p>
+  Het <a href="https://modelcontextprotocol.io">Model Context Protocol</a>
+  (MCP) is een open standaard waarmee AI-clients externe tools aanroepen en
+  documenten lezen. Heeft je assistent een feit over de plug-in nodig, dan
+  vraagt hij het aan de server in plaats van te vertrouwen op wat hij uit zijn
+  training weet.
+</p>
+
+<p>
+  De MCP-server van Capacitor Calendar levert alleen kennis over de plug-in. Hij
+  draait op je eigen computer en komt nooit aan je agenda's of de gegevens van
+  je app.
+</p>
+
+<h2>Wat de server biedt</h2>
+
+<p>De server heeft drie soorten bouwstenen.</p>
+
+<h3>Tools</h3>
+
+<div class="table-scroll table-text" tabindex="0">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Tool</th>
+        <th scope="col">Wat hij doet</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row"><code>getMethod</code></th>
+        <td>
+          Geeft de TypeScript-signatuur, de beschrijving, de ondersteunde
+          platforms en de eerste versie van één methode
+        </td>
+      </tr>
+      <tr>
+        <th scope="row"><code>listMethods</code></th>
+        <td>Toont alle methoden, desgewenst voor één platform</td>
+      </tr>
+      <tr>
+        <th scope="row"><code>searchMethods</code></th>
+        <td>Zoekt methoden op trefwoord, desgewenst voor één platform</td>
+      </tr>
+      <tr>
+        <th scope="row"><code>validateAndroidManifest</code></th>
+        <td>
+          Controleert de agendamachtigingen in een
+          <code>AndroidManifest.xml</code>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row"><code>validateInfoPlist</code></th>
+        <td>
+          Controleert de sleutels voor agenda's en herinneringen in een
+          <code>Info.plist</code>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Resources</h3>
+
+<div class="table-scroll table-text" tabindex="0">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Resource</th>
+        <th scope="col">Wat erin staat</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row"><code>docs://permissions/android</code></th>
+        <td>De vereiste regels in <code>AndroidManifest.xml</code></td>
+      </tr>
+      <tr>
+        <th scope="row"><code>docs://permissions/ios</code></th>
+        <td>
+          De vereiste sleutels in <code>Info.plist</code> voor agenda's en
+          herinneringen
+        </td>
+      </tr>
+      <tr>
+        <th scope="row"><code>docs://web-behavior</code></th>
+        <td>
+          Hoe de plug-in op het web werkt: <code>.ics</code>-bestanden, geen
+          machtigings-API's
+        </td>
+      </tr>
+      <tr>
+        <th scope="row"><code>docs://error-codes</code></th>
+        <td>De foutcodes <code>EB-CLDR-NNNN</code> en wanneer ze optreden</td>
+      </tr>
+      <tr>
+        <th scope="row"><code>docs://migration/9</code></th>
+        <td>
+          De brekende wijzigingen van versie 9 en de migratie vanaf versie 8
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Prompts</h3>
+
+<div class="table-scroll table-text" tabindex="0">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Prompt</th>
+        <th scope="col">Waarbij hij helpt</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row"><code>choose-access-level</code></th>
+        <td>Raadt het juiste toegangsniveau aan voor de methoden van je app</td>
+      </tr>
+      <tr>
+        <th scope="row"><code>debug-permission-denied</code></th>
+        <td>Zoekt uit waarom de agendamachtiging altijd geweigerd wordt</td>
+      </tr>
+      <tr>
+        <th scope="row"><code>setup-for-platform</code></th>
+        <td>
+          Loopt de native instelling van de machtigingen voor één platform door
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Stap 1: Start de server met Docker</h2>
+
+<p>
+  De server staat als container-image in de GitHub Container Registry. Met
+  Docker start je hem met één commando:
+</p>
+
+<pre><code>docker run --rm -d --name capacitor-calendar-mcp -p 8080:8080 ghcr.io/ebarooni/capacitor-calendar-mcp:1.4.0</code></pre>
+
+<p>
+  De server luistert nu op <code>http://localhost:8080/mcp</code>. Gebruik
+  altijd een vaste versietag zoals deze. De
+  <a
+    href="https://github.com/ebarooni/capacitor-calendar/pkgs/container/capacitor-calendar-mcp"
+    >pakketpagina</a
+  >
+  toont alle versies, zodat je bewust bijwerkt.
+</p>
+
+<p>
+  Is poort 8080 al in gebruik, koppel de server dan aan een andere poort en
+  gebruik die poort hieronder in de instellingen van je client:
+</p>
+
+<pre><code>docker run --rm -d --name capacitor-calendar-mcp -p 9090:8080 ghcr.io/ebarooni/capacitor-calendar-mcp:1.4.0</code></pre>
+
+<p>Zo stop je de server weer:</p>
+
+<pre><code>docker stop capacitor-calendar-mcp</code></pre>
+
+<h2>Stap 2: Koppel je AI-client</h2>
+
+<p>
+  De server spreekt standaard-MCP via HTTP. Hij werkt dus met elke AI-client,
+  editor of agent-harness die MCP-servers ondersteunt. Claude Code, Cursor en
+  GitHub Copilot hieronder zijn alleen voorbeelden. Voeg bij elke andere client
+  een MCP-server van het type <code>http</code> toe met de URL
+  <code>http://localhost:8080/mcp</code>, zoals de documentatie van die client
+  beschrijft.
+</p>
+
+<h3>Claude Code</h3>
+
+<p>Voer dit commando uit in je terminal:</p>
+
+<pre><code>claude mcp add-json capacitor-calendar '&#123;"type":"http","url":"http://localhost:8080/mcp"&#125;'</code></pre>
+
+<p>
+  Daarmee staat de server klaar in al je projecten. Wil je hem alleen in het
+  huidige project, voeg dan <code>--scope project</code> toe.
+</p>
+
+<h3>Cursor</h3>
+
+<p>
+  Zet de server in <code>~/.cursor/mcp.json</code> voor alle projecten, of in
+  <code>.cursor/mcp.json</code> in de hoofdmap van je project:
+</p>
+
+<pre><code>&#123;
+  "mcpServers": &#123;
+    "capacitor-calendar": &#123;
+      "type": "http",
+      "url": "http://localhost:8080/mcp"
+    &#125;
+  &#125;
+&#125;</code></pre>
+
+<h3>GitHub Copilot</h3>
+
+<p>
+  Open de MCP-configuratie van Copilot. In VS Code voer je
+  <strong>MCP: Open User Configuration</strong> uit in het opdrachtpalet. In
+  JetBrains-IDE's klik je op het GitHub Copilot-icoon en dan op
+  <strong>Edit Settings &gt; MCP Servers &gt; Configure</strong>. Voeg de server
+  toe:
+</p>
+
+<pre><code>&#123;
+  "servers": &#123;
+    "capacitor-calendar": &#123;
+      "type": "http",
+      "url": "http://localhost:8080/mcp"
+    &#125;
+  &#125;
+&#125;</code></pre>
+
+<h2>Stap 3: Controleer de verbinding</h2>
+
+<p>
+  Start je AI-client opnieuw en stel een vraag die alleen de server betrouwbaar
+  kan beantwoorden:
+</p>
+
+<blockquote>
+  <p>Which &#64;ebarooni/capacitor-calendar methods are iOS-only?</p>
+</blockquote>
+
+<p>
+  Noemt het antwoord precies de methoden voor herinneringen, dan heeft de client
+  de server bereikt. Klinkt het algemeen, controleer dan met
+  <code>docker ps</code> of de container draait, en of de poort in je client
+  overeenkomt met de poort van de server.
+</p>
+
+<h2>Wat je de assistent kunt vragen</h2>
+
+<p>
+  Je hoeft de tools niet bij naam te noemen. Vraag het in gewone woorden, en de
+  assistent kiest zelf de juiste tool of resource. Deze vragen werken goed:
+</p>
+
+<ul>
+  <li>
+    <strong>Een nieuwe app instellen.</strong> “Stel de agendamachtigingen voor
+    iOS en Android in dit project in.” De assistent leest de resources over
+    machtigingen en past <code>Info.plist</code> en
+    <code>AndroidManifest.xml</code> voor je aan.
+  </li>
+  <li>
+    <strong>Een bestaande instelling controleren.</strong> “Controleer mijn
+    Info.plist voor de Capacitor Calendar-plug-in.” De tool
+    <code>validateInfoPlist</code> meldt ontbrekende of verkeerde sleutels nog
+    voordat je op een toestel test.
+  </li>
+  <li>
+    <strong>Om minder toegang vragen.</strong> “Ik maak alleen afspraken aan.
+    Welk toegangsniveau heb ik nodig?” De prompt
+    <code>choose-access-level</code> vergelijkt de methoden die je aanroept met
+    de toegangsniveaus, zodat je gebruikers niet om meer vraagt dan nodig.
+  </li>
+  <li>
+    <strong>Een geweigerde machtiging oplossen.</strong> “De agendamachtiging
+    wordt op iOS altijd geweigerd.” De prompt
+    <code>debug-permission-denied</code> loopt de gebruikelijke oorzaken stap
+    voor stap door.
+  </li>
+  <li>
+    <strong>Een fout begrijpen.</strong> “Wat betekent EB-CLDR-0100?” De
+    resource over foutcodes legt elke code uit en hoe je ermee omgaat.
+  </li>
+  <li>
+    <strong>Het web ondersteunen.</strong> “Voeg een knop toe om in de agenda op
+    te slaan die ook in de browser werkt.” De resource over het web vertelt de
+    assistent dat het web een <code>.ics</code>-bestand maakt in plaats van in
+    een agenda te schrijven.
+  </li>
+  <li>
+    <strong>Bijwerken.</strong> “Migreer deze app naar versie 9 van de plug-in.”
+    De assistent volgt de resource over de migratie. De
+    <a href="/nl/blog/migrate-capacitor-calendar-plugin-to-capacitor-9"
+      >handleiding voor de migratie naar Capacitor 9</a
+    >
+    legt dezelfde stappen uit voor mensen.
+  </li>
+</ul>
+
+<h2>Hoe verder</h2>
+
+<ul>
+  <li>
+    <a
+      href="https://github.com/ebarooni/capacitor-calendar/blob/main/mcp/README.md"
+      >De README van de MCP-server</a
+    >, met de volledige installatie en lokale ontwikkeling
+  </li>
+  <li>
+    <a href="https://ebarooni.github.io/capacitor-calendar/">Documentatie</a>
+    met handleidingen en de volledige API-referentie
+  </li>
+  <li>
+    <a href="/nl/blog/add-events-to-native-calendar-capacitor"
+      >Afspraken toevoegen aan de native agenda met Capacitor</a
+    >, als je nieuw bent met de plug-in
+  </li>
+  <li>
+    <a href="/nl/blog/create-and-edit-calendars-ionic-capacitor"
+      >Agenda's maken en bewerken in Ionic- en Capacitor-apps</a
+    >
+  </li>
+  <li>
+    <a href="/nl/plugins/capacitor-calendar">De Capacitor Calendar-pagina</a>
+    op deze website
+  </li>
+</ul>
