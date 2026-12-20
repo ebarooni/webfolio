@@ -6,6 +6,7 @@ export enum Posts {
   CAPACITOR_CALENDAR,
   CALENDAR_MANAGEMENT,
   CAPACITOR_9_MIGRATION,
+  CALENDAR_MCP,
 }
 
 /**
@@ -19,6 +20,7 @@ export const POST_TAGS = [
   'ionic',
   'angular',
   'hosting',
+  'ai',
 ] as const;
 
 export const MAX_TAGS_PER_POST = 4;
@@ -112,6 +114,14 @@ const UNSORTED_POSTS: readonly BlogPostPreview[] = [
     readTime: 6,
     slug: 'migrate-capacitor-calendar-plugin-to-capacitor-9',
     tags: ['guide', 'capacitor', 'ionic'],
+  },
+  {
+    date: new Date('2026-12-18'),
+    id: Posts.CALENDAR_MCP,
+    languages: ['en', 'de', 'nl'],
+    readTime: 5,
+    slug: 'capacitor-calendar-mcp-server-ai-coding-assistants',
+    tags: ['guide', 'capacitor', 'ionic', 'ai'],
   },
 ];
 

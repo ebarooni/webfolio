@@ -60,6 +60,12 @@
     color: var(--color-muted);
   }
 
+  .post-prose :where(blockquote) {
+    padding-left: 1rem;
+    border-left: 3px solid var(--color-primary);
+    color: var(--color-ink);
+  }
+
   .post-prose :where(strong) {
     font-weight: 600;
     color: var(--color-ink);
@@ -143,6 +149,15 @@
     text-align: left;
     vertical-align: top;
     white-space: nowrap;
+  }
+
+  /*
+   * A table with sentences in its cells: the text cells wrap, and the
+   * table scrolls only on narrow screens.
+   */
+  .post-prose :where(.table-text td) {
+    min-width: 15rem;
+    white-space: normal;
   }
 
   .post-prose :where(thead th) {

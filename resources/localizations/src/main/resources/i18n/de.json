@@ -166,7 +166,8 @@
       "capacitor": "Capacitor",
       "ionic": "Ionic",
       "angular": "Angular",
-      "hosting": "Hosting"
+      "hosting": "Hosting",
+      "ai": "KI"
     },
     "tagsLabel": "Themen",
     "filterLabel": "Artikel nach Thema filtern",
@@ -197,6 +198,10 @@
       "migrate-capacitor-calendar-plugin-to-capacitor-9": {
         "title": "Capacitor Calendar Plugin auf Capacitor 9 migrieren",
         "summary": "Capacitor Calendar für Capacitor 9 aktualisieren: neue Mindestversionen für iOS und Android, neue Ergebnis-Keys mit Code vorher und nachher, plus Checkliste."
+      },
+      "capacitor-calendar-mcp-server-ai-coding-assistants": {
+        "title": "So nutzt du den MCP-Server von Capacitor Calendar mit KI-Coding-Assistenten",
+        "summary": "Gib Claude Code, Cursor, GitHub Copilot und jedem anderen MCP-Client verlässliches Wissen über das Capacitor-Calendar-Plugin: offiziellen MCP-Server mit Docker starten, Client verbinden und bessere Fragen stellen."
       }
     },
     "translationMissing": "Dieser Artikel ist noch nicht übersetzt. Du liest das englische Original."
