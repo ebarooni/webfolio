@@ -48,6 +48,7 @@ describe('post catalog', () => {
         Posts.CAPACITOR_CALENDAR,
         Posts.CALENDAR_MANAGEMENT,
         Posts.CAPACITOR_9_MIGRATION,
+        Posts.CALENDAR_MCP,
       ]),
     );
     expect(ids).not.toContain(Posts.VPS_HOSTING);

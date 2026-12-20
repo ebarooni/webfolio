@@ -119,6 +119,7 @@ const UNSORTED_POSTS: readonly BlogPostPreview[] = [
     date: new Date('2026-12-18'),
     id: Posts.CALENDAR_MCP,
     languages: ['en', 'de', 'nl'],
+    products: ['capacitor-calendar'],
     readTime: 5,
     slug: 'capacitor-calendar-mcp-server-ai-coding-assistants',
     tags: ['guide', 'capacitor', 'ionic', 'ai'],
