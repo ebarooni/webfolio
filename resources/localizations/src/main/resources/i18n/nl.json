@@ -201,7 +201,7 @@
       },
       "capacitor-calendar-mcp-server-ai-coding-assistants": {
         "title": "Zo gebruik je de MCP-server van Capacitor Calendar met AI-codeerassistenten",
-        "summary": "Geef Claude Code, Cursor en GitHub Copilot betrouwbare kennis over de Capacitor Calendar-plug-in: start de officiële MCP-server met Docker, koppel je client en stel betere vragen."
+        "summary": "Geef Claude Code, Cursor, GitHub Copilot en elke andere MCP-client betrouwbare kennis over de Capacitor Calendar-plug-in: start de officiële MCP-server met Docker, koppel je client en stel betere vragen."
       }
     },
     "translationMissing": "Dit artikel is nog niet vertaald. Je leest het Engelse origineel."

@@ -10,8 +10,8 @@
   een officiële MCP-server. Die geeft je assistent betrouwbare kennis over de
   plug-in: de API met de ondersteunde platforms, de native instelling van de
   machtigingen, de foutcodes en de migratiestappen. Deze handleiding laat zien
-  hoe je hem start, Claude Code, Cursor of GitHub Copilot koppelt en er in je
-  Ionic- en Capacitor-apps het meeste uit haalt.
+  hoe je hem start, aan je AI-client koppelt en er in je Ionic- en
+  Capacitor-apps het meeste uit haalt.
 </p>
 
 <p>
@@ -195,6 +195,15 @@
 <pre><code>docker stop capacitor-calendar-mcp</code></pre>
 
 <h2>Stap 2: Koppel je AI-client</h2>
+
+<p>
+  De server spreekt standaard-MCP via HTTP. Hij werkt dus met elke AI-client,
+  editor of agent-harness die MCP-servers ondersteunt. Claude Code, Cursor en
+  GitHub Copilot hieronder zijn alleen voorbeelden. Voeg bij elke andere client
+  een MCP-server van het type <code>http</code> toe met de URL
+  <code>http://localhost:8080/mcp</code>, zoals de documentatie van die client
+  beschrijft.
+</p>
 
 <h3>Claude Code</h3>
 

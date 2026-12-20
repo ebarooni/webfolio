@@ -10,8 +10,8 @@
   MCP server to fix that. It gives your assistant grounded knowledge of the
   plugin: the API with its supported platforms, the native permission setup, the
   error codes and the migration steps. This guide shows you how to run it,
-  connect Claude Code, Cursor or GitHub Copilot, and get the most out of it in
-  your Ionic and Capacitor apps.
+  connect your AI client, and get the most out of it in your Ionic and Capacitor
+  apps.
 </p>
 
 <p>
@@ -190,6 +190,14 @@
 <pre><code>docker stop capacitor-calendar-mcp</code></pre>
 
 <h2>Step 2: Connect Your AI Client</h2>
+
+<p>
+  The server speaks standard MCP over HTTP, so it works with any AI client,
+  editor or agent harness that supports MCP servers. Claude Code, Cursor and
+  GitHub Copilot below are only examples. For any other client, add an MCP
+  server of type <code>http</code> with the URL
+  <code>http://localhost:8080/mcp</code>, as its documentation describes.
+</p>
 
 <h3>Claude Code</h3>
 
