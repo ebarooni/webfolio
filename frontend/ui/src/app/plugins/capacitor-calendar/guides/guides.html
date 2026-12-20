@@ -1,0 +1,63 @@
+<section
+  class="page-container py-20 lg:py-28"
+  [id]="sectionId"
+  aria-labelledby="guides-title"
+>
+  <div class="heading-row">
+    <app-section-heading
+      [label]="copy().label"
+      [title]="copy().title"
+      [lead]="copy().lead"
+      headingId="guides-title"
+    />
+    <a
+      class="all-posts focus-ring"
+      [routerLink]="blogLink | localizePath"
+      [queryParams]="{ tag: 'capacitor' }"
+    >
+      {{ copy().allPosts }}
+      <app-arrow-icon />
+    </a>
+  </div>
+
+  <ul class="grid" *transloco="let t; prefix: 'blog'">
+    @for (post of posts; track post.slug; let first = $first) {
+      <li class="scroll-reveal" [class.featured]="first && featureNewest">
+        <article class="card">
+          <p class="meta">
+            @if (first) {
+              <span class="newest">{{ copy().newest }}</span>
+            }
+            <time class="nowrap" [attr.datetime]="post.date.toISOString()">{{
+              post.date | shortDate: language()
+            }}</time>
+            <!-- The dot stays with the read time when the line wraps. -->
+            <span class="nowrap"
+              ><span aria-hidden="true">·&nbsp;</span
+              >{{ t('readTime', { minutes: post.readTime }) }}</span
+            >
+          </p>
+
+          <h3 class="title">
+            <!-- The link covers the whole card. Its name is only the title. -->
+            <a
+              class="card-link"
+              [routerLink]="postLinkBase + post.slug | localizePath"
+              >{{ t('posts.' + post.slug + '.title') }}</a
+            >
+          </h3>
+
+          <p class="summary">{{ t('posts.' + post.slug + '.summary') }}</p>
+
+          <div class="footer">
+            <app-post-tags [tags]="post.tags" />
+            <span class="read" aria-hidden="true">
+              {{ copy().readGuide }}
+              <app-arrow-icon />
+            </span>
+          </div>
+        </article>
+      </li>
+    }
+  </ul>
+</section>

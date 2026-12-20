@@ -28,6 +28,14 @@ export const MAX_TAGS_PER_POST = 4;
 export type PostTag = (typeof POST_TAGS)[number];
 
 /**
+ * The products that have their own landing page. A post about one of
+ * them shows on that page, so a new post needs no change there.
+ */
+export const POST_PRODUCTS = ['capacitor-calendar'] as const;
+
+export type PostProduct = (typeof POST_PRODUCTS)[number];
+
+/**
  * The known topics among the values, once each, in the order of
  * POST_TAGS. Anything else is left out.
  */
@@ -46,6 +54,8 @@ export type BlogPostPreview = Readonly<{
    * engines get the English page as the canonical one.
    */
   languages: readonly Language[];
+  /** The products the post is about. Leave it out for other posts. */
+  products?: readonly PostProduct[];
   readTime: number;
   slug: string;
   /**
@@ -81,6 +91,7 @@ const UNSORTED_POSTS: readonly BlogPostPreview[] = [
     date: new Date('2026-11-20'),
     id: Posts.CAPACITOR_CALENDAR,
     languages: ['en', 'de', 'nl'],
+    products: ['capacitor-calendar'],
     readTime: 5,
     slug: 'add-events-to-native-calendar-capacitor',
     tags: ['guide', 'capacitor', 'ionic'],
@@ -89,6 +100,7 @@ const UNSORTED_POSTS: readonly BlogPostPreview[] = [
     date: new Date('2026-11-28'),
     id: Posts.CALENDAR_MANAGEMENT,
     languages: ['en', 'de', 'nl'],
+    products: ['capacitor-calendar'],
     readTime: 6,
     slug: 'create-and-edit-calendars-ionic-capacitor',
     tags: ['guide', 'capacitor', 'ionic'],
@@ -98,6 +110,7 @@ const UNSORTED_POSTS: readonly BlogPostPreview[] = [
     date: new Date('2026-12-02'),
     id: Posts.CAPACITOR_9_MIGRATION,
     languages: ['en', 'de', 'nl'],
+    products: ['capacitor-calendar'],
     readTime: 6,
     slug: 'migrate-capacitor-calendar-plugin-to-capacitor-9',
     tags: ['guide', 'capacitor', 'ionic'],
@@ -106,6 +119,7 @@ const UNSORTED_POSTS: readonly BlogPostPreview[] = [
     date: new Date('2026-12-18'),
     id: Posts.CALENDAR_MCP,
     languages: ['en', 'de', 'nl'],
+    products: ['capacitor-calendar'],
     readTime: 5,
     slug: 'capacitor-calendar-mcp-server-ai-coding-assistants',
     tags: ['guide', 'capacitor', 'ionic', 'ai'],
@@ -118,4 +132,9 @@ export const BLOG_POSTS: readonly BlogPostPreview[] = [...UNSORTED_POSTS].sort(
 
 export function findPostBySlug(slug: string): BlogPostPreview | undefined {
   return BLOG_POSTS.find((post) => post.slug === slug);
+}
+
+/** The posts about one product, newest first. */
+export function postsAbout(product: PostProduct): readonly BlogPostPreview[] {
+  return BLOG_POSTS.filter((post) => post.products?.includes(product));
 }

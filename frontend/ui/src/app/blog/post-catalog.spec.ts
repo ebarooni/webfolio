@@ -5,6 +5,8 @@ import {
   findPostBySlug,
   inTagOrder,
   MAX_TAGS_PER_POST,
+  Posts,
+  postsAbout,
 } from './post-catalog';
 
 describe('post catalog', () => {
@@ -36,5 +38,22 @@ describe('post catalog', () => {
 
   it('should find no post for an unknown slug', () => {
     expect(findPostBySlug('unknown')).toBeUndefined();
+  });
+
+  it('should list the posts about a product, newest first', () => {
+    const ids = postsAbout('capacitor-calendar').map((post) => post.id);
+
+    expect(ids).toEqual(
+      expect.arrayContaining([
+        Posts.CAPACITOR_CALENDAR,
+        Posts.CALENDAR_MANAGEMENT,
+        Posts.CAPACITOR_9_MIGRATION,
+        Posts.CALENDAR_MCP,
+      ]),
+    );
+    expect(ids).not.toContain(Posts.VPS_HOSTING);
+    expect(postsAbout('capacitor-calendar')).toEqual(
+      BLOG_POSTS.filter((post) => ids.includes(post.id)),
+    );
   });
 });
