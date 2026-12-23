@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
@@ -5,6 +7,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { localizationTestingModule } from '../../../testing/localization-testing';
 import { Route } from '../../config/route';
+import { PluginFigures } from './plugin-figures/plugin-figures';
 import { ProductCards } from './product-cards';
 
 const RELEASE_FACT_PATTERN = /\d+(\.\d+)?k\b|\bv?\d+\.\d+\.\d+\b/i;
@@ -31,7 +34,11 @@ describe('ProductCards', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ProductCards, localizationTestingModule()],
-      providers: [provideRouter([])],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductCards);
@@ -47,15 +54,13 @@ describe('ProductCards', () => {
     expect(cards()[1].textContent).toContain('Bookmark Status');
   });
 
-  it('should load the plugin numbers as live badges', () => {
-    const badges = fixture.debugElement
-      .queryAll(By.css('img[src^="https://img.shields.io/"]'))
-      .map((badge) => badge.nativeElement as HTMLImageElement);
+  it('should show the live figures on the plugin card only', () => {
+    const figures = fixture.debugElement
+      .queryAll(By.directive(PluginFigures))
+      .map((element) => element.nativeElement as HTMLElement);
 
-    expect(badges.map((badge) => badge.alt)).toEqual([
-      'npm downloads per month',
-      'GitHub stars',
-    ]);
+    expect(figures).toHaveLength(1);
+    expect(cards()[0].contains(figures[0])).toBe(true);
   });
 
   it('should not hold numbers that change with a release', () => {
