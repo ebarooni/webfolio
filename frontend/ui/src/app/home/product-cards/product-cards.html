@@ -21,28 +21,7 @@
       <h3 class="card-title">Capacitor Calendar</h3>
       <p class="max-w-[42ch]">{{ t('calendar.pitch') }}</p>
 
-      <p
-        class="mt-auto flex flex-wrap gap-2 pt-2"
-        [attr.aria-label]="t('calendar.badgesLabel')"
-      >
-        <!-- NgOptimizedImage needs a width. A live badge has no fixed width. -->
-        <!-- eslint-disable @angular-eslint/template/prefer-ngsrc -->
-        <img
-          [src]="downloadsBadge"
-          [alt]="t('calendar.downloadsBadge')"
-          height="20"
-          loading="lazy"
-          decoding="async"
-        />
-        <img
-          [src]="starsBadge"
-          [alt]="t('calendar.starsBadge')"
-          height="20"
-          loading="lazy"
-          decoding="async"
-        />
-        <!-- eslint-enable @angular-eslint/template/prefer-ngsrc -->
-      </p>
+      <app-plugin-figures class="mt-auto" />
 
       <span class="card-link">
         {{ t('calendar.link') }}
