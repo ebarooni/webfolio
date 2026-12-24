@@ -79,12 +79,13 @@ public class PluginStatsCollector {
     try {
       Long value = source.get();
 
-      // An answer without the number is as good as no answer.
-      if (value != null) {
+      // An answer without a number is no answer. Zero is an error of the source: the plugin has
+      // downloads and stars. It must not replace the last good number.
+      if (value != null && value > 0) {
         return new Reading(value, Instant.now());
       }
 
-      LOGGER.log(Level.WARNING, "The answer for {0} has no number", name);
+      LOGGER.log(Level.WARNING, "The answer for {0} has no usable number", name);
     } catch (RuntimeException e) {
       LOGGER.log(Level.WARNING, "Could not read {0}: {1}", new Object[] {name, e.getMessage()});
     }

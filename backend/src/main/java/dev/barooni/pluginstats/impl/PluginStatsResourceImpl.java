@@ -2,6 +2,7 @@ package dev.barooni.pluginstats.impl;
 
 import dev.barooni.pluginstats.PluginStatsCollector;
 import dev.barooni.pluginstats.PluginStatsResource;
+import dev.barooni.pluginstats.dto.PluginStats;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.CacheControl;
 import jakarta.ws.rs.core.Response;
@@ -16,9 +17,17 @@ public class PluginStatsResourceImpl implements PluginStatsResource {
 
   @Override
   public Response getPluginStats() {
+    PluginStats stats = collector.current(Instant.now());
     CacheControl cacheControl = new CacheControl();
-    cacheControl.setMaxAge(BROWSER_CACHE_SECONDS);
+    cacheControl.setNoTransform(false);
 
-    return Response.ok(collector.current(Instant.now())).cacheControl(cacheControl).build();
+    // Right after a start the numbers can be missing for a moment. A browser must not keep that.
+    if (stats.monthlyDownloads() == null || stats.stars() == null) {
+      cacheControl.setNoStore(true);
+    } else {
+      cacheControl.setMaxAge(BROWSER_CACHE_SECONDS);
+    }
+
+    return Response.ok(stats).cacheControl(cacheControl).build();
   }
 }

@@ -8,6 +8,9 @@ import { parsePluginStats } from './plugin-stats';
 
 export const PLUGIN_STATS_URL = '/api/v1/plugin-stats';
 
+// A no-break space is as high as a number.
+const NO_NUMBER_YET = '\u00a0';
+
 /*
  * The npm downloads and GitHub stars of Capacitor Calendar. The server
  * knows the numbers, so the browser never connects to npm or GitHub. A
@@ -19,6 +22,7 @@ export const PLUGIN_STATS_URL = '/api/v1/plugin-stats';
   templateUrl: './plugin-figures.html',
   styleUrl: './plugin-figures.css',
   host: {
+    '[class.is-empty]': 'figures().length === 0',
     '[class.is-waiting]': 'isWaiting()',
   },
 })
@@ -32,13 +36,21 @@ export class PluginFigures {
     { parse: parsePluginStats },
   );
 
-  // The room for the numbers is kept until the answer is there, so the
-  // page does not jump. The prerendered page waits too.
+  // The prerendered page waits too.
   readonly isWaiting = computed(
     () => !this.isBrowser || this.stats.isLoading(),
   );
 
   readonly figures = computed(() => {
+    // Hidden labels keep the exact room of the figures, on one line or on
+    // two, so the page does not jump when the numbers arrive.
+    if (this.isWaiting()) {
+      return [
+        { id: 'downloads', text: NO_NUMBER_YET },
+        { id: 'stars', text: NO_NUMBER_YET },
+      ];
+    }
+
     if (!this.stats.hasValue()) {
       return [];
     }

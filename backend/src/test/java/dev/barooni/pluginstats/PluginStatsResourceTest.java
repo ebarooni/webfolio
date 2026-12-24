@@ -8,7 +8,6 @@ import static dev.barooni.Constants.API;
 import static dev.barooni.Constants.PLUGIN_STATS;
 import static dev.barooni.Constants.V1;
 import static io.restassured.RestAssured.given;
-import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -57,7 +56,10 @@ class PluginStatsResourceTest {
 
   @Test
   void test01_numbersAreNullBeforeTheFirstReading() {
-    getStats().body("monthlyDownloads", nullValue()).body("stars", nullValue());
+    getStats()
+        .header(HttpHeaders.CACHE_CONTROL, equalTo("no-store"))
+        .body("monthlyDownloads", nullValue())
+        .body("stars", nullValue());
   }
 
   @Test
@@ -68,7 +70,7 @@ class PluginStatsResourceTest {
     sharedCollector.refresh();
 
     getStats()
-        .header(HttpHeaders.CACHE_CONTROL, containsString("max-age=300"))
+        .header(HttpHeaders.CACHE_CONTROL, equalTo("max-age=300"))
         .body("monthlyDownloads", equalTo(4321))
         .body("stars", equalTo(87));
   }
@@ -111,6 +113,19 @@ class PluginStatsResourceTest {
     PluginStats tooOld = collector.current(now.plus(MAX_AGE).plusSeconds(1));
     assertNull(tooOld.monthlyDownloads());
     assertNull(tooOld.stars());
+  }
+
+  @Test
+  void test06_zeroDoesNotReplaceTheLastNumber() {
+    stubNpm("{\"downloads\": 4321}");
+    stubGitHub("{\"stargazers_count\": 87}");
+
+    PluginStatsCollector collector = newCollector();
+    collector.refresh();
+    stubNpm("{\"downloads\": 0}");
+    collector.refresh();
+
+    assertEquals(new PluginStats(4321L, 87L), collector.current(Instant.now()));
   }
 
   private PluginStatsCollector newCollector() {

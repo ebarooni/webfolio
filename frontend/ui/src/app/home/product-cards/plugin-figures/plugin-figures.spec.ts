@@ -52,13 +52,19 @@ describe('PluginFigures', () => {
 
   it('should show both numbers with their labels', async () => {
     create();
-    expect(isWaiting()).toBe(true);
-
     await answer({ monthlyDownloads: 12345, stars: 87 });
 
     expect(isWaiting()).toBe(false);
     expect(texts('dd')).toEqual(['12,345', '87']);
     expect(texts('dt')).toEqual(['npm downloads/month', 'GitHub stars']);
+  });
+
+  it('should keep the room of the figures until the numbers arrive', () => {
+    create();
+
+    expect(isWaiting()).toBe(true);
+    expect(texts('dt')).toEqual(['npm downloads/month', 'GitHub stars']);
+    expect(texts('dd')).toEqual(['', '']);
   });
 
   it.each(['de', 'nl'] as const)(

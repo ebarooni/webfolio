@@ -1,30 +1,27 @@
 :host {
   display: block;
   padding-top: 0.5rem;
-
-  /*
-   * No figures: the element stays, because its auto margin keeps the link
-   * at the bottom. The negative margin takes back one gap of the card.
-   */
-  &:not(.is-waiting, :has(.figures)) {
-    margin-bottom: -0.875rem;
-    padding-top: 0;
-  }
 }
 
-/* As high as one row of figures with the padding above it. */
-:host(.is-waiting) {
-  min-height: 3.75rem;
+/*
+ * The element stays, because its auto margin keeps the link at the bottom.
+ * The negative margin takes back one gap of the card.
+ */
+:host(.is-empty) {
+  margin-bottom: -0.875rem;
+  padding-top: 0;
 }
 
 .figures {
   transition: opacity 300ms ease;
 
-  @starting-style {
-    opacity: 0;
-  }
-
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
+}
+
+/* The labels take their room, but nobody sees or hears them yet. */
+:host(.is-waiting) .figures {
+  visibility: hidden;
+  opacity: 0;
 }
