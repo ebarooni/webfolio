@@ -23,6 +23,8 @@ import { DEFAULT_LANGUAGE, isLanguage } from '../../config/languages';
 import { findPostBySlug } from '../post-catalog';
 import { postTitleTransitionName } from '../post-title-transition';
 import { POST_CONTENT } from '../posts/post-content';
+import { AuthorCard } from './author-card/author-card';
+import { NextPosts } from './next-posts/next-posts';
 
 type Heading = Readonly<{ id: string; text: string }>;
 
@@ -41,14 +43,17 @@ function toAnchorId(text: string): string {
   imports: [
     ArrowIcon,
     ArrowLink,
+    AuthorCard,
     LocalizePathPipe,
     NgComponentOutlet,
+    NextPosts,
     NgTemplateOutlet,
     RouterLink,
     ShortDate,
     TranslocoDirective,
   ],
   templateUrl: './post.html',
+  styleUrl: './post.css',
 })
 export class BlogPost {
   private readonly slug = toSignal(

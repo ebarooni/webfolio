@@ -1,0 +1,15 @@
+<section
+  *transloco="let t; prefix: 'blog.next'"
+  class="flex flex-col gap-6"
+  aria-labelledby="next-posts-title"
+>
+  <h2 id="next-posts-title" class="section-title">{{ t('title') }}</h2>
+
+  <ul class="grid gap-x-10 md:grid-cols-2">
+    @for (suggestion of suggestions(); track suggestion.post.id) {
+      <li>
+        <app-post-card [post]="suggestion.post" [kicker]="t(suggestion.kind)" />
+      </li>
+    }
+  </ul>
+</section>

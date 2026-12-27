@@ -1,0 +1,39 @@
+<article *transloco="let t; prefix: 'projects.plugin'" class="feature">
+  <div class="flex min-w-0 flex-col items-start gap-6">
+    <header class="flex items-center gap-3.5">
+      <span class="plugin-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
+          <path d="M3.5 10h17M8 3v4M16 3v4" />
+          <circle class="dot" cx="15.5" cy="15" r="1.6" />
+        </svg>
+      </span>
+      <div>
+        <h3 class="feature-title">Capacitor Calendar</h3>
+        <p class="text-sm text-muted">{{ t('kicker') }}</p>
+      </div>
+    </header>
+
+    @if (downloads(); as number) {
+      <p class="figure" [class.is-waiting]="isWaiting()">
+        <span class="figure-number">{{ number }}</span>
+        <span class="text-muted">{{ t('downloads') }}</span>
+      </p>
+    }
+
+    <p class="max-w-[42ch] text-[1.0625rem] text-pretty">{{ t('pitch') }}</p>
+
+    <a
+      appButton
+      class="after:absolute after:inset-0"
+      [routerLink]="pluginLink | localizePath"
+    >
+      {{ t('link') }}
+      <app-arrow-icon />
+    </a>
+  </div>
+
+  <div class="mx-auto w-full max-w-100 lg:mr-0">
+    <app-hero-visual />
+  </div>
+</article>

@@ -8,7 +8,7 @@ import { PageIntro } from '../page-intro/page-intro';
   templateUrl: './page-header.html',
 })
 export class PageHeader {
-  readonly eyebrow = input.required<string>();
+  readonly eyebrow = input('');
   readonly title = input.required<string>();
   readonly lead = input('');
 }

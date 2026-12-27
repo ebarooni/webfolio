@@ -9,6 +9,7 @@ import {
   postText,
 } from '../../../testing/localization-testing';
 import { BLOG_POSTS } from '../../blog/post-catalog';
+import { postsForHome } from '../../blog/post-suggestions';
 import { Route } from '../../config/route';
 import { LatestPosts } from './latest-posts';
 
@@ -35,13 +36,13 @@ describe('LatestPosts', () => {
     fixture.detectChanges();
   });
 
-  it('should show the two newest posts', () => {
-    expect(rowTexts()).toHaveLength(2);
+  it('should show the newest posts', () => {
+    expect(rowTexts()).toHaveLength(3);
     expect(rowTexts()[0]).toContain(postText(BLOG_POSTS[0].slug).title);
     expect(rowTexts()[0]).toContain('5 min read');
   });
 
-  it('should link the header to the blog and every row to its post', () => {
+  it('should link the header to the blog and every card to its post', () => {
     const links = fixture.debugElement
       .queryAll(By.css('a'))
       .map((link) =>
@@ -50,8 +51,7 @@ describe('LatestPosts', () => {
 
     expect(links).toEqual([
       `/${Route.BLOG}`,
-      `/${Route.BLOG}/${BLOG_POSTS[0].slug}`,
-      `/${Route.BLOG}/${BLOG_POSTS[1].slug}`,
+      ...postsForHome().map((post) => `/${Route.BLOG}/${post.slug}`),
     ]);
   });
 

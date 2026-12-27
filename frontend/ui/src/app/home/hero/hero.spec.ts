@@ -1,7 +1,7 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { localizationTestingModule } from '../../../testing/localization-testing';
 import { Route } from '../../config/route';
@@ -18,9 +18,6 @@ describe('HomeHero', () => {
   }
 
   beforeEach(async () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(2026, 10, 12));
-
     await TestBed.configureTestingModule({
       imports: [HomeHero, localizationTestingModule()],
       providers: [provideRouter([])],
@@ -28,10 +25,6 @@ describe('HomeHero', () => {
 
     fixture = TestBed.createComponent(HomeHero);
     fixture.detectChanges();
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it('should render the headline as one sentence', () => {
@@ -50,11 +43,6 @@ describe('HomeHero', () => {
     expect(accent.style.fontFamily).toBe('');
   });
 
-  it('should state the years of experience', () => {
-    expect(fixture.componentInstance.yearsOfExperience).toBe(5);
-    expect(text('h1 + p')).toContain('For 5+ years');
-  });
-
   it('should link to the projects and to the contact screen', () => {
     const links = fixture.debugElement
       .queryAll(By.css('section a'))
@@ -65,12 +53,15 @@ describe('HomeHero', () => {
     expect(links).toEqual([`/${Route.PROJECTS}`, `/${Route.CONTACT}`]);
   });
 
-  it('should render the portrait for small and for large screens', () => {
+  it('should show the portrait once, with a decorative event card', () => {
     const portraits = fixture.debugElement.queryAll(By.css('app-portrait img'));
 
-    expect(portraits).toHaveLength(2);
+    expect(portraits).toHaveLength(1);
     expect((portraits[0].nativeElement as HTMLImageElement).alt).toBe(
       'Portrait of Ehsan Barooni',
+    );
+    expect(text('app-calendar-event[aria-hidden="true"]')).toContain(
+      'Coffee with Ehsan',
     );
   });
 });

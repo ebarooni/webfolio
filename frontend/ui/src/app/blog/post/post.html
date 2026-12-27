@@ -1,5 +1,7 @@
-<article *transloco="let t; prefix: 'blog'">
+<article *transloco="let t; prefix: 'blog'" class="reading">
   @if (post(); as post) {
+    <div class="reading-progress" aria-hidden="true"></div>
+
     <header
       class="page-container flex flex-col items-start gap-6 pt-36 pb-12 lg:pt-36 lg:pb-16"
     >
@@ -41,7 +43,7 @@
     </header>
 
     <div
-      class="page-container flex flex-col gap-10 pb-24 lg:grid lg:grid-cols-[minmax(0,42.5rem)_minmax(0,14rem)] lg:items-start lg:justify-between lg:gap-x-18 lg:pb-32"
+      class="page-container flex flex-col gap-10 pb-16 lg:grid lg:grid-cols-[minmax(0,42.5rem)_minmax(0,14rem)] lg:items-start lg:justify-between lg:gap-x-18 lg:pb-20"
     >
       @if (headings().length > 0) {
         <nav
@@ -83,13 +85,20 @@
 
         <div
           #content
-          class="post-prose min-w-0"
+          class="post-prose reading-text min-w-0"
           [attr.lang]="isTranslationMissing() ? 'en' : null"
         >
           <ng-container [ngComponentOutlet]="postContent()" />
         </div>
       </div>
     </div>
+
+    <footer
+      class="page-container flex flex-col gap-16 pb-24 lg:gap-20 lg:pb-32"
+    >
+      <app-author-card [post]="post" />
+      <app-next-posts [post]="post" />
+    </footer>
   }
 
   <ng-template #links>

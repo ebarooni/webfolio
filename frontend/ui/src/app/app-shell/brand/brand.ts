@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
@@ -20,5 +20,8 @@ import { LocalizePathPipe } from '../../localization/localize-path.pipe';
   styleUrl: './brand.css',
 })
 export class Brand {
+  /** A small screen shows only the monogram while the navbar has one row. */
+  readonly isCondensed = input(false);
+
   readonly homeLink = `/${Route.HOME}`;
 }

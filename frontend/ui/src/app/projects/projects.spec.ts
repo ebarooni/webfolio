@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -24,6 +26,8 @@ describe('Projects', () => {
     await TestBed.configureTestingModule({
       imports: [Projects, localizationTestingModule()],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         provideRouter([]),
         { provide: AppStore, useValue: { theme: signal('light') } },
       ],
@@ -33,28 +37,22 @@ describe('Projects', () => {
     fixture.detectChanges();
   });
 
-  it('should show the number of projects in the header', () => {
-    expect(texts('app-page-header p')[0]).toBe(
-      `Work · ${PROJECTS.length} projects`,
-    );
+  it('should show the headline', () => {
     expect(texts('h1')).toEqual(['Things I have built and shipped.']);
   });
 
-  it('should show the featured project once', () => {
-    expect(
-      fixture.debugElement.queryAll(By.css('app-featured-project')),
-    ).toHaveLength(1);
+  it('should show the plugin before the app', () => {
+    expect(texts('app-plugin-feature h3, app-bookmark-feature h3')).toEqual([
+      'Capacitor Calendar',
+      'Bookmark Status',
+    ]);
   });
 
-  it('should list every other project by title', () => {
-    const titles = PROJECTS.filter(
-      (project) => project.id !== 'bookmark-status',
-    ).map((project) => project.title);
-
-    const rowTitles = texts('li h3').map((title) =>
-      title.replace(/\s*\(.*\)$/, ''),
+  it('should list every smaller project', () => {
+    const titles = texts('li h3').map((title) =>
+      title.replace(/\s*\(.*\)$/s, ''),
     );
 
-    expect(rowTitles).toEqual(titles);
+    expect(titles).toEqual(PROJECTS.map((project) => project.title));
   });
 });

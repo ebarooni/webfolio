@@ -29,12 +29,12 @@ describe('SelectedWork', () => {
     fixture.detectChanges();
   });
 
-  it('should show the plugin and the app before the other projects', () => {
-    const cards = fixture.debugElement
-      .queryAll(By.css('app-product-cards a'))
-      .map((card) => card.nativeElement as HTMLAnchorElement);
+  it('should show the plugin before the app', () => {
+    const links = fixture.debugElement
+      .queryAll(By.css('article a'))
+      .map((link) => link.nativeElement as HTMLAnchorElement);
 
-    expect(cards.map((card) => card.getAttribute('href'))).toEqual([
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
       `/${Route.PLUGINS_CAPACITOR_CALENDAR}`,
       `/${Route.APPS_BOOKMARK_STATUS}`,
     ]);
@@ -45,18 +45,5 @@ describe('SelectedWork', () => {
       .nativeElement as HTMLAnchorElement;
 
     expect(allProjects.getAttribute('href')).toBe(`/${Route.PROJECTS}`);
-  });
-
-  it('should show two other projects with their short tag lists', () => {
-    const rows = fixture.debugElement
-      .queryAll(By.css('app-project-row a'))
-      .map((row) => row.nativeElement as HTMLAnchorElement);
-
-    expect(rows.map((row) => row.getAttribute('href'))).toEqual([
-      'https://github.com/capawesome-team',
-      'https://github.com/ebarooni/webfolio',
-    ]);
-    expect(rows[0].textContent).toContain('Capacitor · Enterprise');
-    expect(rows[1].textContent).toContain('Angular · Tailwind CSS · Quarkus');
   });
 });

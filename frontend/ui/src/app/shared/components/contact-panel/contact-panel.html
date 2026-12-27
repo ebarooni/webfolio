@@ -1,0 +1,26 @@
+<div class="page-container">
+  <!-- The blue focus ring is too weak on this surface. -->
+  <section
+    *transloco="let t; prefix: 'contactPanel'"
+    class="flex flex-col items-start gap-8 rounded-[1.75rem] bg-ink px-6 py-10 text-base-100 [--color-primary:var(--webfolio-base-100)] md:flex-row md:items-end md:justify-between md:p-16"
+  >
+    <div class="flex flex-col gap-4">
+      <h2
+        class="max-w-[20ch] text-panel-title leading-[1.05] font-semibold tracking-[-0.035em] text-balance hyphens-auto"
+      >
+        {{ t('title') }}
+      </h2>
+      <p class="text-[1.0625rem] opacity-75">{{ t('text') }}</p>
+    </div>
+
+    <a
+      appButton
+      tone="inverted"
+      class="shrink-0"
+      [routerLink]="contactLink | localizePath"
+    >
+      {{ t('cta') }}
+      <app-arrow-icon />
+    </a>
+  </section>
+</div>

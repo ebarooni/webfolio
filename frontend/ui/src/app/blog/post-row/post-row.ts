@@ -1,4 +1,4 @@
-import { booleanAttribute, Component, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
@@ -11,8 +11,8 @@ import { postTitleTransitionName } from '../post-title-transition';
 import { LocalizePathPipe } from '../../localization/localize-path.pipe';
 
 /**
- * One post in a list of posts. The blog page shows the summary. The home
- * screen shows only the title, thus its list stays short.
+ * One post in the list on the blog page, with its summary and topics. Use
+ * PostCard for a short list on another page.
  */
 @Component({
   selector: 'app-post-row',
@@ -27,8 +27,6 @@ import { LocalizePathPipe } from '../../localization/localize-path.pipe';
 })
 export class PostRow {
   readonly post = input.required<BlogPostPreview>();
-  readonly headingLevel = input<2 | 3>(3);
-  readonly showSummary = input(false, { transform: booleanAttribute });
 
   readonly language = injectActiveLanguage();
   readonly link = computed(() => `/${Route.BLOG}/${this.post().slug}`);

@@ -1,5 +1,6 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { localizationTestingModule } from '../../../testing/localization-testing';
@@ -12,6 +13,9 @@ describe('ContactForm', () => {
     name: 'Max Mustermann',
     website: '',
   };
+
+  // jsdom has no layout, thus no scrollIntoView.
+  const scrollIntoView = vi.fn();
 
   let fixture: ComponentFixture<ContactForm>;
   let component: ContactForm;
@@ -29,11 +33,15 @@ describe('ContactForm', () => {
   }
 
   beforeEach(async () => {
+    Element.prototype.scrollIntoView = scrollIntoView;
     await TestBed.configureTestingModule({
       imports: [ContactForm, localizationTestingModule()],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ContactForm);
+    // Only an element in the document can have the focus.
+    document.body.append(fixture.nativeElement as HTMLElement);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -192,6 +200,36 @@ describe('ContactForm', () => {
       'Enter your name with 2 to 100 letters.',
       'Enter a valid email address.',
       'Write a message with 2 to 1000 characters.',
+    ]);
+  });
+
+  it('should focus the first invalid field and show a notice', () => {
+    component.nameControl.setValue('Max Mustermann');
+    component.submit();
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(document.activeElement?.id).toBe('contact-email');
+    expect(scrollIntoView).toHaveBeenCalled();
+    expect(root.textContent).toContain('Please check the marked fields.');
+
+    component.contactForm.setValue(validValue);
+    fixture.detectChanges();
+
+    expect(root.textContent).not.toContain('Please check the marked fields.');
+  });
+
+  it('should ask for the message before the optional website', () => {
+    const ids = fixture.debugElement
+      .queryAll(By.css('.field'))
+      .map((field) => (field.nativeElement as HTMLElement).id);
+
+    expect(ids).toEqual([
+      'contact-name',
+      'contact-email',
+      'contact-message',
+      'contact-website',
     ]);
   });
 
