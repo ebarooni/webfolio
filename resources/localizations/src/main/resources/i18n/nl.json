@@ -56,9 +56,8 @@
           "pitch": "Verbindt je Capacitor-app met de native agenda op iOS en Android.",
           "link": "Bekijk de plug-in",
           "iconAlt": "Icoon van Capacitor Calendar",
-          "badgesLabel": "Actuele cijfers van npm en GitHub",
-          "downloadsBadge": "npm-downloads per maand",
-          "starsBadge": "GitHub-sterren"
+          "downloads": "npm-downloads/maand",
+          "stars": "GitHub-sterren"
         },
         "bookmark": {
           "kicker": "Safari-extensie voor macOS",
@@ -267,7 +266,7 @@
     "eyebrow": "Privacy",
     "title": "Wat deze site over je weet.",
     "lead": "Heel weinig. Geen cookies, geen advertenties en geen trackers van derden. Deze pagina legt elk gegeven uit en waarom het er is.",
-    "updated": "Laatst bijgewerkt: 22 november 2026",
+    "updated": "Laatst bijgewerkt: 24 december 2026",
     "contactLink": "Stuur me een bericht",
     "operator": {
       "title": "Wie deze site beheert",
@@ -291,7 +290,7 @@
     },
     "external": {
       "title": "Andere diensten",
-      "body": "De startpagina en de pagina over Capacitor Calendar tonen actuele badges van shields.io. Om ze te laden, maakt je browser verbinding met shields.io, dat dan je IP-adres ziet. Links naar GitHub, npm, LinkedIn en andere sites openen die sites, en daar gelden hun eigen privacyregels."
+      "body": "De cijfers op de startpagina komen van de eigen server van deze site. Die leest ze uit bij npm en GitHub en stuurt daarbij geen gegevens over jou mee. De pagina over Capacitor Calendar toont actuele badges van shields.io. Om ze te laden, maakt je browser verbinding met shields.io, dat dan je IP-adres ziet. Links naar GitHub, npm, LinkedIn en andere sites openen die sites, en daar gelden hun eigen privacyregels."
     },
     "rights": {
       "title": "Je rechten",

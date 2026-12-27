@@ -56,9 +56,8 @@
           "pitch": "Verbindet deine Capacitor-App mit dem nativen Kalender auf iOS und Android.",
           "link": "Zum Plugin",
           "iconAlt": "Symbol von Capacitor Calendar",
-          "badgesLabel": "Aktuelle Zahlen von npm und GitHub",
-          "downloadsBadge": "npm-Downloads pro Monat",
-          "starsBadge": "GitHub-Sterne"
+          "downloads": "npm-Downloads/Monat",
+          "stars": "GitHub-Sterne"
         },
         "bookmark": {
           "kicker": "Safari-Erweiterung für macOS",
@@ -267,7 +266,7 @@
     "eyebrow": "Datenschutz",
     "title": "Was diese Website über dich weiß.",
     "lead": "Sehr wenig. Keine Cookies, keine Werbung und keine Tracker von Dritten. Diese Seite erklärt jede Angabe und warum es sie gibt.",
-    "updated": "Stand: 22. November 2026",
+    "updated": "Stand: 24. Dezember 2026",
     "contactLink": "Schreib mir",
     "operator": {
       "title": "Wer diese Website betreibt",
@@ -291,7 +290,7 @@
     },
     "external": {
       "title": "Andere Dienste",
-      "body": "Die Startseite und die Seite zu Capacitor Calendar zeigen aktuelle Badges von shields.io. Um sie zu laden, verbindet sich dein Browser mit shields.io, das dabei deine IP-Adresse sieht. Links zu GitHub, npm, LinkedIn und anderen Websites öffnen diese Websites, und es gelten deren eigene Datenschutzregeln."
+      "body": "Die Zahlen auf der Startseite kommen vom eigenen Server dieser Website. Er liest sie bei npm und GitHub aus und sendet dabei keine Daten über dich. Die Seite zu Capacitor Calendar zeigt aktuelle Badges von shields.io. Um sie zu laden, verbindet sich dein Browser mit shields.io, das dabei deine IP-Adresse sieht. Links zu GitHub, npm, LinkedIn und anderen Websites öffnen diese Websites, und es gelten deren eigene Datenschutzregeln."
     },
     "rights": {
       "title": "Deine Rechte",

@@ -56,9 +56,8 @@
           "pitch": "Connects your Capacitor app to the native calendar on iOS and Android.",
           "link": "View the plugin",
           "iconAlt": "Capacitor Calendar icon",
-          "badgesLabel": "Live numbers from npm and GitHub",
-          "downloadsBadge": "npm downloads per month",
-          "starsBadge": "GitHub stars"
+          "downloads": "npm downloads/month",
+          "stars": "GitHub stars"
         },
         "bookmark": {
           "kicker": "Safari extension for macOS",
@@ -267,7 +266,7 @@
     "eyebrow": "Privacy",
     "title": "What this site knows about you.",
     "lead": "Very little. No cookies, no ads and no third-party trackers. This page explains each piece of data and why it is there.",
-    "updated": "Last updated: 22 November 2026",
+    "updated": "Last updated: 24 December 2026",
     "contactLink": "Write to me",
     "operator": {
       "title": "Who runs this site",
@@ -291,7 +290,7 @@
     },
     "external": {
       "title": "Other services",
-      "body": "The home page and the Capacitor Calendar page show live badges from shields.io. To load them, your browser connects to shields.io, which then sees your IP address. Links to GitHub, npm, LinkedIn and other sites open those sites, and their own privacy rules apply."
+      "body": "The numbers on the home page come from this site’s own server, which reads them from npm and GitHub without sending any data about you. The Capacitor Calendar page shows live badges from shields.io. To load them, your browser connects to shields.io, which then sees your IP address. Links to GitHub, npm, LinkedIn and other sites open those sites, and their own privacy rules apply."
     },
     "rights": {
       "title": "Your rights",

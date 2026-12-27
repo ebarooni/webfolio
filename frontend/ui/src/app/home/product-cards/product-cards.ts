@@ -6,17 +6,16 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { filter, fromEvent } from 'rxjs';
 
 import { Route } from '../../config/route';
-import { PACKAGE_NAME } from '../../plugins/capacitor-calendar/capacitor-calendar.content';
 import { findProject } from '../../projects/project-catalog';
 import { ArrowIcon } from '../../shared/components/arrow-icon/arrow-icon';
 import { LocalizePathPipe } from '../../localization/localize-path.pipe';
+import { PluginFigures } from './plugin-figures/plugin-figures';
 
 const BOOKMARK_STATUS_ASSETS = 'apps/safari-bookmark-status/brand';
-const SHIELDS = 'https://img.shields.io';
 
 /*
  * The plugin and the app side by side. The cards hold no numbers that
- * change with a release. The badges load the live numbers on each visit.
+ * change with a release. PluginFigures loads the live ones on each visit.
  */
 @Component({
   selector: 'app-product-cards',
@@ -24,6 +23,7 @@ const SHIELDS = 'https://img.shields.io';
     LocalizePathPipe,
     ArrowIcon,
     NgOptimizedImage,
+    PluginFigures,
     RouterLink,
     TranslocoDirective,
   ],
@@ -35,9 +35,6 @@ export class ProductCards {
   readonly bookmarkLink = `/${Route.APPS_BOOKMARK_STATUS}`;
   readonly bookmarkTitle = findProject('bookmark-status').title;
   readonly bookmarkIconSource = `${BOOKMARK_STATUS_ASSETS}/app-icon-256.webp`;
-
-  readonly downloadsBadge = `${SHIELDS}/npm/dm/${PACKAGE_NAME}?style=flat-square&label=downloads`;
-  readonly starsBadge = `${SHIELDS}/github/stars/ebarooni/capacitor-calendar?style=flat-square&logo=github&label=stars`;
 
   // The toolbar button turns blue as it does in the real app.
   readonly isBookmarked = signal(false);
