@@ -1,8 +1,8 @@
 <section
   *transloco="let t; prefix: 'home.hero'"
-  class="page-container flex flex-wrap items-center gap-x-12 gap-y-12 pt-40 pb-28 lg:pt-44 lg:pb-36"
+  class="page-container flex flex-col gap-x-12 gap-y-6 pt-40 pb-20 lg:flex-row lg:items-center lg:pt-44 lg:pb-36"
 >
-  <div class="flex min-w-0 flex-[1_1_32rem] flex-col items-start gap-7">
+  <div class="flex min-w-0 flex-1 flex-col items-start gap-7">
     <h1
       class="max-w-[17ch] text-display leading-[1.04] font-semibold tracking-[-0.035em] text-balance text-ink hyphens-auto lg:text-wrap"
     >
@@ -27,15 +27,18 @@
     </div>
   </div>
 
-  <!-- The event card shows what "feel native" means. -->
-  <div class="relative w-50 lg:w-75">
+  <!--
+    A small screen shows a small picture above the headline. A large screen
+    has room for the event card, which shows what "feel native" means.
+  -->
+  <div class="relative order-first w-16 lg:order-none lg:w-75">
     <app-portrait
-      class="aspect-[4/5] rounded-[1.75rem]"
+      class="aspect-square rounded-full lg:aspect-[4/5] lg:rounded-[1.75rem]"
       [alt]="t('portraitAlt')"
       isPriority
     />
     <app-calendar-event
-      class="absolute -bottom-9 left-22 w-62 lg:-bottom-8 lg:-left-16"
+      class="absolute -bottom-8 -left-16 w-62 max-lg:hidden"
       [title]="t('event')"
       [details]="[t('eventTime')]"
     />

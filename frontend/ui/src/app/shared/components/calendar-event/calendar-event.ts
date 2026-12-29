@@ -13,7 +13,7 @@ import { CALENDAR_EVENT_COPY } from './calendar-event.copy';
   styleUrl: './calendar-event.css',
   host: {
     'aria-hidden': 'true',
-    class: 'calendar-colors',
+    class: 'calendar-colors block',
   },
 })
 export class CalendarEvent {
