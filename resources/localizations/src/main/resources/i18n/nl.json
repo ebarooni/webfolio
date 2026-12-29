@@ -45,7 +45,8 @@
       "ctaWork": "Bekijk mijn werk",
       "ctaContact": "Neem contact op",
       "event": "Koffie met Ehsan",
-      "eventTime": "Morgen, 15:00 tot 15:30"
+      "eventTime": "Morgen, 15:00 tot 15:30",
+      "role": "Full-stack software engineer"
     },
     "work": {
       "label": "Geselecteerde projecten",

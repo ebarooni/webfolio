@@ -28,15 +28,24 @@
   </div>
 
   <!--
-    A small screen shows a small picture above the headline. A large screen
+    A small screen shows a small picture and the name above the headline. A large screen
     has room for the event card, which shows what "feel native" means.
   -->
-  <div class="relative order-first w-16 lg:order-none lg:w-75">
+  <div
+    class="order-first flex items-center gap-4 lg:relative lg:order-none lg:block lg:w-75"
+  >
     <app-portrait
-      class="aspect-square rounded-full lg:aspect-[4/5] lg:rounded-[1.75rem]"
+      class="aspect-square w-16 shrink-0 rounded-full lg:aspect-[4/5] lg:w-full lg:rounded-[1.75rem]"
       [alt]="t('portraitAlt')"
       isPriority
     />
+    <!-- The small navbar has no room for the name, so it shows here. -->
+    <p class="leading-snug lg:hidden">
+      <strong class="block text-lg font-semibold text-ink"
+        >Ehsan Barooni</strong
+      >
+      <span class="text-muted">{{ t('role') }}</span>
+    </p>
     <app-calendar-event
       class="absolute -bottom-8 -left-16 w-62 max-lg:hidden"
       [title]="t('event')"

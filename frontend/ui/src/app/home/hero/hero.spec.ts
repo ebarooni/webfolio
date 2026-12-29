@@ -53,6 +53,11 @@ describe('HomeHero', () => {
     expect(links).toEqual([`/${Route.PROJECTS}`, `/${Route.CONTACT}`]);
   });
 
+  it('should show the name and the role next to the small portrait', () => {
+    expect(text('app-portrait + p strong')).toBe('Ehsan Barooni');
+    expect(text('app-portrait + p span')).toBe('Full stack software engineer');
+  });
+
   it('should show the portrait once, with a decorative event card', () => {
     const portraits = fixture.debugElement.queryAll(By.css('app-portrait img'));
 

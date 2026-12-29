@@ -45,7 +45,8 @@
       "ctaWork": "View my work",
       "ctaContact": "Get in touch",
       "event": "Coffee with Ehsan",
-      "eventTime": "Tomorrow, 15:00 to 15:30"
+      "eventTime": "Tomorrow, 15:00 to 15:30",
+      "role": "Full stack software engineer"
     },
     "work": {
       "label": "Selected work",

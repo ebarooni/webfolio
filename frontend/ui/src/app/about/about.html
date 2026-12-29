@@ -2,11 +2,20 @@
   <section
     class="page-container flex flex-col items-start gap-x-20 gap-y-6 pt-40 pb-24 lg:flex-row lg:items-center lg:pt-44 lg:pb-32"
   >
-    <app-portrait
-      class="aspect-square w-20 shrink-0 rounded-full lg:aspect-[4/5] lg:w-85 lg:rounded-[1.75rem]"
-      [alt]="t('home.hero.portraitAlt')"
-      isPriority
-    />
+    <div class="flex items-center gap-4">
+      <app-portrait
+        class="aspect-square w-18 shrink-0 rounded-full lg:aspect-[4/5] lg:w-85 lg:rounded-[1.75rem]"
+        [alt]="t('home.hero.portraitAlt')"
+        isPriority
+      />
+      <!-- The small navbar has no room for the name, so it shows here. -->
+      <p class="leading-snug lg:hidden">
+        <strong class="block text-lg font-semibold text-ink"
+          >Ehsan Barooni</strong
+        >
+        <span class="text-muted">{{ t('home.hero.role') }}</span>
+      </p>
+    </div>
 
     <div class="flex flex-col items-start gap-6">
       <h1

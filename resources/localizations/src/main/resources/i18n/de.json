@@ -45,7 +45,8 @@
       "ctaWork": "Projekte ansehen",
       "ctaContact": "Kontakt aufnehmen",
       "event": "Kaffee mit Ehsan",
-      "eventTime": "Morgen, 15:00 bis 15:30"
+      "eventTime": "Morgen, 15:00 bis 15:30",
+      "role": "Full-Stack-Softwareentwickler"
     },
     "work": {
       "label": "Ausgewählte Projekte",
