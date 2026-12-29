@@ -8,8 +8,8 @@ export const PLUGIN_STATS_URL = '/api/v1/plugin-stats';
 
 /**
  * The npm downloads of Capacitor Calendar. The server knows the number, so
- * the browser never connects to npm. More than one place shows it, and one
- * request is enough for all of them.
+ * the browser never connects to npm. The Home and Work pages both show it,
+ * and one request is enough for the whole visit.
  */
 @Injectable({ providedIn: 'root' })
 export class PluginStatsStore {

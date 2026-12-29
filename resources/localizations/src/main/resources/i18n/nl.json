@@ -47,25 +47,6 @@
       "event": "Koffie met Ehsan",
       "eventTime": "Morgen, 15:00 tot 15:30"
     },
-    "proof": {
-      "label": "In het kort",
-      "downloads": {
-        "value": "{{count}} downloads per maand",
-        "text": "voor mijn opensource-agenda-plug-in"
-      },
-      "plugin": {
-        "value": "Opensource-plug-in",
-        "text": "voor de agenda op iOS en Android"
-      },
-      "app": {
-        "value": "Een eigen Mac-app",
-        "text": "met een extensie voor Safari"
-      },
-      "years": {
-        "value": "Meer dan {{years}} jaar",
-        "text": "web- en mobiele producten"
-      }
-    },
     "work": {
       "label": "Geselecteerde projecten",
       "all": "Alle projecten"

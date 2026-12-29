@@ -47,25 +47,6 @@
       "event": "Coffee with Ehsan",
       "eventTime": "Tomorrow, 15:00 to 15:30"
     },
-    "proof": {
-      "label": "In short",
-      "downloads": {
-        "value": "{{count}} downloads a month",
-        "text": "for my open source calendar plugin"
-      },
-      "plugin": {
-        "value": "Open source plugin",
-        "text": "for the calendar on iOS and Android"
-      },
-      "app": {
-        "value": "A Mac app of my own",
-        "text": "with an extension for Safari"
-      },
-      "years": {
-        "value": "{{years}}+ years",
-        "text": "of web and mobile products"
-      }
-    },
     "work": {
       "label": "Selected work",
       "all": "All projects"

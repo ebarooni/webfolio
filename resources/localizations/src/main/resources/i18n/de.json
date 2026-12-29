@@ -47,25 +47,6 @@
       "event": "Kaffee mit Ehsan",
       "eventTime": "Morgen, 15:00 bis 15:30"
     },
-    "proof": {
-      "label": "Kurz gesagt",
-      "downloads": {
-        "value": "{{count}} Downloads im Monat",
-        "text": "für mein Open-Source-Kalender-Plugin"
-      },
-      "plugin": {
-        "value": "Open-Source-Plugin",
-        "text": "für den Kalender auf iOS und Android"
-      },
-      "app": {
-        "value": "Eine eigene Mac-App",
-        "text": "mit einer Erweiterung für Safari"
-      },
-      "years": {
-        "value": "Über {{years}} Jahre",
-        "text": "Web- und Mobile-Produkte"
-      }
-    },
     "work": {
       "label": "Ausgewählte Projekte",
       "all": "Alle Projekte"

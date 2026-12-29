@@ -30,7 +30,6 @@ describe('Home', () => {
 
     expect(sections).toEqual([
       'app-home-hero',
-      'app-proof',
       'app-selected-work',
       'app-focus',
       'app-latest-posts',
