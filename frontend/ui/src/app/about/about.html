@@ -1,0 +1,61 @@
+<ng-container *transloco="let t">
+  <section
+    class="page-container flex flex-col items-start gap-x-20 gap-y-6 pt-40 pb-24 lg:flex-row lg:items-center lg:pt-44 lg:pb-32"
+  >
+    <div class="flex items-center gap-4">
+      <app-portrait
+        class="aspect-square w-18 shrink-0 rounded-full lg:aspect-[4/5] lg:w-85 lg:rounded-[1.75rem]"
+        [alt]="t('home.hero.portraitAlt')"
+        isPriority
+      />
+      <!-- The small navbar has no room for the name, so it shows here. -->
+      <p class="leading-snug lg:hidden">
+        <strong class="block text-lg font-semibold text-ink"
+          >Ehsan Barooni</strong
+        >
+        <span class="text-muted">{{ t('home.hero.role') }}</span>
+      </p>
+    </div>
+
+    <div class="flex flex-col items-start gap-6">
+      <h1
+        class="max-w-[18ch] text-[clamp(2.375rem,5vw,3.5rem)] leading-[1.05] font-semibold tracking-[-0.035em] text-balance text-ink hyphens-auto"
+      >
+        {{ t('about.title') }}
+      </h1>
+      <p class="max-w-[54ch] text-lg text-pretty">{{ t('about.intro') }}</p>
+      <p class="max-w-[54ch] text-lg text-pretty">
+        {{ t('about.background') }}
+      </p>
+
+      <div class="mt-2 flex flex-wrap items-center gap-x-7 gap-y-3">
+        <a appButton [routerLink]="contactLink | localizePath">
+          {{ t('about.ctaContact') }}
+          <app-arrow-icon />
+        </a>
+        <a appArrowLink [routerLink]="projectsLink | localizePath">
+          {{ t('about.ctaWork') }}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <app-experience />
+
+  <section class="page-container flex flex-col gap-8 pb-24 lg:pb-32">
+    <h2 class="section-title">{{ t('about.tools.label') }}</h2>
+
+    <ul class="grid gap-x-12 gap-y-8 md:grid-cols-3">
+      @for (toolKey of toolKeys; track toolKey) {
+        <li class="flex flex-col gap-2">
+          <h3 class="item-title">
+            {{ t('about.tools.' + toolKey + '.title') }}
+          </h3>
+          <p>{{ t('about.tools.' + toolKey + '.body') }}</p>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <app-contact-panel />
+</ng-container>

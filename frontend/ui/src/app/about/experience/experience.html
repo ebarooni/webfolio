@@ -1,0 +1,18 @@
+<section
+  *transloco="let t; prefix: 'about.experience'"
+  class="page-container flex flex-col gap-8 pb-24 lg:pb-32"
+>
+  <h2 class="section-title">{{ t('label') }}</h2>
+
+  <ol class="rule-list">
+    @for (stepKey of stepKeys; track stepKey) {
+      <li
+        class="grid gap-x-10 gap-y-2 py-7 md:grid-cols-[8.75rem_minmax(0,5fr)_minmax(0,7fr)] md:items-baseline"
+      >
+        <p class="meta-label">{{ t(stepKey + '.period') }}</p>
+        <h3 class="item-title">{{ t(stepKey + '.title') }}</h3>
+        <p>{{ t(stepKey + '.body') }}</p>
+      </li>
+    }
+  </ol>
+</section>

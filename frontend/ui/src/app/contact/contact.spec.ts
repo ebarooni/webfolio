@@ -5,10 +5,10 @@ import {
 } from '@angular/common/http/testing';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { localizationTestingModule } from '../../testing/localization-testing';
-import { SOCIAL_LINKS } from '../config/social-links';
 import { Contact } from './contact';
 import { ContactForm, ContactFormData } from './contact-form/contact-form';
 
@@ -38,7 +38,11 @@ describe('Contact', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Contact, localizationTestingModule()],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+      ],
     }).compileComponents();
 
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -59,14 +63,23 @@ describe('Contact', () => {
     );
   });
 
-  it('should list every profile as a safe external link', () => {
+  it('should say what happens after the message', () => {
+    const steps = fixture.debugElement
+      .queryAll(By.css('ol strong'))
+      .map((step) => (step.nativeElement as HTMLElement).textContent.trim());
+
+    expect(steps).toEqual(['You write.', 'I answer.', 'We talk.']);
+  });
+
+  it('should link to the profiles as safe external links', () => {
     const links = fixture.debugElement
-      .queryAll(By.css('section.lg\\:hidden a'))
+      .queryAll(By.css('section a'))
       .map((link) => link.nativeElement as HTMLAnchorElement);
 
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(
-      SOCIAL_LINKS.map((link) => link.href),
-    );
+    expect(links.map((link) => link.textContent.trim())).toEqual([
+      'GitHub',
+      'LinkedIn',
+    ]);
     expect(links.every((link) => link.rel.includes('noopener'))).toBe(true);
   });
 

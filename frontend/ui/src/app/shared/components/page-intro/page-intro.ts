@@ -14,7 +14,7 @@ export type PageIntroSize = 'page' | 'compact';
   },
 })
 export class PageIntro {
-  readonly eyebrow = input.required<string>();
+  readonly eyebrow = input('');
   readonly title = input.required<string>();
   readonly lead = input('');
   readonly titleId = input<string | null>(null);

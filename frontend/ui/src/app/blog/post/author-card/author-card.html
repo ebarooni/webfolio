@@ -1,0 +1,17 @@
+<aside
+  *transloco="let t; prefix: 'blog.author'"
+  class="flex flex-col items-start gap-6 rounded-[1.75rem] bg-base-200 p-6 md:flex-row md:items-center md:p-8"
+  aria-labelledby="author-title"
+>
+  <app-portrait class="size-22 shrink-0 rounded-full" alt="" />
+
+  <div class="flex flex-1 flex-col gap-1.5">
+    <h2 id="author-title" class="item-title">{{ t('title') }}</h2>
+    <p class="max-w-[60ch] text-pretty">{{ t(textKey()) }}</p>
+  </div>
+
+  <a appButton class="shrink-0" [routerLink]="contactLink | localizePath">
+    {{ t('link') }}
+    <app-arrow-icon />
+  </a>
+</aside>

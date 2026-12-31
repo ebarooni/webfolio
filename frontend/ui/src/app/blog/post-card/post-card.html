@@ -1,0 +1,21 @@
+<a
+  *transloco="let t; prefix: 'blog'"
+  class="group focus-ring flex h-full flex-col gap-3 border-t border-base-300 py-6"
+  [routerLink]="link() | localizePath"
+>
+  @if (kicker()) {
+    <p class="text-sm text-muted">{{ kicker() }}</p>
+  }
+  <h3
+    class="item-title post-title-transition w-fit group-hover:text-primary"
+    [style.view-transition-name]="transitionName()"
+  >
+    {{ t('posts.' + post().slug + '.title') }}
+  </h3>
+  <p class="meta-label">
+    <time [attr.datetime]="post().date.toISOString()">{{
+      post().date | shortDate: language()
+    }}</time>
+    · {{ t('readTime', { minutes: post().readTime }) }}
+  </p>
+</a>

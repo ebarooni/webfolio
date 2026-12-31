@@ -11,7 +11,10 @@
     </span>
   </span>
 
-  <span class="hidden font-semibold tracking-tight min-[26rem]:inline">
+  <span
+    class="hidden font-semibold tracking-tight lg:inline"
+    [class.min-[26rem]:inline]="!isCondensed()"
+  >
     Ehsan Barooni
   </span>
 </a>

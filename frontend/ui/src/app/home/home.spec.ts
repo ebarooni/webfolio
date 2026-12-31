@@ -32,7 +32,6 @@ describe('Home', () => {
       'app-home-hero',
       'app-selected-work',
       'app-focus',
-      'app-experience',
       'app-latest-posts',
       'app-contact-panel',
     ]);

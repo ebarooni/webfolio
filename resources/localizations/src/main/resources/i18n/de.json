@@ -38,99 +38,62 @@
   "home": {
     "hero": {
       "portraitAlt": "Porträt von Ehsan Barooni",
-      "eyebrow": "Full-Stack-Softwareentwickler · seit 2021",
       "titleBefore": "Hi, ich bin Ehsan. Ich entwickle Cross-Platform-Apps, die sich ",
       "titleAccent": "nativ anfühlen",
       "titleAfter": ".",
-      "lead": "Seit über {{years}} Jahren entwickle ich Web- und Mobile-Produkte mit Angular, Ionic und Capacitor, von eigenen nativen Plugins bis zu den Cloud-Diensten dahinter.",
+      "lead": "Full-Stack-Entwickler für Angular, Ionic und Capacitor, von eigenen nativen Plugins bis zu den Cloud-Diensten dahinter.",
       "ctaWork": "Projekte ansehen",
-      "ctaContact": "Kontakt aufnehmen"
+      "ctaContact": "Kontakt aufnehmen",
+      "event": "Kaffee mit Ehsan",
+      "eventTime": "Morgen, 15:00 bis 15:30",
+      "role": "Full-Stack-Softwareentwickler"
     },
     "work": {
       "label": "Ausgewählte Projekte",
-      "all": "Alle Projekte",
-      "products": {
-        "label": "Plugin und App",
-        "calendar": {
-          "kicker": "Open-Source-Plugin für Capacitor",
-          "pitch": "Verbindet deine Capacitor-App mit dem nativen Kalender auf iOS und Android.",
-          "link": "Zum Plugin",
-          "iconAlt": "Symbol von Capacitor Calendar",
-          "downloads": "npm-Downloads/Monat",
-          "stars": "GitHub-Sterne"
-        },
-        "bookmark": {
-          "kicker": "Safari-Erweiterung für macOS",
-          "pitch": "Zeigt, ob die aktuelle Seite schon als Lesezeichen gespeichert ist, und wo.",
-          "link": "Zur App",
-          "iconAlt": "App-Symbol von Bookmark Status",
-          "tags": "macOS · Safari · Nur lesend"
-        }
-      }
+      "all": "Alle Projekte"
     },
     "focus": {
-      "label": "Was ich mache",
+      "label": "Was ich für dich tun kann",
       "frontends": {
         "title": "Enterprise-Frontends",
-        "body": "Modulare, performante Frontends mit Angular und Ionic, die wartbar bleiben, wenn das Produkt wächst."
+        "body": "Modulare Frontends mit Angular und Ionic, die wartbar bleiben, wenn das Produkt wächst."
       },
       "hybrid": {
         "title": "Hybride Apps und native Plugins",
-        "body": "Cross-Platform-Apps für Mobile und Web mit Capacitor, mit viel Erfahrung in der Entwicklung eigener nativer Plugins."
+        "body": "Eine Codebasis für iOS, Android und Web, mit eigenem nativem Code, wo es darauf ankommt."
       },
       "fullStack": {
         "title": "Full-Stack-Umsetzung",
-        "body": "Skalierbare Webanwendungen und Cloud-Architekturen, über Frontend, Backend und DevOps hinweg."
-      }
-    },
-    "experience": {
-      "label": "Werdegang",
-      "engineer": {
-        "period": "2021 bis heute",
-        "title": "Full-Stack-Softwareentwickler",
-        "body": "Frontend, Backend und DevOps in mehreren Webanwendungen."
-      },
-      "graduate": {
-        "period": "2021",
-        "title": "B.Sc. Wirtschaftsingenieurwesen",
-        "body": "Studium mit Schwerpunkt Informationstechnik abgeschlossen."
-      },
-      "intern": {
-        "period": "2020",
-        "title": "Praktikant KI und ML",
-        "body": "Praktikum und Bachelorarbeit im Bereich Künstliche Intelligenz und Machine Learning."
-      },
-      "student": {
-        "period": "2017",
-        "title": "Student",
-        "body": "Beginn des Studiums Wirtschaftsingenieurwesen."
+        "body": "Backend, Cloud und DevOps, damit ein Feature nicht am Browser aufhört."
       }
     },
     "writing": {
       "label": "Blog",
       "all": "Alle Artikel"
-    },
-    "contactPanel": {
-      "cta": "Schreib mir"
     }
   },
   "projects": {
-    "eyebrow": "Projekte · {{count}} Projekte",
     "title": "Was ich gebaut und veröffentlicht habe.",
-    "lead": "Eine Mac-App, Open-Source-Plugins und die Werkzeuge drumherum. Jedes Projekt führt zum Code oder zur eigenen Seite.",
-    "featuredLabel": "Im Fokus",
-    "moreLabel": "Open Source und Werkzeuge",
+    "lead": "Zwei eigene Produkte und die kleineren Werkzeuge drumherum.",
+    "productsLabel": "Produkte",
+    "smallerLabel": "Kleinere Projekte",
     "externalHint": "öffnet in einem neuen Tab",
+    "plugin": {
+      "kicker": "Open Source, iOS und Android",
+      "downloads": "npm-Downloads in den letzten 30 Tagen",
+      "pitch": "Ich habe das Plugin geschrieben, das Capacitor-Apps mit dem Kalender verbindet, den alle schon nutzen, und pflege es weiter.",
+      "link": "Zum Plugin"
+    },
+    "app": {
+      "kicker": "Safari-Erweiterung für den Mac",
+      "pitch": "Eine unauffällige Schaltfläche in der Symbolleiste, die blau wird, wenn die aktuelle Seite schon als Lesezeichen gespeichert ist.",
+      "link": "Zur App",
+      "tags": "macOS · Safari · Nur lesend",
+      "iconAlt": "App-Symbol von Bookmark Status",
+      "shotAlt": "Die Seite von Bookmark Status in Safari. Die aktuelle Seite ist im Lesezeichenbaum hervorgehoben.",
+      "bookmarkHint": "Symbolleisten-Schaltfläche von Bookmark Status"
+    },
     "items": {
-      "capacitor-calendar": {
-        "description": "Native Kalendereinträge auf iOS und Android erstellen, ändern, löschen und abfragen."
-      },
-      "capawesome": {
-        "description": "Enterprise-Lösungen und Services für Cross-Platform-Apps mit Capacitor."
-      },
-      "cloudcost-tracker": {
-        "description": "Sammelt die Abrechnungsdaten mehrerer Google-Cloud-Projekte über Pub/Sub an einem Ort."
-      },
       "repo-sync": {
         "description": "Ein GitHub-Workflow, der ein Repository bei jedem Push auf ein zweites Remote spiegelt."
       },
@@ -143,14 +106,6 @@
       "webfolio": {
         "description": "Diese Website, gebaut mit Angular und Tailwind CSS, ausgeliefert von Quarkus."
       }
-    },
-    "featured": {
-      "description": "Eine Safari-Erweiterung und Mac-App, die zeigt, ob die aktuelle Seite schon als Lesezeichen gespeichert ist, und wo.",
-      "tags": "macOS · Safari · Nur lesend",
-      "link": "Zur App",
-      "iconAlt": "App-Symbol von Bookmark Status",
-      "shotAlt": "Die Seite von Bookmark Status in Safari. Die aktuelle Seite ist im Lesezeichenbaum hervorgehoben.",
-      "bookmarkHint": "Symbolleisten-Schaltfläche von Bookmark Status"
     }
   },
   "blog": {
@@ -203,37 +158,109 @@
         "summary": "Gib Claude Code, Cursor, GitHub Copilot und jedem anderen MCP-Client verlässliches Wissen über das Capacitor-Calendar-Plugin: offiziellen MCP-Server mit Docker starten, Client verbinden und bessere Fragen stellen."
       }
     },
-    "translationMissing": "Dieser Artikel ist noch nicht übersetzt. Du liest das englische Original."
+    "translationMissing": "Dieser Artikel ist noch nicht übersetzt. Du liest das englische Original.",
+    "author": {
+      "title": "Geschrieben von Ehsan Barooni",
+      "plugin": "Ich pflege das Plugin aus diesem Artikel. Wenn dein Team bei einer Migration feststeckt oder ein eigenes natives Plugin braucht, kann ich helfen.",
+      "general": "Ich entwickle Web- und Mobile-Produkte mit Angular, Ionic und Capacitor. Wenn dein Team Verstärkung braucht, kann ich helfen.",
+      "link": "Kontakt aufnehmen"
+    },
+    "next": {
+      "title": "Weiterlesen",
+      "related": "Gleiches Thema",
+      "different": "Etwas anderes"
+    }
   },
   "contact": {
-    "eyebrow": "Kontakt",
     "title": "Zusammenarbeiten oder einfach Hallo sagen?",
-    "lead": "Ich helfe Teams und Einzelpersonen, aus Ideen funktionierende Produkte zu machen. Deine Nachricht landet direkt bei mir, ohne Formular-Team und ohne Ticketnummer.",
-    "elsewhere": "Anderswo",
+    "elsewhere": "Oder finde mich auf",
     "form": {
       "label": "Kontaktformular",
       "name": "Name",
-      "namePlaceholder": "Max Mustermann",
+      "namePlaceholder": "Dein Name",
       "fax": "Fax",
       "nameError": "Gib deinen Namen mit 2 bis 100 Buchstaben ein.",
       "email": "E-Mail",
-      "emailPlaceholder": "max@mustermann.de",
+      "emailPlaceholder": "du@firma.de",
       "emailError": "Gib eine gültige E-Mail-Adresse ein.",
       "website": "Website (optional)",
       "websitePlaceholder": "https://beispiel.de",
       "websiteError": "Gib eine Webadresse ein, zum Beispiel beispiel.de.",
       "message": "Nachricht",
-      "messagePlaceholder": "Beschreib dein Projekt oder sag einfach Hallo.",
+      "messagePlaceholder": "Woran arbeitest du, und wobei kann ich helfen?",
       "messageError": "Schreib eine Nachricht mit 2 bis {{max}} Zeichen.",
       "send": "Nachricht senden",
-      "sending": "Wird gesendet"
+      "sending": "Wird gesendet",
+      "invalid": "Es fehlt noch etwas. Bitte prüfe die markierten Felder.",
+      "privacy": "Ich nutze deine Angaben nur, um dir zu antworten.",
+      "privacyLink": "Datenschutz"
     },
     "status": {
       "sentTitle": "Nachricht gesendet",
       "sentBody": "Danke für deine Nachricht. Ich melde mich bald bei dir.",
       "failedTitle": "Die Nachricht wurde nicht gesendet",
       "failedBody": "Dein Text steht noch im Formular. Versuch es später noch einmal oder schreib mir über eines der Profile auf dieser Seite."
+    },
+    "steps": {
+      "label": "So geht es weiter",
+      "write": {
+        "title": "Du schreibst.",
+        "text": "Ein paar Zeilen reichen. Ein Briefing brauchst du nicht."
+      },
+      "answer": {
+        "title": "Ich antworte.",
+        "text": "Persönlich, ohne Formular-Team und ohne Ticketnummer."
+      },
+      "talk": {
+        "title": "Wir sprechen.",
+        "text": "Ein kurzes Gespräch, um zu sehen, ob es passt."
+      }
     }
+  },
+  "about": {
+    "title": "Ich mag die Stelle, an der Web auf Native trifft.",
+    "intro": "Ich bin Full-Stack-Entwickler. Meistens arbeite ich mit Angular, Ionic und Capacitor, und wo das Web allein nicht reicht, schreibe ich eigene native Plugins. Capacitor Calendar ist eines davon.",
+    "background": "Ich habe Wirtschaftsingenieurwesen studiert, meine Bachelorarbeit über KI und Machine Learning geschrieben und entwickle seit 2021 Web- und Mobile-Produkte. Auch den Server hinter dieser Website betreibe ich selbst.",
+    "ctaContact": "Schreib mir",
+    "ctaWork": "Projekte ansehen",
+    "experience": {
+      "label": "Werdegang",
+      "engineer": {
+        "period": "2021 bis heute",
+        "title": "Full-Stack-Softwareentwickler",
+        "body": "Frontend, Backend und DevOps in mehreren Webanwendungen."
+      },
+      "capawesome": {
+        "period": "2025",
+        "title": "Freiberuflicher Plugin-Entwickler, Capawesome",
+        "body": "Mitarbeit an der Pflege ihrer Open-Source-Plugins für Capacitor, mit Funktionen und Fehlerbehebungen für Firebase, App Shortcuts und RealtimeKit."
+      },
+      "degree": {
+        "period": "2017 bis 2021",
+        "title": "B.Sc. Wirtschaftsingenieurwesen",
+        "body": "Schwerpunkt Informationstechnik. 2020 Praktikum und Bachelorarbeit im Bereich KI und Machine Learning."
+      }
+    },
+    "tools": {
+      "label": "Womit ich arbeite",
+      "interfaces": {
+        "title": "Oberflächen",
+        "body": "Angular, Ionic, Tailwind CSS"
+      },
+      "native": {
+        "title": "Nativ",
+        "body": "Capacitor-Plugins für iOS und Android, eine Mac-App, eine Safari-Erweiterung"
+      },
+      "services": {
+        "title": "Dahinter",
+        "body": "Quarkus, Google Cloud, Docker, CI/CD"
+      }
+    }
+  },
+  "contactPanel": {
+    "title": "Brauchst du ein Plugin, eine App oder Verstärkung?",
+    "text": "Deine Nachricht landet direkt bei mir.",
+    "cta": "Schreib mir"
   },
   "buildInfo": {
     "eyebrow": "Build-Info · Entwicklermodus",
@@ -308,7 +335,8 @@
     "bookmarkStatus": "Bookmark Status für Safari auf dem Mac | Ehsan Barooni",
     "accessDenied": "Zugriff verweigert | Ehsan Barooni",
     "notFound": "Seite nicht gefunden | Ehsan Barooni",
-    "privacy": "Datenschutz | Ehsan Barooni"
+    "privacy": "Datenschutz | Ehsan Barooni",
+    "about": "Über mich | Ehsan Barooni"
   },
   "seo": {
     "description": {
@@ -317,7 +345,8 @@
       "blog": "Technische Artikel von Ehsan Barooni über Web-Entwicklung, Angular, Capacitor, Self-Hosting und seine Werkzeuge.",
       "contact": "Kontakt zu Ehsan Barooni, Full-Stack-Softwareentwickler, für ein Projekt, eine Stelle oder eine Frage. Deine Nachricht geht direkt an ihn.",
       "buildInfo": "Build-Details von barooni.dev: Version, Build-Datum und die Bibliotheken der Website.",
-      "privacy": "Wie barooni.dev mit deinen Daten umgeht: Besuchsstatistik ohne Cookies auf dem eigenen Server, Kontaktformular, Hosting und deine Rechte."
+      "privacy": "Wie barooni.dev mit deinen Daten umgeht: Besuchsstatistik ohne Cookies auf dem eigenen Server, Kontaktformular, Hosting und deine Rechte.",
+      "about": "Über Ehsan Barooni, Full-Stack-Softwareentwickler: Werdegang, Studium und Werkzeuge, von Angular und Ionic bis zu nativen Capacitor-Plugins."
     },
     "imageAlt": "Ehsan Barooni, Full-Stack-Softwareentwickler, barooni.dev",
     "jobTitle": "Full-Stack-Softwareentwickler"

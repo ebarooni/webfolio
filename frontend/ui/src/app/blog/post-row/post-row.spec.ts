@@ -34,35 +34,23 @@ describe('PostRow', () => {
     );
   });
 
-  it('shows the date, a level 3 title and the read time', () => {
+  it('shows the date, the title and the read time', () => {
     expect(root().querySelector('time')?.getAttribute('datetime')).toBe(
       post.date.toISOString(),
     );
-    expect(root().querySelector('h3')?.textContent.trim()).toBe(
+    expect(root().querySelector('h2')?.textContent.trim()).toBe(
       postText(post.slug).title,
     );
     expect(root().textContent).toContain(`${post.readTime} min read`);
   });
 
   it('gives the title the transition name of the post', () => {
-    const title = root().querySelector<HTMLElement>('h3');
+    const title = root().querySelector<HTMLElement>('h2');
 
     expect(title?.style.viewTransitionName).toBe(`post-title-${post.slug}`);
   });
 
-  it('does not show the summary by default', () => {
-    expect(root().textContent).not.toContain(postText(post.slug).summary);
-  });
-
-  it('shows a level 2 title and the summary on the blog page', () => {
-    fixture.componentRef.setInput('headingLevel', 2);
-    fixture.componentRef.setInput('showSummary', true);
-    fixture.detectChanges();
-
-    expect(root().querySelector('h2')?.textContent.trim()).toBe(
-      postText(post.slug).title,
-    );
-    expect(root().querySelector('h3')).toBeNull();
+  it('shows the summary', () => {
     expect(root().textContent).toContain(postText(post.slug).summary);
   });
 });

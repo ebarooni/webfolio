@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./styles/calendar-colors.css";
 @import "./styles/post-prose.css";
 @import "./styles/view-transitions.css";
 
@@ -70,7 +71,7 @@
     background-color: var(--color-base-100);
     color: var(--color-base-content);
     -webkit-font-smoothing: antialiased;
-    scroll-padding-top: 9rem;
+    scroll-padding-top: 6.5rem;
   }
 
   ::selection {
@@ -95,6 +96,26 @@
 /* The small heading above a section or a list. */
 @utility section-label {
   @apply meta-label font-medium;
+}
+
+/* The heading of a page section. */
+@utility section-title {
+  font-size: clamp(1.75rem, 3.4vw, 2.25rem);
+  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+  color: var(--color-ink);
+}
+
+/* The heading of one item in a section. */
+@utility item-title {
+  font-size: 1.25rem;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--color-ink);
 }
 
 /* A list with a rule above each item and below the last item. */

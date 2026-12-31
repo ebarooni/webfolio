@@ -1,6 +1,6 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { localizationTestingModule } from '../../../testing/localization-testing';
@@ -45,13 +45,36 @@ describe('Navbar', () => {
     expect(linkTexts()).toEqual(['Work', 'Writing', 'About', 'Contact']);
   });
 
-  it('should link the about entry to the experience section', () => {
+  it('should mark the about entry on its page', async () => {
     const aboutLink = fixture.debugElement
       .queryAll(By.css('nav a'))
       .map((link) => link.nativeElement as HTMLAnchorElement)
       .find((link) => link.textContent.trim() === 'About');
 
-    expect(aboutLink?.getAttribute('href')).toBe('/#experience');
+    expect(aboutLink?.getAttribute('href')).toBe('/about');
+    expect(aboutLink?.getAttribute('aria-current')).toBeNull();
+
+    await TestBed.inject(Router).navigateByUrl('/about');
+    fixture.detectChanges();
+
+    expect(aboutLink?.getAttribute('aria-current')).toBe('page');
+  });
+
+  it('should go to one row after a scroll and back at the top', () => {
+    function scrollTo(position: number): void {
+      vi.spyOn(window, 'scrollY', 'get').mockReturnValue(position);
+      window.dispatchEvent(new Event('scroll'));
+      fixture.detectChanges();
+    }
+
+    expect(component.isCondensed()).toBe(false);
+
+    scrollTo(400);
+    expect(component.isCondensed()).toBe(true);
+
+    scrollTo(0);
+    expect(component.isCondensed()).toBe(false);
+    vi.restoreAllMocks();
   });
 
   it('should pass the inputs to both switches', () => {

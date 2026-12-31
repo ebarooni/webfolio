@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 
 import { injectCopy } from '../../../localization/localized-copy';
+import { CalendarEvent } from '../../../shared/components/calendar-event/calendar-event';
 import { HERO_VISUAL_COPY } from './hero-visual.copy';
 
 const DAYS_IN_MONTH = 30;
@@ -19,10 +20,12 @@ type DayCell = Readonly<{
  */
 @Component({
   selector: 'app-hero-visual',
+  imports: [CalendarEvent],
   templateUrl: './hero-visual.html',
   styleUrl: './hero-visual.css',
   host: {
     'aria-hidden': 'true',
+    class: 'calendar-colors',
   },
 })
 export class HeroVisual {

@@ -61,7 +61,7 @@
       <ul class="rule-list">
         @for (post of visiblePosts(); track post.id) {
           <li>
-            <app-post-row [post]="post" [headingLevel]="2" showSummary />
+            <app-post-row [post]="post" />
           </li>
         }
       </ul>

@@ -1,6 +1,7 @@
 export enum Route {
   HOME = '',
   PROJECTS = 'projects',
+  ABOUT = 'about',
   CONTACT = 'contact',
   BUILD_INFO = 'build-info',
   BLOG = 'blog',

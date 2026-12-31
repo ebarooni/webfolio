@@ -1,29 +1,24 @@
 <ng-container *transloco="let t; prefix: 'projects'">
-  <app-page-header
-    [eyebrow]="t('eyebrow', { count: projectCount })"
-    [title]="t('title')"
-    [lead]="t('lead')"
-  />
+  <app-page-header [title]="t('title')" [lead]="t('lead')" />
 
-  <div class="page-container flex flex-col gap-16 pb-24 lg:pb-32">
-    <section class="flex flex-col gap-8" aria-labelledby="featured-label">
-      <h2 id="featured-label" class="section-label">
-        {{ t('featuredLabel') }}
-      </h2>
-
-      <app-featured-project />
+  <div class="page-container flex flex-col gap-20 pb-24 lg:gap-28 lg:pb-32">
+    <section class="flex flex-col gap-5" [attr.aria-label]="t('productsLabel')">
+      <app-plugin-feature />
+      <app-bookmark-feature />
     </section>
 
-    <section class="flex flex-col gap-8" aria-labelledby="more-label">
-      <h2 id="more-label" class="section-label">{{ t('moreLabel') }}</h2>
+    <section class="flex flex-col gap-8" aria-labelledby="smaller-label">
+      <h2 id="smaller-label" class="section-title">{{ t('smallerLabel') }}</h2>
 
-      <ul class="rule-list">
-        @for (project of otherProjects; track project.id) {
-          <li>
-            <app-project-row [project]="project" />
+      <ul class="grid gap-x-14 md:grid-cols-2">
+        @for (project of smallerProjects; track project.id) {
+          <li class="border-t border-base-300">
+            <app-project-tile [project]="project" />
           </li>
         }
       </ul>
     </section>
   </div>
+
+  <app-contact-panel />
 </ng-container>

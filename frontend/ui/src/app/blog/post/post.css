@@ -1,0 +1,49 @@
+/*
+ * A thin line below the one-row navbar of a small screen. It shows how
+ * much of the text is read. Browsers without scroll-driven animations show
+ * no line.
+ */
+.reading {
+  timeline-scope: --post-text;
+}
+
+.reading-text {
+  view-timeline: --post-text block;
+}
+
+.reading-progress {
+  display: none;
+}
+
+@supports (animation-timeline: view()) and (timeline-scope: --post-text) {
+  .reading-progress {
+    position: fixed;
+
+    /* The height of the navbar after a scroll. */
+    top: 4rem;
+    right: 0;
+    left: 0;
+    z-index: 11;
+    display: block;
+    height: 0.125rem;
+    background: var(--color-primary);
+    transform-origin: left;
+    animation: reading-progress linear both;
+    animation-timeline: --post-text;
+    animation-range: contain 0% contain 100%;
+
+    @media (width >= 64rem) {
+      display: none;
+    }
+  }
+}
+
+@keyframes reading-progress {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}

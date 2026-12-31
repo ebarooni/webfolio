@@ -6,6 +6,10 @@
   [formGroup]="contactForm"
   (ngSubmit)="submit()"
 >
+  @if (showsInvalidNotice()) {
+    <p #invalidNotice class="font-semibold text-ink">{{ t('form.invalid') }}</p>
+  }
+
   <div class="grid gap-6 sm:grid-cols-2 sm:gap-5">
     <app-form-field
       #nameField
@@ -44,28 +48,6 @@
         [attr.aria-invalid]="isInvalid(emailControl) ? true : null"
         [attr.aria-describedby]="
           isInvalid(emailControl) ? emailField.errorId() : null
-        "
-      />
-    </app-form-field>
-
-    <app-form-field
-      #websiteField
-      class="sm:col-span-2"
-      controlId="contact-website"
-      [label]="t('form.website')"
-      [error]="isInvalid(websiteControl) ? t('form.websiteError') : ''"
-    >
-      <input
-        id="contact-website"
-        type="url"
-        class="field"
-        autocomplete="url"
-        inputmode="url"
-        formControlName="website"
-        [placeholder]="t('form.websitePlaceholder')"
-        [attr.aria-invalid]="isInvalid(websiteControl) ? true : null"
-        [attr.aria-describedby]="
-          isInvalid(websiteControl) ? websiteField.errorId() : null
         "
       />
     </app-form-field>
@@ -120,30 +102,38 @@
     </p>
   </app-form-field>
 
+  <app-form-field
+    #websiteField
+    controlId="contact-website"
+    [label]="t('form.website')"
+    [error]="isInvalid(websiteControl) ? t('form.websiteError') : ''"
+  >
+    <input
+      id="contact-website"
+      type="url"
+      class="field"
+      autocomplete="url"
+      inputmode="url"
+      formControlName="website"
+      [placeholder]="t('form.websitePlaceholder')"
+      [attr.aria-invalid]="isInvalid(websiteControl) ? true : null"
+      [attr.aria-describedby]="
+        isInvalid(websiteControl) ? websiteField.errorId() : null
+      "
+    />
+  </app-form-field>
+
   <div
     class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between"
   >
-    <div
-      class="text-[0.9375rem] empty:hidden sm:min-h-6 sm:empty:block"
-      aria-live="polite"
-    >
-      @switch (status()) {
-        @case ('sent') {
-          <app-status-message
-            tone="success"
-            [title]="t('status.sentTitle')"
-            [body]="t('status.sentBody')"
-          />
-        }
-        @case ('failed') {
-          <app-status-message
-            tone="error"
-            [title]="t('status.failedTitle')"
-            [body]="t('status.failedBody')"
-          />
-        }
-      }
-    </div>
+    <p class="text-sm text-muted">
+      {{ t('form.privacy') }}
+      <a
+        class="focus-ring rounded underline underline-offset-4 hover:text-ink"
+        [routerLink]="privacyLink | localizePath"
+        >{{ t('form.privacyLink') }}</a
+      >
+    </p>
 
     <button
       appButton
@@ -163,5 +153,25 @@
         <app-arrow-icon />
       }
     </button>
+  </div>
+
+  <!-- The empty region stays, so that a screen reader sees its first text. -->
+  <div class="text-[0.9375rem] empty:-mt-6" aria-live="polite">
+    @switch (status()) {
+      @case ('sent') {
+        <app-status-message
+          tone="success"
+          [title]="t('status.sentTitle')"
+          [body]="t('status.sentBody')"
+        />
+      }
+      @case ('failed') {
+        <app-status-message
+          tone="error"
+          [title]="t('status.failedTitle')"
+          [body]="t('status.failedBody')"
+        />
+      }
+    }
   </div>
 </form>

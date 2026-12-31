@@ -1,0 +1,58 @@
+<article
+  *transloco="let t; prefix: 'projects.app'"
+  class="group relative grid items-end gap-x-12 gap-y-8 overflow-hidden rounded-[1.75rem] bg-base-200 px-6 pt-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:px-12 md:pt-12"
+>
+  <div class="flex flex-col items-start gap-5 md:self-center md:pb-12">
+    <header class="flex items-center gap-3.5">
+      <img
+        class="size-12"
+        width="48"
+        height="48"
+        [ngSrc]="appIconSource"
+        [alt]="t('iconAlt')"
+      />
+      <div>
+        <h3
+          class="text-2xl leading-[1.2] font-semibold tracking-[-0.025em] text-ink"
+        >
+          Bookmark Status
+        </h3>
+        <p class="text-sm text-muted">{{ t('kicker') }}</p>
+      </div>
+    </header>
+
+    <p class="max-w-[42ch] text-[1.0625rem] text-pretty">{{ t('pitch') }}</p>
+
+    <p class="meta-label flex items-center gap-2">
+      <img
+        class="toolbar-icon size-4"
+        width="16"
+        height="16"
+        [ngSrc]="toolbarIconSource()"
+        [alt]="t('bookmarkHint')"
+      />
+      {{ t('tags') }}
+    </p>
+
+    <!-- The link covers the card, thus the picture opens the page too. -->
+    <a
+      class="focus-ring inline-flex min-h-11 items-center gap-2 rounded-lg font-semibold text-primary after:absolute after:inset-0"
+      [routerLink]="appLink | localizePath"
+    >
+      {{ t('link') }}
+      <app-arrow-icon
+        class="transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+      />
+    </a>
+  </div>
+
+  <div class="h-52 md:h-82">
+    <img
+      class="screenshot w-full rounded-t-[0.875rem] border border-b-0 border-base-300 shadow-[0_24px_48px_-24px_rgb(11_13_18/0.25)]"
+      width="1280"
+      height="916"
+      [ngSrc]="screenshotSource()"
+      [alt]="t('shotAlt')"
+    />
+  </div>
+</article>

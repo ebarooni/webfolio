@@ -17,6 +17,7 @@ const PAGES: readonly string[] = [
   Route.HOME,
   Route.PROJECTS,
   Route.BLOG,
+  Route.ABOUT,
   Route.CONTACT,
   Route.BUILD_INFO,
   Route.PRIVACY,

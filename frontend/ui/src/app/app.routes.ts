@@ -63,6 +63,15 @@ function pageRoutes(): Routes {
       },
     },
     {
+      path: Route.ABOUT,
+      loadComponent: () => import('./about/about').then((m) => m.About),
+      title: 'pageTitles.about',
+      data: {
+        page: Route.ABOUT,
+        ...seo({ kind: 'page', key: 'about' }),
+      },
+    },
+    {
       path: Route.CONTACT,
       loadComponent: () => import('./contact/contact').then((m) => m.Contact),
       title: 'pageTitles.contact',

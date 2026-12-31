@@ -1,0 +1,20 @@
+<div class="event-app">
+  <span class="app-icon">
+    <span class="app-icon-day">{{ copy().weekday }}</span>
+    <span class="app-icon-date">17</span>
+  </span>
+  {{ copy().calendar }}
+  <span class="saved">
+    <svg viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8" /></svg>
+    {{ copy().saved }}
+  </span>
+</div>
+<div class="event-body">
+  <span class="event-bar"></span>
+  <div>
+    <p class="event-title">{{ title() }}</p>
+    @for (detail of details(); track detail) {
+      <p class="event-meta">{{ detail }}</p>
+    }
+  </div>
+</div>

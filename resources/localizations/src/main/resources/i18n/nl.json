@@ -38,99 +38,62 @@
   "home": {
     "hero": {
       "portraitAlt": "Portret van Ehsan Barooni",
-      "eyebrow": "Full-stack software engineer · sinds 2021",
       "titleBefore": "Hoi, ik ben Ehsan. Ik bouw cross-platform apps die ",
       "titleAccent": "native aanvoelen",
       "titleAfter": ".",
-      "lead": "Al meer dan {{years}} jaar bouw ik web- en mobiele producten met Angular, Ionic en Capacitor, van eigen native plug-ins tot de clouddiensten erachter.",
+      "lead": "Full-stack engineer voor Angular, Ionic en Capacitor, van eigen native plug-ins tot de clouddiensten erachter.",
       "ctaWork": "Bekijk mijn werk",
-      "ctaContact": "Neem contact op"
+      "ctaContact": "Neem contact op",
+      "event": "Koffie met Ehsan",
+      "eventTime": "Morgen, 15:00 tot 15:30",
+      "role": "Full-stack software engineer"
     },
     "work": {
       "label": "Geselecteerde projecten",
-      "all": "Alle projecten",
-      "products": {
-        "label": "Plug-in en app",
-        "calendar": {
-          "kicker": "Open source Capacitor-plug-in",
-          "pitch": "Verbindt je Capacitor-app met de native agenda op iOS en Android.",
-          "link": "Bekijk de plug-in",
-          "iconAlt": "Icoon van Capacitor Calendar",
-          "downloads": "npm-downloads/maand",
-          "stars": "GitHub-sterren"
-        },
-        "bookmark": {
-          "kicker": "Safari-extensie voor macOS",
-          "pitch": "Laat zien of de pagina waarop je bent al een bladwijzer heeft, en waar.",
-          "link": "Bekijk de app",
-          "iconAlt": "App-icoon van Bookmark Status",
-          "tags": "macOS · Safari · Alleen-lezen"
-        }
-      }
+      "all": "Alle projecten"
     },
     "focus": {
-      "label": "Wat ik doe",
+      "label": "Wat ik voor je kan doen",
       "frontends": {
         "title": "Enterprise-frontends",
-        "body": "Modulaire, snelle frontends met Angular en Ionic, die onderhoudbaar blijven terwijl het product groeit."
+        "body": "Modulaire frontends met Angular en Ionic, die onderhoudbaar blijven terwijl het product groeit."
       },
       "hybrid": {
         "title": "Hybride apps en native plug-ins",
-        "body": "Cross-platform apps voor mobiel en web met Capacitor, met ruime ervaring in het ontwikkelen van eigen native plug-ins."
+        "body": "Eén codebase voor iOS, Android en web, met eigen native code waar het telt."
       },
       "fullStack": {
         "title": "Full-stack realisatie",
-        "body": "Schaalbare webapplicaties en cloudarchitecturen, over frontend, backend en DevOps heen."
-      }
-    },
-    "experience": {
-      "label": "Ervaring",
-      "engineer": {
-        "period": "2021 tot heden",
-        "title": "Full-stack software engineer",
-        "body": "Frontend, backend en DevOps in meerdere webapplicaties."
-      },
-      "graduate": {
-        "period": "2021",
-        "title": "B.Sc. Industrial Engineering",
-        "body": "Studie afgerond met een focus op informatietechniek."
-      },
-      "intern": {
-        "period": "2020",
-        "title": "Stagiair AI en ML",
-        "body": "Stage en bachelorscriptie op het gebied van kunstmatige intelligentie en machine learning."
-      },
-      "student": {
-        "period": "2017",
-        "title": "Student",
-        "body": "Begonnen met de studie Industrial Engineering."
+        "body": "Backend, cloud en DevOps, zodat een feature niet bij de browser stopt."
       }
     },
     "writing": {
       "label": "Blog",
       "all": "Alle artikelen"
-    },
-    "contactPanel": {
-      "cta": "Stuur me een bericht"
     }
   },
   "projects": {
-    "eyebrow": "Projecten · {{count}} projecten",
     "title": "Wat ik heb gebouwd en uitgebracht.",
-    "lead": "Een Mac-app, opensource-plug-ins en de tools eromheen. Elk project linkt naar de code of naar een eigen pagina.",
-    "featuredLabel": "Uitgelicht",
-    "moreLabel": "Open source en tools",
+    "lead": "Twee eigen producten en de kleinere tools eromheen.",
+    "productsLabel": "Producten",
+    "smallerLabel": "Kleinere projecten",
     "externalHint": "opent in een nieuw tabblad",
+    "plugin": {
+      "kicker": "Open source, iOS en Android",
+      "downloads": "npm-downloads in de afgelopen 30 dagen",
+      "pitch": "Ik heb de plug-in geschreven die Capacitor-apps verbindt met de agenda die mensen al gebruiken, en ik onderhoud hem.",
+      "link": "Bekijk de plug-in"
+    },
+    "app": {
+      "kicker": "Safari-extensie voor de Mac",
+      "pitch": "Eén rustige knop in de knoppenbalk die blauw wordt als de pagina waarop je bent al een bladwijzer heeft.",
+      "link": "Bekijk de app",
+      "tags": "macOS · Safari · Alleen-lezen",
+      "iconAlt": "App-icoon van Bookmark Status",
+      "shotAlt": "De pagina van Bookmark Status in Safari, met de huidige pagina gemarkeerd in de bladwijzerboom.",
+      "bookmarkHint": "Knop van Bookmark Status in de knoppenbalk"
+    },
     "items": {
-      "capacitor-calendar": {
-        "description": "Native agenda-items op iOS en Android aanmaken, wijzigen, verwijderen en opvragen."
-      },
-      "capawesome": {
-        "description": "Enterprise-oplossingen en diensten voor cross-platform apps die met Capacitor zijn gebouwd."
-      },
-      "cloudcost-tracker": {
-        "description": "Verzamelt de factuurgegevens van meerdere Google Cloud-projecten op één plek via Pub/Sub-topics."
-      },
       "repo-sync": {
         "description": "Een GitHub-workflow die een repository bij elke push spiegelt naar een tweede remote."
       },
@@ -143,14 +106,6 @@
       "webfolio": {
         "description": "Deze website, gebouwd met Angular en Tailwind CSS en geserveerd door Quarkus."
       }
-    },
-    "featured": {
-      "description": "Een Safari-extensie en Mac-app die laat zien of de pagina waarop je bent al een bladwijzer heeft, en waar.",
-      "tags": "macOS · Safari · Alleen-lezen",
-      "link": "Bekijk de app",
-      "iconAlt": "App-icoon van Bookmark Status",
-      "shotAlt": "De pagina van Bookmark Status in Safari, met de huidige pagina gemarkeerd in de bladwijzerboom.",
-      "bookmarkHint": "Knop van Bookmark Status in de knoppenbalk"
     }
   },
   "blog": {
@@ -203,37 +158,109 @@
         "summary": "Geef Claude Code, Cursor, GitHub Copilot en elke andere MCP-client betrouwbare kennis over de Capacitor Calendar-plug-in: start de officiële MCP-server met Docker, koppel je client en stel betere vragen."
       }
     },
-    "translationMissing": "Dit artikel is nog niet vertaald. Je leest het Engelse origineel."
+    "translationMissing": "Dit artikel is nog niet vertaald. Je leest het Engelse origineel.",
+    "author": {
+      "title": "Geschreven door Ehsan Barooni",
+      "plugin": "Ik onderhoud de plug-in uit dit artikel. Loopt je team vast op een migratie of heb je een eigen native plug-in nodig? Dan kan ik helpen.",
+      "general": "Ik bouw web- en mobiele producten met Angular, Ionic en Capacitor. Kan je team extra handen gebruiken? Dan kan ik helpen.",
+      "link": "Neem contact op"
+    },
+    "next": {
+      "title": "Lees verder",
+      "related": "Zelfde onderwerp",
+      "different": "Iets anders"
+    }
   },
   "contact": {
-    "eyebrow": "Contact",
     "title": "Samenwerken, of gewoon even hallo zeggen?",
-    "lead": "Ik help teams en individuen om ideeën om te zetten in werkende producten. Je bericht komt rechtstreeks bij mij terecht, zonder formulierenteam en zonder ticketnummer.",
-    "elsewhere": "Elders",
+    "elsewhere": "Of vind me op",
     "form": {
       "label": "Contactformulier",
       "name": "Naam",
-      "namePlaceholder": "Jan Jansen",
+      "namePlaceholder": "Je naam",
       "fax": "Fax",
       "nameError": "Vul je naam in met 2 tot 100 letters.",
       "email": "E-mail",
-      "emailPlaceholder": "jan@jansen.nl",
+      "emailPlaceholder": "jij@bedrijf.nl",
       "emailError": "Vul een geldig e-mailadres in.",
       "website": "Website (optioneel)",
       "websitePlaceholder": "https://voorbeeld.nl",
       "websiteError": "Vul een webadres in, bijvoorbeeld voorbeeld.nl.",
       "message": "Bericht",
-      "messagePlaceholder": "Beschrijf je project of zeg gewoon hallo.",
+      "messagePlaceholder": "Wat ben je aan het bouwen, en waar kan ik helpen?",
       "messageError": "Schrijf een bericht van 2 tot {{max}} tekens.",
       "send": "Bericht versturen",
-      "sending": "Bezig met versturen"
+      "sending": "Bezig met versturen",
+      "invalid": "Er ontbreekt nog iets. Controleer de gemarkeerde velden.",
+      "privacy": "Ik gebruik je gegevens alleen om je te antwoorden.",
+      "privacyLink": "Privacy"
     },
     "status": {
       "sentTitle": "Bericht verstuurd",
       "sentBody": "Bedankt voor je bericht. Ik neem snel contact met je op.",
       "failedTitle": "Het bericht is niet verstuurd",
       "failedBody": "Je tekst staat nog in het formulier. Probeer het later opnieuw, of bereik me via een van de profielen op deze pagina."
+    },
+    "steps": {
+      "label": "Wat er daarna gebeurt",
+      "write": {
+        "title": "Jij schrijft.",
+        "text": "Een paar regels zijn genoeg. Een briefing is niet nodig."
+      },
+      "answer": {
+        "title": "Ik antwoord.",
+        "text": "Persoonlijk, zonder formulierenteam en zonder ticketnummer."
+      },
+      "talk": {
+        "title": "We praten.",
+        "text": "Een kort gesprek om te zien of het klikt."
+      }
     }
+  },
+  "about": {
+    "title": "Ik hou van het punt waar web en native samenkomen.",
+    "intro": "Ik ben full-stack engineer. Meestal werk ik met Angular, Ionic en Capacitor, en waar het web alleen niet genoeg is, schrijf ik eigen native plug-ins. Capacitor Calendar is er daar een van.",
+    "background": "Ik heb Industrial Engineering gestudeerd, mijn scriptie over AI en machine learning geschreven en bouw sinds 2021 web- en mobiele producten. Ook de server achter deze website beheer ik zelf.",
+    "ctaContact": "Stuur me een bericht",
+    "ctaWork": "Bekijk mijn werk",
+    "experience": {
+      "label": "Ervaring",
+      "engineer": {
+        "period": "2021 tot heden",
+        "title": "Full-stack software engineer",
+        "body": "Frontend, backend en DevOps in meerdere webapplicaties."
+      },
+      "capawesome": {
+        "period": "2025",
+        "title": "Freelance developer, Capawesome",
+        "body": "Meegewerkt aan het onderhoud van hun open source plug-ins voor Capacitor, met functies en fixes voor Firebase, App Shortcuts en RealtimeKit."
+      },
+      "degree": {
+        "period": "2017 tot 2021",
+        "title": "B.Sc. Industrial Engineering",
+        "body": "Focus op informatietechniek. In 2020 stage en bachelorscriptie over AI en machine learning."
+      }
+    },
+    "tools": {
+      "label": "Waar ik mee werk",
+      "interfaces": {
+        "title": "Interfaces",
+        "body": "Angular, Ionic, Tailwind CSS"
+      },
+      "native": {
+        "title": "Native",
+        "body": "Capacitor-plug-ins voor iOS en Android, een Mac-app, een Safari-extensie"
+      },
+      "services": {
+        "title": "Erachter",
+        "body": "Quarkus, Google Cloud, Docker, CI/CD"
+      }
+    }
+  },
+  "contactPanel": {
+    "title": "Een plug-in, een app of extra handen nodig?",
+    "text": "Je bericht komt rechtstreeks bij mij terecht.",
+    "cta": "Stuur me een bericht"
   },
   "buildInfo": {
     "eyebrow": "Build-info · ontwikkelaarsmodus",
@@ -308,7 +335,8 @@
     "bookmarkStatus": "Bookmark Status voor Safari op de Mac | Ehsan Barooni",
     "accessDenied": "Toegang geweigerd | Ehsan Barooni",
     "notFound": "Pagina niet gevonden | Ehsan Barooni",
-    "privacy": "Privacy | Ehsan Barooni"
+    "privacy": "Privacy | Ehsan Barooni",
+    "about": "Over mij | Ehsan Barooni"
   },
   "seo": {
     "description": {
@@ -317,7 +345,8 @@
       "blog": "Technische artikelen van Ehsan Barooni over webontwikkeling, Angular, Capacitor, self-hosting en de tools die hij gebruikt.",
       "contact": "Neem contact op met Ehsan Barooni, full-stack software engineer, over een project, een baan of een vraag. Je bericht gaat rechtstreeks naar hem.",
       "buildInfo": "Builddetails van barooni.dev: versie, builddatum en de bibliotheken die de site gebruikt.",
-      "privacy": "Hoe barooni.dev met je gegevens omgaat: bezoekstatistieken zonder cookies op de eigen server, het contactformulier, hosting en je rechten."
+      "privacy": "Hoe barooni.dev met je gegevens omgaat: bezoekstatistieken zonder cookies op de eigen server, het contactformulier, hosting en je rechten.",
+      "about": "Over Ehsan Barooni, full-stack software engineer: ervaring, opleiding en de tools waarmee hij werkt, van Angular en Ionic tot native Capacitor-plug-ins."
     },
     "imageAlt": "Ehsan Barooni, full-stack software engineer, barooni.dev",
     "jobTitle": "Full-stack software engineer"

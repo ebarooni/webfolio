@@ -38,99 +38,62 @@
   "home": {
     "hero": {
       "portraitAlt": "Portrait of Ehsan Barooni",
-      "eyebrow": "Full stack software engineer · since 2021",
       "titleBefore": "Hi, I am Ehsan. I build cross-platform apps that ",
       "titleAccent": "feel native",
       "titleAfter": ".",
-      "lead": "For {{years}}+ years I have built web and mobile products with Angular, Ionic and Capacitor, from custom native plugins to the cloud services behind them.",
+      "lead": "Full stack engineer for Angular, Ionic and Capacitor, from custom native plugins to the cloud services behind them.",
       "ctaWork": "View my work",
-      "ctaContact": "Get in touch"
+      "ctaContact": "Get in touch",
+      "event": "Coffee with Ehsan",
+      "eventTime": "Tomorrow, 15:00 to 15:30",
+      "role": "Full stack software engineer"
     },
     "work": {
       "label": "Selected work",
-      "all": "All projects",
-      "products": {
-        "label": "Plugin and app",
-        "calendar": {
-          "kicker": "Open source Capacitor plugin",
-          "pitch": "Connects your Capacitor app to the native calendar on iOS and Android.",
-          "link": "View the plugin",
-          "iconAlt": "Capacitor Calendar icon",
-          "downloads": "npm downloads/month",
-          "stars": "GitHub stars"
-        },
-        "bookmark": {
-          "kicker": "Safari extension for macOS",
-          "pitch": "Shows whether the page you are on is already bookmarked, and where.",
-          "link": "View the app",
-          "iconAlt": "Bookmark Status app icon",
-          "tags": "macOS · Safari · Read-only"
-        }
-      }
+      "all": "All projects"
     },
     "focus": {
-      "label": "What I do",
+      "label": "What I can do for you",
       "frontends": {
         "title": "Enterprise frontends",
-        "body": "Modular, high performance frontends with Angular and Ionic, built to stay maintainable as the product grows."
+        "body": "Modular Angular and Ionic frontends that stay maintainable as the product grows."
       },
       "hybrid": {
         "title": "Hybrid apps and native plugins",
-        "body": "Cross-platform mobile and web apps with Capacitor, with deep experience in custom native plugin development."
+        "body": "One codebase for iOS, Android and web, with custom native code where it counts."
       },
       "fullStack": {
         "title": "Full stack delivery",
-        "body": "Scalable web applications and cloud based architectures, across frontend, backend and DevOps."
-      }
-    },
-    "experience": {
-      "label": "Experience",
-      "engineer": {
-        "period": "2021 to today",
-        "title": "Full Stack Software Engineer",
-        "body": "Frontend, backend and DevOps across multiple web applications."
-      },
-      "graduate": {
-        "period": "2021",
-        "title": "B.Sc. Industrial Engineering",
-        "body": "Completed studies with a focus on Information Engineering."
-      },
-      "intern": {
-        "period": "2020",
-        "title": "AI and ML Intern",
-        "body": "Internship and Bachelor thesis in Artificial Intelligence and Machine Learning."
-      },
-      "student": {
-        "period": "2017",
-        "title": "Student",
-        "body": "Began studies in Industrial Engineering."
+        "body": "Backend, cloud and DevOps, so a feature does not stop at the browser."
       }
     },
     "writing": {
       "label": "Writing",
       "all": "All posts"
-    },
-    "contactPanel": {
-      "cta": "Write to me"
     }
   },
   "projects": {
-    "eyebrow": "Work · {{count}} projects",
     "title": "Things I have built and shipped.",
-    "lead": "A Mac app, open source plugins and the tools around them. Each project links to its code or its own page.",
-    "featuredLabel": "Featured",
-    "moreLabel": "Open source and tools",
+    "lead": "Two products I run myself, and the smaller tools around them.",
+    "productsLabel": "Products",
+    "smallerLabel": "Smaller things",
     "externalHint": "opens in a new tab",
+    "plugin": {
+      "kicker": "Open source, iOS and Android",
+      "downloads": "npm downloads in the last 30 days",
+      "pitch": "I wrote and maintain the plugin that connects Capacitor apps to the calendar people already use.",
+      "link": "View the plugin"
+    },
+    "app": {
+      "kicker": "Safari extension for Mac",
+      "pitch": "One quiet toolbar button that turns blue when the page you are on is already bookmarked.",
+      "link": "View the app",
+      "tags": "macOS · Safari · Read-only",
+      "iconAlt": "Bookmark Status app icon",
+      "shotAlt": "The Bookmark Status page in Safari, with the current page highlighted in the bookmark tree.",
+      "bookmarkHint": "Bookmark Status toolbar button"
+    },
     "items": {
-      "capacitor-calendar": {
-        "description": "Create, update, delete and query native calendar events on iOS and Android."
-      },
-      "capawesome": {
-        "description": "Enterprise-grade solutions and services for cross-platform apps built with Capacitor."
-      },
-      "cloudcost-tracker": {
-        "description": "Collects the billing data of several Google Cloud projects in one place with Pub/Sub topics."
-      },
       "repo-sync": {
         "description": "A GitHub workflow that mirrors a repository to another remote on every push."
       },
@@ -143,14 +106,6 @@
       "webfolio": {
         "description": "This website, built with Angular and Tailwind CSS and served by Quarkus."
       }
-    },
-    "featured": {
-      "description": "A Safari extension and Mac app that shows whether the page you are on is already bookmarked, and where.",
-      "tags": "macOS · Safari · Read-only",
-      "link": "View the app",
-      "iconAlt": "Bookmark Status app icon",
-      "shotAlt": "The Bookmark Status page in Safari, with the current page highlighted in the bookmark tree.",
-      "bookmarkHint": "Bookmark Status toolbar button"
     }
   },
   "blog": {
@@ -203,37 +158,109 @@
         "summary": "Give Claude Code, Cursor, GitHub Copilot and any other MCP client grounded knowledge of the Capacitor Calendar plugin: run the official MCP server with Docker, connect your client and ask better questions."
       }
     },
-    "translationMissing": "This post is not translated yet. You are reading the English original."
+    "translationMissing": "This post is not translated yet. You are reading the English original.",
+    "author": {
+      "title": "Written by Ehsan Barooni",
+      "plugin": "I maintain the plugin in this guide. If your team is stuck on a migration or needs a custom native plugin, I can help.",
+      "general": "I build web and mobile products with Angular, Ionic and Capacitor. If your team needs a second pair of hands, I can help.",
+      "link": "Get in touch"
+    },
+    "next": {
+      "title": "Read next",
+      "related": "Same topic",
+      "different": "Something different"
+    }
   },
   "contact": {
-    "eyebrow": "Contact",
     "title": "Want to work together, or just say hello?",
-    "lead": "I help teams and individuals turn ideas into working products. Your message comes straight to me, no forms team and no ticket number.",
-    "elsewhere": "Elsewhere",
+    "elsewhere": "Or find me on",
     "form": {
       "label": "Contact form",
       "name": "Name",
-      "namePlaceholder": "Max Mustermann",
+      "namePlaceholder": "Your name",
       "fax": "Fax",
       "nameError": "Enter your name with 2 to 100 letters.",
       "email": "Email",
-      "emailPlaceholder": "max@mustermann.de",
+      "emailPlaceholder": "you@company.com",
       "emailError": "Enter a valid email address.",
       "website": "Website (optional)",
       "websitePlaceholder": "https://example.com",
       "websiteError": "Enter a web address, for example example.com.",
       "message": "Message",
-      "messagePlaceholder": "Describe your project or say hello.",
+      "messagePlaceholder": "What are you building, and where could I help?",
       "messageError": "Write a message with 2 to {{max}} characters.",
       "send": "Send message",
-      "sending": "Sending"
+      "sending": "Sending",
+      "invalid": "Something is missing. Please check the marked fields.",
+      "privacy": "I only use your details to answer you.",
+      "privacyLink": "Privacy"
     },
     "status": {
       "sentTitle": "Message sent",
       "sentBody": "Thanks for reaching out. I will get back to you soon.",
       "failedTitle": "The message was not sent",
       "failedBody": "Your text is still in the form. Try again later, or reach me through one of the profiles on this page."
+    },
+    "steps": {
+      "label": "What happens next",
+      "write": {
+        "title": "You write.",
+        "text": "A few lines are enough. No brief needed."
+      },
+      "answer": {
+        "title": "I answer.",
+        "text": "Personally, without a forms team or a ticket number."
+      },
+      "talk": {
+        "title": "We talk.",
+        "text": "A short call to see if we fit."
+      }
     }
+  },
+  "about": {
+    "title": "I like the part where web meets native.",
+    "intro": "I am a full stack engineer. Most of my work is Angular, Ionic and Capacitor, and I write custom native plugins where the web alone is not enough. Capacitor Calendar is one of them.",
+    "background": "I studied industrial engineering, wrote my thesis on AI and machine learning, and have built web and mobile products since 2021. I also run the server behind this website.",
+    "ctaContact": "Write to me",
+    "ctaWork": "View my work",
+    "experience": {
+      "label": "Experience",
+      "engineer": {
+        "period": "2021 to today",
+        "title": "Full stack software engineer",
+        "body": "Frontend, backend and DevOps across several web applications."
+      },
+      "capawesome": {
+        "period": "2025",
+        "title": "Freelance plugin developer, Capawesome",
+        "body": "Helped maintain their open source Capacitor plugins, with features and fixes for Firebase, App Shortcuts and RealtimeKit."
+      },
+      "degree": {
+        "period": "2017 to 2021",
+        "title": "B.Sc. Industrial Engineering",
+        "body": "Focus on information engineering. Internship and Bachelor thesis in AI and machine learning in 2020."
+      }
+    },
+    "tools": {
+      "label": "What I work with",
+      "interfaces": {
+        "title": "Interfaces",
+        "body": "Angular, Ionic, Tailwind CSS"
+      },
+      "native": {
+        "title": "Native",
+        "body": "Capacitor plugins for iOS and Android, a Mac app, a Safari extension"
+      },
+      "services": {
+        "title": "Behind it",
+        "body": "Quarkus, Google Cloud, Docker, CI/CD"
+      }
+    }
+  },
+  "contactPanel": {
+    "title": "Need a plugin, an app, or a second pair of hands?",
+    "text": "Your message comes straight to me.",
+    "cta": "Write to me"
   },
   "buildInfo": {
     "eyebrow": "Build info · developer mode",
@@ -308,7 +335,8 @@
     "bookmarkStatus": "Bookmark Status for Safari on Mac | Ehsan Barooni",
     "accessDenied": "Access denied | Ehsan Barooni",
     "notFound": "Page not found | Ehsan Barooni",
-    "privacy": "Privacy | Ehsan Barooni"
+    "privacy": "Privacy | Ehsan Barooni",
+    "about": "About | Ehsan Barooni"
   },
   "seo": {
     "description": {
@@ -317,7 +345,8 @@
       "blog": "Technical write-ups by Ehsan Barooni on web development, Angular, Capacitor, self-hosting and the tooling he uses.",
       "contact": "Contact Ehsan Barooni, full-stack software engineer, about a project, a job or a question. Your message goes straight to him.",
       "buildInfo": "Build details of barooni.dev: version, build date and the libraries the site uses.",
-      "privacy": "How barooni.dev handles your data: cookieless visit statistics on its own server, the contact form, hosting and your rights."
+      "privacy": "How barooni.dev handles your data: cookieless visit statistics on its own server, the contact form, hosting and your rights.",
+      "about": "About Ehsan Barooni, full-stack software engineer: experience, education and the tools he works with, from Angular and Ionic to native Capacitor plugins."
     },
     "imageAlt": "Ehsan Barooni, full-stack software engineer, barooni.dev",
     "jobTitle": "Full-stack software engineer"

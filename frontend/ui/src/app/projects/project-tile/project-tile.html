@@ -1,0 +1,23 @@
+<a
+  *transloco="let t; prefix: 'projects'"
+  class="group focus-ring flex h-full items-start justify-between gap-4 py-6"
+  target="_blank"
+  rel="noopener noreferrer"
+  [href]="project().href"
+>
+  <article class="flex flex-col gap-2">
+    <h3 class="item-title group-hover:text-primary">
+      {{ project().title }}
+      <span class="sr-only">({{ t('externalHint') }})</span>
+    </h3>
+    <p class="max-w-[48ch]">
+      {{ t('items.' + project().id + '.description') }}
+    </p>
+    <p class="meta-label">{{ tags() }}</p>
+  </article>
+
+  <app-arrow-icon
+    direction="external"
+    class="mt-1 text-muted group-hover:text-primary"
+  />
+</a>

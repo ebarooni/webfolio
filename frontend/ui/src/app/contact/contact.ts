@@ -1,11 +1,10 @@
 import { HttpClient } from '@angular/common/http';
-import { NgTemplateOutlet } from '@angular/common';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { finalize, switchMap, timer } from 'rxjs';
 
-import { SOCIAL_LINKS } from '../config/social-links';
+import { SOCIAL_LINKS, type SocialId } from '../config/social-links';
 import { ArrowIcon } from '../shared/components/arrow-icon/arrow-icon';
 import { PageIntro } from '../shared/components/page-intro/page-intro';
 import {
@@ -15,22 +14,24 @@ import {
   SubmissionStatus,
 } from './contact-form/contact-form';
 
+const PROFILE_IDS: ReadonlySet<SocialId> = new Set<SocialId>([
+  'linkedin',
+  'github',
+]);
+
 @Component({
   selector: 'app-contact',
-  imports: [
-    ArrowIcon,
-    ContactForm,
-    NgTemplateOutlet,
-    PageIntro,
-    TranslocoDirective,
-  ],
+  imports: [ArrowIcon, ContactForm, PageIntro, TranslocoDirective],
   templateUrl: './contact.html',
 })
 export class Contact {
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly links = SOCIAL_LINKS;
+  readonly stepKeys: readonly string[] = ['write', 'answer', 'talk'];
+
+  // The footer has the other profiles.
+  readonly links = SOCIAL_LINKS.filter(({ id }) => PROFILE_IDS.has(id));
   readonly isSubmitting = signal(false);
   readonly status = signal<SubmissionStatus>('idle');
 

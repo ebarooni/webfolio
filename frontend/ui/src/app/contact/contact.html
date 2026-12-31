@@ -1,55 +1,55 @@
 <div
   *transloco="let t; prefix: 'contact'"
-  class="page-container grid gap-x-18 gap-y-14 pt-40 pb-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start lg:pt-44 lg:pb-32"
+  class="page-container grid gap-x-18 gap-y-12 pt-40 pb-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-[auto_1fr] lg:pt-44 lg:pb-32"
 >
-  <app-page-intro
-    [eyebrow]="t('eyebrow')"
-    [title]="t('title')"
-    [lead]="t('lead')"
-  >
-    <section
-      class="mt-5 hidden w-full max-w-sm lg:block"
-      aria-labelledby="elsewhere-label"
-    >
-      <h2 id="elsewhere-label" class="section-label mb-3">
-        {{ t('elsewhere') }}
-      </h2>
-      <ng-container [ngTemplateOutlet]="profileLinks" />
-    </section>
-  </app-page-intro>
+  <app-page-intro size="compact" [title]="t('title')" />
 
+  <!-- Small screens show the form before the steps. -->
   <app-contact-form
+    class="lg:row-span-2"
     [isSubmitting]="isSubmitting()"
     [status]="status()"
     (formSubmitted)="submitForm($event)"
   />
 
-  <!-- Small screens show the form before the profile links. -->
-  <section class="lg:hidden" aria-labelledby="elsewhere-label-compact">
-    <h2 id="elsewhere-label-compact" class="section-label mb-3">
-      {{ t('elsewhere') }}
-    </h2>
-    <ng-container [ngTemplateOutlet]="profileLinks" />
-  </section>
-
-  <ng-template #profileLinks>
-    <ul class="rule-list">
-      @for (link of links; track link.id) {
-        <li>
-          <a
-            class="group focus-ring flex min-h-13 items-center justify-between gap-4 font-medium text-ink hover:text-primary"
-            [href]="link.href"
-            target="_blank"
-            rel="noopener noreferrer"
+  <div class="flex flex-col gap-6">
+    <ol [attr.aria-label]="t('steps.label')">
+      @for (stepKey of stepKeys; track stepKey) {
+        <li class="flex gap-4 border-t border-base-300 py-4">
+          <span
+            class="w-6 shrink-0 font-semibold text-primary"
+            aria-hidden="true"
           >
-            {{ link.label }}
-            <span class="meta-label flex items-center gap-2">
-              {{ link.handle }}
-              <app-arrow-icon direction="external" class="text-[0.875rem]" />
-            </span>
-          </a>
+            {{ $index + 1 }}
+          </span>
+          <p>
+            <strong class="font-semibold text-ink">{{
+              t('steps.' + stepKey + '.title')
+            }}</strong>
+            {{ t('steps.' + stepKey + '.text') }}
+          </p>
         </li>
       }
-    </ul>
-  </ng-template>
+    </ol>
+
+    <section
+      class="flex flex-wrap items-center gap-x-6"
+      aria-labelledby="elsewhere-label"
+    >
+      <h2 id="elsewhere-label" class="text-[0.9375rem] text-muted">
+        {{ t('elsewhere') }}
+      </h2>
+      @for (link of links; track link.id) {
+        <a
+          class="focus-ring inline-flex min-h-11 items-center gap-2 rounded-lg font-semibold text-ink hover:text-primary"
+          target="_blank"
+          rel="noopener noreferrer"
+          [href]="link.href"
+        >
+          {{ link.label }}
+          <app-arrow-icon direction="external" class="text-[0.875rem]" />
+        </a>
+      }
+    </section>
+  </div>
 </div>

@@ -24,9 +24,8 @@ import { CapacitorCalendarResources } from './resources/resources';
     CapacitorCalendarResources,
   ],
   templateUrl: './capacitor-calendar.html',
-  styleUrl: './capacitor-calendar.css',
   host: {
-    class: 'flex flex-1 flex-col',
+    class: 'calendar-colors flex flex-1 flex-col',
   },
 })
 export class CapacitorCalendarPage {}

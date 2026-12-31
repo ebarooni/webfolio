@@ -1,4 +1,16 @@
-import { Component, effect, inject, input, output } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
@@ -6,8 +18,11 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
+import { Route } from '../../config/route';
+import { LocalizePathPipe } from '../../localization/localize-path.pipe';
 import { ArrowIcon } from '../../shared/components/arrow-icon/arrow-icon';
 import { Button } from '../../shared/components/button/button';
 import { FormField } from '../../shared/components/form-field/form-field';
@@ -57,7 +72,9 @@ export interface ContactFormData {
     ArrowIcon,
     Button,
     FormField,
+    LocalizePathPipe,
     ReactiveFormsModule,
+    RouterLink,
     StatusMessage,
     TranslocoDirective,
   ],
@@ -66,12 +83,17 @@ export interface ContactFormData {
 })
 export class ContactForm {
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly invalidNotice =
+    viewChild<ElementRef<HTMLElement>>('invalidNotice');
 
   readonly isSubmitting = input(false);
   readonly status = input<SubmissionStatus>('idle');
   readonly formSubmitted = output<ContactFormData>();
 
   readonly maxMessageLength = 1000;
+  readonly privacyLink = `/${Route.PRIVACY}`;
 
   readonly contactForm = this.fb.group({
     name: this.fb.control('', {
@@ -120,6 +142,15 @@ export class ContactForm {
     initialValue: '',
   });
 
+  private readonly wasRefused = signal(false);
+  private readonly formStatus = toSignal(this.contactForm.statusChanges, {
+    initialValue: this.contactForm.status,
+  });
+
+  readonly showsInvalidNotice = computed(
+    () => this.wasRefused() && this.formStatus() === 'INVALID',
+  );
+
   constructor() {
     // The text stays in the form until the server has accepted it.
     effect(() => {
@@ -147,8 +178,12 @@ export class ContactForm {
 
     if (this.contactForm.invalid) {
       this.contactForm.markAllAsTouched();
+      this.wasRefused.set(true);
+      this.showFirstInvalidField();
       return;
     }
+
+    this.wasRefused.set(false);
 
     const { email, name, message, website } = this.contactForm.getRawValue();
 
@@ -167,5 +202,26 @@ export class ContactForm {
       fax: this.trapControl.value,
       duration: Math.round(performance.now() - this.openedAt),
     });
+  }
+
+  // On a phone, the first fields can be above the screen when the visitor
+  // presses the button. The notice shows too when there is room for both.
+  private showFirstInvalidField(): void {
+    afterNextRender(
+      {
+        write: () => {
+          const field = this.host.nativeElement.querySelector<HTMLElement>(
+            '[aria-invalid="true"]',
+          );
+
+          field?.focus({ preventScroll: true });
+          this.invalidNotice()?.nativeElement.scrollIntoView({
+            block: 'nearest',
+          });
+          field?.scrollIntoView({ block: 'nearest' });
+        },
+      },
+      { injector: this.injector },
+    );
   }
 }

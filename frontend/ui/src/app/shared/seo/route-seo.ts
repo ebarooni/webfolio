@@ -18,7 +18,7 @@ export const SEO_DATA_KEY = 'seo';
 
 /** A page with a description under "seo.description.<key>". */
 export type SeoPageKey =
-  'home' | 'blog' | 'projects' | 'contact' | 'buildInfo' | 'privacy';
+  'home' | 'about' | 'blog' | 'projects' | 'contact' | 'buildInfo' | 'privacy';
 
 export type RouteSeo =
   | Readonly<{ kind: 'page'; key: SeoPageKey; noIndex?: boolean }>
@@ -49,6 +49,7 @@ const PERSON_ID = `${SITE_URL}/#person`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
 
 const PAGE_TYPES: Readonly<Record<SeoPageKey, string>> = {
+  about: 'AboutPage',
   blog: 'CollectionPage',
   buildInfo: 'WebPage',
   contact: 'ContactPage',

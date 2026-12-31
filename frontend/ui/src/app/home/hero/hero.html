@@ -1,26 +1,18 @@
 <section
   *transloco="let t; prefix: 'home.hero'"
-  class="page-container flex flex-wrap items-center gap-x-14 gap-y-10 pt-40 pb-16 lg:pt-44 lg:pb-32"
+  class="page-container flex flex-col gap-x-12 gap-y-6 pt-40 pb-20 lg:flex-row lg:items-center lg:pt-44 lg:pb-36"
 >
-  <div class="flex min-w-0 flex-[1_1_32rem] flex-col items-start gap-7">
-    <div class="flex flex-wrap items-center gap-x-3.5 gap-y-3">
-      <app-portrait
-        class="size-13 rounded-full lg:hidden"
-        [alt]="t('portraitAlt')"
-      />
-      <p class="meta-label">{{ t('eyebrow') }}</p>
-    </div>
-
+  <div class="flex min-w-0 flex-1 flex-col items-start gap-7">
     <h1
-      class="max-w-[16ch] text-display leading-[1.04] font-semibold tracking-[-0.035em] text-balance text-ink hyphens-auto lg:text-wrap"
+      class="max-w-[17ch] text-display leading-[1.04] font-semibold tracking-[-0.035em] text-balance text-ink hyphens-auto lg:text-wrap"
     >
       {{ t('titleBefore')
       }}<span class="native-font text-primary">{{ t('titleAccent') }}</span
       >{{ t('titleAfter') }}
     </h1>
 
-    <p class="max-w-[56ch] text-lead leading-[1.55] text-pretty">
-      {{ t('lead', { years: yearsOfExperience }) }}
+    <p class="max-w-[46ch] text-lead leading-[1.55] text-pretty">
+      {{ t('lead') }}
     </p>
 
     <div class="mt-2 flex flex-wrap items-center gap-x-7 gap-y-3">
@@ -29,18 +21,35 @@
         <app-arrow-icon />
       </a>
 
-      <a
-        class="focus-ring inline-flex min-h-11 items-center rounded-lg font-semibold text-ink underline decoration-base-300 decoration-2 underline-offset-[6px] hover:text-primary"
-        [routerLink]="contactLink | localizePath"
-      >
+      <a appArrowLink [routerLink]="contactLink | localizePath">
         {{ t('ctaContact') }}
       </a>
     </div>
   </div>
 
-  <app-portrait
-    class="hidden aspect-[4/5] w-75 rounded-[1.75rem] lg:block"
-    [alt]="t('portraitAlt')"
-    isPriority
-  />
+  <!--
+    A small screen shows a small picture and the name above the headline. A large screen
+    has room for the event card, which shows what "feel native" means.
+  -->
+  <div
+    class="order-first flex items-center gap-4 lg:relative lg:order-none lg:block lg:w-75"
+  >
+    <app-portrait
+      class="aspect-square w-16 shrink-0 rounded-full lg:aspect-[4/5] lg:w-full lg:rounded-[1.75rem]"
+      [alt]="t('portraitAlt')"
+      isPriority
+    />
+    <!-- The small navbar has no room for the name, so it shows here. -->
+    <p class="leading-snug lg:hidden">
+      <strong class="block text-lg font-semibold text-ink"
+        >Ehsan Barooni</strong
+      >
+      <span class="text-muted">{{ t('role') }}</span>
+    </p>
+    <app-calendar-event
+      class="absolute -bottom-8 -left-16 w-62 max-lg:hidden"
+      [title]="t('event')"
+      [details]="[t('eventTime')]"
+    />
+  </div>
 </section>

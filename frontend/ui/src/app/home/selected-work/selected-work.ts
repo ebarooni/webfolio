@@ -3,19 +3,18 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { Route } from '../../config/route';
-import { findProject } from '../../projects/project-catalog';
-import { ProjectRow } from '../../projects/project-row/project-row';
-import { ArrowLink } from '../../shared/components/arrow-link/arrow-link';
-import { ProductCards } from '../product-cards/product-cards';
 import { LocalizePathPipe } from '../../localization/localize-path.pipe';
+import { BookmarkFeature } from '../../projects/bookmark-feature/bookmark-feature';
+import { PluginFeature } from '../../projects/plugin-feature/plugin-feature';
+import { ArrowLink } from '../../shared/components/arrow-link/arrow-link';
 
 @Component({
   selector: 'app-selected-work',
   imports: [
-    LocalizePathPipe,
+    BookmarkFeature,
     ArrowLink,
-    ProductCards,
-    ProjectRow,
+    LocalizePathPipe,
+    PluginFeature,
     RouterLink,
     TranslocoDirective,
   ],
@@ -23,6 +22,4 @@ import { LocalizePathPipe } from '../../localization/localize-path.pipe';
 })
 export class SelectedWork {
   readonly projectsLink = `/${Route.PROJECTS}`;
-
-  readonly rows = [findProject('capawesome'), findProject('webfolio')];
 }
