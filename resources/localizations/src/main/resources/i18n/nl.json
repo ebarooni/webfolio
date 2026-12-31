@@ -230,6 +230,11 @@
         "title": "Full-stack software engineer",
         "body": "Frontend, backend en DevOps in meerdere webapplicaties."
       },
+      "capawesome": {
+        "period": "2025",
+        "title": "Freelance plug-inontwikkelaar, Capawesome",
+        "body": "Meegewerkt aan het onderhoud van hun open source plug-ins voor Capacitor, met functies en fixes voor Firebase, App Shortcuts en RealtimeKit."
+      },
       "degree": {
         "period": "2017 tot 2021",
         "title": "B.Sc. Industrial Engineering",

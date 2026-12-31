@@ -7,5 +7,5 @@ import { TranslocoDirective } from '@jsverse/transloco';
   templateUrl: './experience.html',
 })
 export class Experience {
-  readonly stepKeys: readonly string[] = ['engineer', 'degree'];
+  readonly stepKeys: readonly string[] = ['engineer', 'capawesome', 'degree'];
 }

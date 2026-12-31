@@ -24,6 +24,7 @@ describe('Experience', () => {
 
     expect(titles).toEqual([
       'Full stack software engineer',
+      'Freelance plugin developer, Capawesome',
       'B.Sc. Industrial Engineering',
     ]);
   });

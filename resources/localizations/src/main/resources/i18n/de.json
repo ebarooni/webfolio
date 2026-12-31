@@ -230,6 +230,11 @@
         "title": "Full-Stack-Softwareentwickler",
         "body": "Frontend, Backend und DevOps in mehreren Webanwendungen."
       },
+      "capawesome": {
+        "period": "2025",
+        "title": "Freiberuflicher Plugin-Entwickler, Capawesome",
+        "body": "Mitarbeit an der Pflege ihrer Open-Source-Plugins für Capacitor, mit Funktionen und Fehlerbehebungen für Firebase, App Shortcuts und RealtimeKit."
+      },
       "degree": {
         "period": "2017 bis 2021",
         "title": "B.Sc. Wirtschaftsingenieurwesen",
